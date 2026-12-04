@@ -61,7 +61,7 @@ object OracleCatalog {
 
     fun drawThreeCardSpread(random: Random = Random.Default): List<DrawnTarotCard> {
         val picked = majorArcana.shuffled(random).take(3)
-        val positions = listOf("Situation", "Hidden Challenge", "Actionable Guidance")
+        val positions = listOf("Situation", "Challenge", "Guidance")
         return picked.mapIndexed { idx, card ->
             DrawnTarotCard(
                 position = positions[idx],

@@ -32,9 +32,13 @@ class NumerologyAndJsonHelperTest {
     @Test
     fun calculateProfile_clampsOutOfRangeDatesSafely() {
         val fixedToday = Calendar.getInstance().apply { set(2026, Calendar.MAY, 15) }
-        val profile = NumerologyEngine.calculateProfile("Alex", 1800, 99, 0, fixedToday)
-        assertTrue(profile.lifePath in 1..33)
-        assertTrue(profile.personalDay in 1..9)
+        val clamped = NumerologyEngine.calculateProfile("Alex", 1800, 99, 0, fixedToday)
+        val expected = NumerologyEngine.calculateProfile("Alex", 1900, 12, 1, fixedToday)
+        assertTrue(clamped.lifePath in 1..33)
+        assertTrue(clamped.personalDay in 1..9)
+        assertEquals(expected.personalYear, clamped.personalYear)
+        assertEquals(expected.personalMonth, clamped.personalMonth)
+        assertEquals(expected.personalDay, clamped.personalDay)
     }
 
     @Test

@@ -43,17 +43,30 @@ data class QuotaTransactionResult(
 )
 
 class AstralRepository(
-    private val db: FirebaseFirestore,
-    private val auth: FirebaseAuth = Firebase.auth
+    private val db: FirebaseFirestore?,
+    private val auth: FirebaseAuth? = runCatching { Firebase.auth }.getOrNull(),
+    private val localGuestStore: LocalGuestStore? = null
 ) {
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        )
+        db = runCatching {
+            FirebaseFirestore.getInstance(
+                context.applicationContext.getString(R.string.firestore_database_id)
+            )
+        }.getOrNull(),
+        auth = runCatching { Firebase.auth }.getOrNull(),
+        localGuestStore = LocalGuestStore(context)
     )
 
+    private fun isLocalGuest(userId: String? = null): Boolean =
+        userId == LocalGuestStore.GUEST_USER_ID ||
+            (auth?.currentUser == null && localGuestStore != null) ||
+            db == null
+
+    private fun requireDb(): FirebaseFirestore =
+        db ?: throw IllegalStateException("Cloud Firestore is unavailable in offline mode.")
+
     private fun requireUserId(): String {
-        val uid = auth.currentUser?.uid
+        val uid = auth?.currentUser?.uid
         if (uid.isNullOrBlank()) {
             throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
         }
@@ -61,11 +74,16 @@ class AstralRepository(
     }
 
     fun observeProfile(userId: String): Flow<UserProfile?> = flow {
+        val guest = localGuestStore
+        if (isLocalGuest(userId) && guest != null) {
+            emitAll(guest.profile)
+            return@flow
+        }
         val uid = requireUserId()
         check(uid == userId) { "Session mismatch" }
         val path = "users/$uid"
         emitAll(
-            db.collection("users").document(uid)
+            requireDb().collection("users").document(uid)
                 .snapshots()
                 .map { snap ->
                     if (snap.exists()) {
@@ -80,11 +98,16 @@ class AstralRepository(
     }
 
     fun observeSignatureReadings(userId: String): Flow<List<SignatureReading>> = flow {
+        val guest = localGuestStore
+        if (isLocalGuest(userId) && guest != null) {
+            emitAll(guest.signatures)
+            return@flow
+        }
         val uid = requireUserId()
         check(uid == userId) { "Session mismatch" }
         val path = "users/$uid/signatureReadings"
         emitAll(
-            db.collection("users").document(uid)
+            requireDb().collection("users").document(uid)
                 .collection("signatureReadings")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(20)
@@ -101,11 +124,16 @@ class AstralRepository(
     }
 
     fun observeOracleReadings(userId: String): Flow<List<OracleReading>> = flow {
+        val guest = localGuestStore
+        if (isLocalGuest(userId) && guest != null) {
+            emitAll(guest.oracles)
+            return@flow
+        }
         val uid = requireUserId()
         check(uid == userId) { "Session mismatch" }
         val path = "users/$uid/oracleReadings"
         emitAll(
-            db.collection("users").document(uid)
+            requireDb().collection("users").document(uid)
                 .collection("oracleReadings")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(25)
@@ -122,11 +150,16 @@ class AstralRepository(
     }
 
     fun observeCompatibilities(userId: String): Flow<List<CompatibilityRecord>> = flow {
+        val guest = localGuestStore
+        if (isLocalGuest(userId) && guest != null) {
+            emitAll(guest.bonds)
+            return@flow
+        }
         val uid = requireUserId()
         check(uid == userId) { "Session mismatch" }
         val path = "users/$uid/compatibilities"
         emitAll(
-            db.collection("users").document(uid)
+            requireDb().collection("users").document(uid)
                 .collection("compatibilities")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(20)
@@ -150,6 +183,20 @@ class AstralRepository(
         birthHour: Int,
         aiConsentAccepted: Boolean
     ): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            val safeYear = birthYear.coerceIn(1900, 2100)
+            val safeMonth = birthMonth.coerceIn(1, 12)
+            guest.saveProfile(
+                displayName = displayName,
+                birthYear = safeYear,
+                birthMonth = safeMonth,
+                birthDay = clampDayForMonth(safeYear, safeMonth, birthDay),
+                birthHour = birthHour.coerceIn(0, 23),
+                aiConsentAccepted = aiConsentAccepted
+            )
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated"
         return try {
             val uid = requireUserId()
@@ -160,7 +207,7 @@ class AstralRepository(
             val safeDay = clampDayForMonth(safeYear, safeMonth, birthDay)
             val safeHour = birthHour.coerceIn(0, 23)
 
-            val docRef = db.collection("users").document(uid)
+            val docRef = requireDb().collection("users").document(uid)
             val existingSnap = docRef.get().await()
             if (existingSnap.exists()) {
                 docRef.update(
@@ -208,10 +255,18 @@ class AstralRepository(
         strokeCount: Int,
         avgVelocity: Double
     ): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.saveSignature(
+                fengShuiScore, slantLabel, leadershipStyle, summary,
+                energyLeaks, makeoverTitles, strokeCount, avgVelocity
+            )
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/signatureReadings"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid).collection("signatureReadings").document()
+            val docRef = requireDb().collection("users").document(uid).collection("signatureReadings").document()
             path = docRef.path
             val payload = mapOf(
                 "userId" to uid,
@@ -236,11 +291,16 @@ class AstralRepository(
     }
 
     suspend fun deleteSignatureReading(readingId: String): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.deleteSignature(readingId)
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/signatureReadings/$readingId"
         return try {
             val uid = requireUserId()
             require(readingId.isNotBlank()) { "Signature reading ID must not be blank" }
-            val docRef = db.collection("users").document(uid).collection("signatureReadings").document(readingId)
+            val docRef = requireDb().collection("users").document(uid).collection("signatureReadings").document(readingId)
             path = docRef.path
             docRef.delete().await()
             Result.success(Unit)
@@ -258,11 +318,16 @@ class AstralRepository(
         drawnSummary: String,
         interpretation: String
     ): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.saveOracle(mode, question, drawnSummary, interpretation)
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/oracleReadings"
         return try {
             val uid = requireUserId()
             val validMode = if (mode in setOf("TAROT", "ICHING", "SYNTHESIS", "DREAM", "CHAT")) mode else "TAROT"
-            val docRef = db.collection("users").document(uid).collection("oracleReadings").document()
+            val docRef = requireDb().collection("users").document(uid).collection("oracleReadings").document()
             path = docRef.path
             val payload = mapOf(
                 "userId" to uid,
@@ -283,11 +348,16 @@ class AstralRepository(
     }
 
     suspend fun deleteOracleReading(readingId: String): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.deleteOracle(readingId)
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/oracleReadings/$readingId"
         return try {
             val uid = requireUserId()
             require(readingId.isNotBlank()) { "Reading ID must not be blank" }
-            val docRef = db.collection("users").document(uid).collection("oracleReadings").document(readingId)
+            val docRef = requireDb().collection("users").document(uid).collection("oracleReadings").document(readingId)
             path = docRef.path
             docRef.delete().await()
             Result.success(Unit)
@@ -312,11 +382,30 @@ class AstralRepository(
         resonanceTitle: String,
         aiInsight: String
     ): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            val safePartnerYear = partnerBirthYear.coerceIn(1900, 2100)
+            val safePartnerMonth = partnerBirthMonth.coerceIn(1, 12)
+            guest.saveBond(
+                partnerName = partnerName,
+                bondType = bondType,
+                partnerBirthYear = safePartnerYear,
+                partnerBirthMonth = safePartnerMonth,
+                partnerBirthDay = clampDayForMonth(safePartnerYear, safePartnerMonth, partnerBirthDay),
+                overallScore = overallScore,
+                astrologyScore = astrologyScore,
+                baziScore = baziScore,
+                numerologyScore = numerologyScore,
+                resonanceTitle = resonanceTitle,
+                aiInsight = aiInsight
+            )
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/compatibilities"
         return try {
             val uid = requireUserId()
             val validBond = if (bondType in setOf("ROMANTIC", "COFOUNDER", "FRIENDSHIP", "FAMILY")) bondType else "ROMANTIC"
-            val docRef = db.collection("users").document(uid).collection("compatibilities").document()
+            val docRef = requireDb().collection("users").document(uid).collection("compatibilities").document()
             path = docRef.path
             val safePartnerYear = partnerBirthYear.coerceIn(1900, 2100)
             val safePartnerMonth = partnerBirthMonth.coerceIn(1, 12)
@@ -347,11 +436,16 @@ class AstralRepository(
     }
 
     suspend fun deleteCompatibility(bondId: String): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.deleteBond(bondId)
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/compatibilities/$bondId"
         return try {
             val uid = requireUserId()
             require(bondId.isNotBlank()) { "Compatibility ID must not be blank" }
-            val docRef = db.collection("users").document(uid).collection("compatibilities").document(bondId)
+            val docRef = requireDb().collection("users").document(uid).collection("compatibilities").document(bondId)
             path = docRef.path
             docRef.delete().await()
             Result.success(Unit)
@@ -368,13 +462,16 @@ class AstralRepository(
         reason: String,
         excerpt: String
     ): Result<Unit> {
+        if (isLocalGuest()) {
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/aiFlags"
         return try {
             val uid = requireUserId()
             val validSource = if (featureSource in setOf("SIGNATURE", "TAROT", "ICHING", "SYNTHESIS", "COMPATIBILITY", "DREAM", "CHAT")) {
                 featureSource
             } else "SYNTHESIS"
-            val docRef = db.collection("users").document(uid).collection("aiFlags").document()
+            val docRef = requireDb().collection("users").document(uid).collection("aiFlags").document()
             path = docRef.path
             val payload = mapOf(
                 "userId" to uid,
@@ -394,9 +491,14 @@ class AstralRepository(
     }
 
     fun observeUsageQuota(userId: String): Flow<UsageQuotaRecord?> = flow {
+        val guest = localGuestStore
+        if (isLocalGuest(userId) && guest != null) {
+            emitAll(guest.quota)
+            return@flow
+        }
         val uid = requireUserId()
         check(uid == userId) { "Session mismatch" }
-        val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
+        val docRef = requireDb().collection("users").document(uid).collection("usageQuota").document("daily")
         emitAll(
             docRef.snapshots()
                 .map { snapshot ->
@@ -410,10 +512,15 @@ class AstralRepository(
     }
 
     suspend fun saveUsageQuota(record: UsageQuotaRecord): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.saveQuota(record)
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/usageQuota/daily"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
+            val docRef = requireDb().collection("users").document(uid).collection("usageQuota").document("daily")
             path = docRef.path
             docRef.set(buildUsageQuotaPayload(uid, record)).await()
             Result.success(Unit)
@@ -438,13 +545,26 @@ class AstralRepository(
         cascadedToLite: Boolean = false,
         ecoLiteEnabled: Boolean = false
     ): Result<QuotaTransactionResult> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            return Result.success(
+                guest.mutateQuota(
+                    dateIso = dateIso,
+                    mutation = mutation,
+                    feature = feature,
+                    cascadedToLite = cascadedToLite,
+                    ecoLiteEnabled = ecoLiteEnabled
+                )
+            )
+        }
         var path = "users/unauthenticated/usageQuota/daily"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
+            val firestore = requireDb()
+            val docRef = firestore.collection("users").document(uid).collection("usageQuota").document("daily")
             path = docRef.path
 
-            val txResult = db.runTransaction { transaction ->
+            val txResult = firestore.runTransaction { transaction ->
                 val snap = transaction.get(docRef)
                 val existing = if (snap.exists()) {
                     snap.toObject(UsageQuotaRecord::class.java)
@@ -562,7 +682,7 @@ class AstralRepository(
             .firstOrNull()
         if (firestoreError == null && error is CancellationException) return
         val toLog = firestoreError ?: (error as? Exception)
-        if (toLog != null && auth.currentUser?.uid == expectedUid) {
+        if (toLog != null && auth?.currentUser?.uid == expectedUid) {
             handleFirestoreError(toLog, operationType, path)
         }
     }

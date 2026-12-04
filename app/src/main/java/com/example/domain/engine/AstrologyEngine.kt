@@ -23,18 +23,18 @@ enum class ZodiacSign(
     val rulingPlanet: String,
     val traits: String
 ) {
-    ARIES("Aries", "♈", ZodiacElement.FIRE, ZodiacModality.CARDINAL, "Mars", "Bold, pioneering, decisive"),
-    TAURUS("Taurus", "♉", ZodiacElement.EARTH, ZodiacModality.FIXED, "Venus", "Grounded, sensual, enduring"),
-    GEMINI("Gemini", "♊", ZodiacElement.AIR, ZodiacModality.MUTABLE, "Mercury", "Curious, agile, articulate"),
-    CANCER("Cancer", "♋", ZodiacElement.WATER, ZodiacModality.CARDINAL, "Moon", "Intuitive, protective, nurturing"),
-    LEO("Leo", "♌", ZodiacElement.FIRE, ZodiacModality.FIXED, "Sun", "Radiant, creative, magnanimous"),
-    VIRGO("Virgo", "♍", ZodiacElement.EARTH, ZodiacModality.MUTABLE, "Mercury", "Analytical, discerning, devoted"),
-    LIBRA("Libra", "♎", ZodiacElement.AIR, ZodiacModality.CARDINAL, "Venus", "Diplomatic, aesthetic, balanced"),
-    SCORPIO("Scorpio", "♏", ZodiacElement.WATER, ZodiacModality.FIXED, "Pluto", "Penetrating, magnetic, resilient"),
-    SAGITTARIUS("Sagittarius", "♐", ZodiacElement.FIRE, ZodiacModality.MUTABLE, "Jupiter", "Expansive, philosophical, candid"),
-    CAPRICORN("Capricorn", "♑", ZodiacElement.EARTH, ZodiacModality.CARDINAL, "Saturn", "Strategic, disciplined, enduring"),
-    AQUARIUS("Aquarius", "♒", ZodiacElement.AIR, ZodiacModality.FIXED, "Uranus", "Visionary, independent, inventive"),
-    PISCES("Pisces", "♓", ZodiacElement.WATER, ZodiacModality.MUTABLE, "Neptune", "Empathic, imaginative, transcendent")
+    ARIES("Aries", "♈\uFE0E", ZodiacElement.FIRE, ZodiacModality.CARDINAL, "Mars", "Bold, pioneering, decisive"),
+    TAURUS("Taurus", "♉\uFE0E", ZodiacElement.EARTH, ZodiacModality.FIXED, "Venus", "Grounded, sensual, enduring"),
+    GEMINI("Gemini", "♊\uFE0E", ZodiacElement.AIR, ZodiacModality.MUTABLE, "Mercury", "Curious, agile, articulate"),
+    CANCER("Cancer", "♋\uFE0E", ZodiacElement.WATER, ZodiacModality.CARDINAL, "Moon", "Intuitive, protective, nurturing"),
+    LEO("Leo", "♌\uFE0E", ZodiacElement.FIRE, ZodiacModality.FIXED, "Sun", "Radiant, creative, magnanimous"),
+    VIRGO("Virgo", "♍\uFE0E", ZodiacElement.EARTH, ZodiacModality.MUTABLE, "Mercury", "Analytical, discerning, devoted"),
+    LIBRA("Libra", "♎\uFE0E", ZodiacElement.AIR, ZodiacModality.CARDINAL, "Venus", "Diplomatic, aesthetic, balanced"),
+    SCORPIO("Scorpio", "♏\uFE0E", ZodiacElement.WATER, ZodiacModality.FIXED, "Pluto", "Penetrating, magnetic, resilient"),
+    SAGITTARIUS("Sagittarius", "♐\uFE0E", ZodiacElement.FIRE, ZodiacModality.MUTABLE, "Jupiter", "Expansive, philosophical, candid"),
+    CAPRICORN("Capricorn", "♑\uFE0E", ZodiacElement.EARTH, ZodiacModality.CARDINAL, "Saturn", "Strategic, disciplined, enduring"),
+    AQUARIUS("Aquarius", "♒\uFE0E", ZodiacElement.AIR, ZodiacModality.FIXED, "Uranus", "Visionary, independent, inventive"),
+    PISCES("Pisces", "♓\uFE0E", ZodiacElement.WATER, ZodiacModality.MUTABLE, "Neptune", "Empathic, imaginative, transcendent")
 }
 
 data class PlanetaryPlacement(
@@ -173,8 +173,11 @@ object AstrologyEngine {
         birthHour: Int = 12,
         todayCalendar: Calendar = Calendar.getInstance()
     ): WesternAstrologyChart {
+        val safeYear = year.coerceIn(1900, 2100)
+        val safeMonth = month.coerceIn(1, 12)
+        val safeDay = day.coerceIn(1, 31)
         val safeHour = birthHour.coerceIn(0, 23).toDouble()
-        val jd = toJulianDay(year, month, day, safeHour)
+        val jd = toJulianDay(safeYear, safeMonth, safeDay, safeHour)
         val sunLon = sunLongitude(jd)
         val moonLon = moonLongitude(jd)
 

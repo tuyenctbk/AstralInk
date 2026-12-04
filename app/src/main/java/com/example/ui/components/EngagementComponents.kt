@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.analytics.AutoSuggestionType
 import com.example.data.analytics.EngagementStatsSnapshot
@@ -305,22 +306,24 @@ fun EngagementInspectorDialog(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.inspector_sim_update),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = IvoryInk,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Switch(
-                        checked = simulateUpdateAvailable,
-                        onCheckedChange = onToggleSimulateUpdate,
-                        modifier = Modifier.testTag("simulate_update_switch")
-                    )
+                if (BuildConfig.DEBUG) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.inspector_sim_update),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = IvoryInk,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = simulateUpdateAvailable,
+                            onCheckedChange = onToggleSimulateUpdate,
+                            modifier = Modifier.testTag("simulate_update_switch")
+                        )
+                    }
                 }
 
                 OutlinedButton(

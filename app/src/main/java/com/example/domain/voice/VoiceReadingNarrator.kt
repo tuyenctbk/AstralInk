@@ -110,7 +110,11 @@ class VoiceReadingNarrator(context: Context) {
         }
         val langResult = runCatching { engine.setLanguage(desiredLocale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
         val localeNote = if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-            runCatching { engine.setLanguage(Locale.getDefault()) }
+            try {
+                engine.setLanguage(Locale.getDefault())
+            } catch (_: Exception) {
+                // Fallback locale ignored
+            }
             if (language == AiLanguage.VI) "Vietnamese voice pack not installed; using device default voice." else null
         } else {
             null
@@ -138,15 +142,21 @@ class VoiceReadingNarrator(context: Context) {
     }
 
     fun stop() {
-        runCatching { tts?.stop() }
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+            // Engine already released
+        }
         lastUtteranceId = null
         _state.value = _state.value.copy(isSpeaking = false, activeSourceId = null)
     }
 
     fun shutdown() {
-        runCatching {
+        try {
             tts?.stop()
             tts?.shutdown()
+        } catch (_: Exception) {
+            // Engine already released
         }
         tts = null
         lastUtteranceId = null

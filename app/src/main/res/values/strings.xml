@@ -11,7 +11,11 @@
 
     <!-- Shared Actions & Fields -->
     <string name="sign_in_with_google">Continue with Google</string>
+    <string name="continue_as_guest">Explore Offline (Guest Mode)</string>
+    <string name="auth_guest_hint">Charts, compass, signature canvas &amp; local reflections work offline without signing in.</string>
+    <string name="settings_guest_mode">Offline Guest Mode (Saved locally on device)</string>
     <string name="sign_out">Sign Out</string>
+    <string name="exit_guest_mode">Switch Account</string>
     <string name="action_close">Close</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_done">Done</string>

@@ -450,7 +450,11 @@ object ShareCardRenderer {
             if (context !is android.app.Activity) {
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            runCatching { context.startActivity(chooser) }
+            try {
+                context.startActivity(chooser)
+            } catch (_: Exception) {
+                // No share target installed
+            }
         } finally {
             if (!bitmap.isRecycled) {
                 bitmap.recycle()

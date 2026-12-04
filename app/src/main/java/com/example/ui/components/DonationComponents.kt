@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -38,13 +39,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
@@ -61,9 +62,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -126,57 +127,70 @@ fun HeaderSupportAction(
     )
 
     if (isActiveSupporter) {
-        Surface(
-            color = JadeEmerald.copy(alpha = 0.18f),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.65f)),
+        Box(
             modifier = modifier
-                .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .defaultMinSize(minHeight = 48.dp)
+                .clip(RoundedCornerShape(20.dp))
                 .clickable(onClick = onClick)
-                .testTag("active_supporter_badge")
+                .testTag("active_supporter_badge"),
+            contentAlignment = Alignment.Center
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            Surface(
+                color = JadeEmerald.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.65f))
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Verified,
-                    contentDescription = stringResource(R.string.support_active_badge),
-                    tint = JadeEmerald,
-                    modifier = Modifier
-                        .size(15.dp)
-                        .scale(heartScale)
-                )
-                Text(
-                    text = stringResource(R.string.support_active_badge),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = IvoryInk,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Verified,
+                        contentDescription = stringResource(R.string.support_active_badge),
+                        tint = JadeEmerald,
+                        modifier = Modifier
+                            .size(14.dp)
+                            .scale(heartScale)
+                    )
+                    Text(
+                        text = stringResource(R.string.support_active_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = IvoryInk,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     } else {
-        Surface(
-            color = DeepCelestial.copy(alpha = 0.88f),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, RoseQuartz.copy(alpha = 0.55f)),
+        Box(
             modifier = modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .clip(RoundedCornerShape(20.dp))
                 .clickable(onClick = onClick)
-                .testTag("header_support_button")
+                .testTag("header_support_button"),
+            contentAlignment = Alignment.Center
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Rounded.Coffee,
-                    contentDescription = stringResource(R.string.support_dev_title),
-                    tint = RoseQuartz,
-                    modifier = Modifier
-                        .size(19.dp)
-                        .scale(heartScale)
-                )
+            Surface(
+                color = DeepCelestial.copy(alpha = 0.88f),
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, RoseQuartz.copy(alpha = 0.55f))
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Coffee,
+                        contentDescription = stringResource(R.string.support_dev_title),
+                        tint = RoseQuartz,
+                        modifier = Modifier
+                            .size(15.dp)
+                            .scale(heartScale)
+                    )
+                }
             }
         }
     }
@@ -455,6 +469,7 @@ fun SettingsSupportDevelopmentCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -467,9 +482,12 @@ fun SettingsSupportDevelopmentCard(
                 Text(
                     text = stringResource(R.string.support_dev_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = LuminousAmber
+                    color = LuminousAmber,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(Modifier.width(8.dp))
             Surface(
                 color = if (isActiveSupporter) JadeEmerald.copy(alpha = 0.18f) else DeepCelestial,
                 shape = RoundedCornerShape(10.dp),
@@ -479,9 +497,11 @@ fun SettingsSupportDevelopmentCard(
                 )
             ) {
                 Text(
-                    text = if (isActiveSupporter) stringResource(R.string.support_active_badge) else stringResource(R.string.support_banner_title),
+                    text = if (isActiveSupporter) stringResource(R.string.support_active_badge) else "100% Ad-Free",
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isActiveSupporter) JadeEmerald else ChampagneGold,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
@@ -710,7 +730,7 @@ fun DonationDialog(
                     }
                 }
 
-                TabRow(
+                PrimaryTabRow(
                     selectedTabIndex = selectedTab,
                     containerColor = ObsidianNight,
                     contentColor = ChampagneGold
@@ -910,7 +930,7 @@ fun DonationDialog(
                                         .heightIn(min = 48.dp)
                                         .testTag("paypal_open_button")
                                 ) {
-                                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(R.string.support_paypal_open, selectedPreset.label),
@@ -992,7 +1012,7 @@ fun DonationDialog(
                                         .heightIn(min = 48.dp)
                                         .testTag("kofi_open_button")
                                 ) {
-                                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.support_kofi_open), fontWeight = FontWeight.Bold)
                                 }
@@ -1038,7 +1058,7 @@ fun DonationDialog(
                                         .heightIn(min = 48.dp)
                                         .testTag("play_store_support_button")
                                 ) {
-                                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.support_play_open), fontWeight = FontWeight.Bold)
                                 }

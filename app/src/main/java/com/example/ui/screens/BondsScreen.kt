@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.QuotaSnapshot
@@ -88,16 +89,19 @@ import com.example.ui.viewmodel.DataUiState
 fun BondsScreen(
     userName: String,
     userEmail: String?,
+    isGuestMode: Boolean = false,
     quota: QuotaSnapshot,
     activeBond: MultiLayerCompatibility?,
     bondAiState: AiStreamState,
     historyState: DataUiState<List<CompatibilityRecord>>,
     onEvaluateBond: (String, Int, Int, Int, BondType, Boolean) -> Unit,
+    onEvaluateBondLocal: (String, Int, Int, Int, BondType) -> Unit = { _, _, _, _, _ -> },
     onLoadSavedBond: (CompatibilityRecord) -> Unit,
     onDeleteSavedBond: (String) -> Unit,
     onOpenAiPlan: () -> Unit,
     onEditProfile: () -> Unit,
     onPinDailyWidget: () -> Unit = {},
+    onSignInWithGoogle: () -> Unit = {},
     onSignOut: () -> Unit,
     onFlagAi: (reason: String, excerpt: String) -> Unit,
     onOpenEngagementInspector: () -> Unit = {},
@@ -196,6 +200,7 @@ fun BondsScreen(
                     Text(validationError!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
                 Spacer(Modifier.height(12.dp))
+                val isBondBusy = bondAiState is AiStreamState.Loading || bondAiState is AiStreamState.Streaming
                 Button(
                     onClick = {
                         val y = yearStr.toIntOrNull()
@@ -212,6 +217,7 @@ fun BondsScreen(
                             }
                         }
                     },
+                    enabled = !isBondBusy,
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ChampagneGold,
@@ -294,7 +300,7 @@ fun BondsScreen(
             }
 
             item {
-                Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                Column(modifier = Modifier.widthIn(max = 620.dp)) {
                     AiResponseCard(
                         title = stringResource(R.string.bonds_playbook_title),
                         state = bondAiState,
@@ -304,6 +310,12 @@ fun BondsScreen(
                             val m = (monthStr.toIntOrNull() ?: 5).coerceIn(1, 12)
                             val d = (dayStr.toIntOrNull() ?: 18).coerceIn(1, maxDaysInMonth(y, m))
                             onEvaluateBond(partnerName.trim().ifBlank { activeBond.partnerName }, y, m, d, selectedBond, true)
+                        },
+                        onUseLocalReflex = {
+                            val y = (yearStr.toIntOrNull() ?: 1994).coerceIn(1900, 2100)
+                            val m = (monthStr.toIntOrNull() ?: 5).coerceIn(1, 12)
+                            val d = (dayStr.toIntOrNull() ?: 18).coerceIn(1, maxDaysInMonth(y, m))
+                            onEvaluateBondLocal(partnerName.trim().ifBlank { activeBond.partnerName }, y, m, d, selectedBond)
                         },
                         onFlagContent = onFlagAi,
                         onShare = { text ->
@@ -428,10 +440,28 @@ fun BondsScreen(
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.settings_signed_in, userEmail ?: userName),
+                    text = if (isGuestMode) {
+                        stringResource(R.string.settings_guest_mode)
+                    } else {
+                        stringResource(R.string.settings_signed_in, userEmail ?: userName)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = IvoryInk
                 )
+                if (isGuestMode) {
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = onSignInWithGoogle,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ChampagneGold,
+                            contentColor = ObsidianNight
+                        ),
+                        modifier = Modifier.fillMaxWidth().testTag("settings_google_sign_in_button")
+                    ) {
+                        Text(stringResource(R.string.sign_in_with_google), fontWeight = FontWeight.Bold)
+                    }
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "${quota.valueReceiptSummary()} · ${quota.resetCountdownLabel()}",
@@ -491,20 +521,33 @@ fun BondsScreen(
                 ) {
                     OutlinedButton(
                         onClick = onEditProfile,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                         modifier = Modifier.weight(1f).testTag("account_edit_profile_button")
                     ) {
                         Icon(Icons.Rounded.Edit, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.settings_edit_chart))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = stringResource(R.string.settings_edit_chart),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                     OutlinedButton(
                         onClick = onSignOut,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
                         modifier = Modifier.weight(1f).testTag("sign_out_button")
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.Logout, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.sign_out), color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = stringResource(if (isGuestMode) R.string.exit_guest_mode else R.string.sign_out),
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }

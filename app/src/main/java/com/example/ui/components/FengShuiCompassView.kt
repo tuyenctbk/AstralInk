@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +31,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.SensorsOff
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -92,7 +98,7 @@ import kotlin.math.sin
  * (Rotation Vector preferred, Accel+Mag fallback) combined with the user's BaZi Kua & Five Elements.
  * 100% offline, zero permissions required.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun FengShuiCompassSection(
     bazi: BaZiChart,
@@ -102,6 +108,8 @@ fun FengShuiCompassSection(
     val haptic = LocalHapticFeedback.current
 
     var azimuthDeg by remember { mutableFloatStateOf(0f) }
+    var manualPreviewEnabled by remember { mutableStateOf(false) }
+    val manualSliderState = remember { SliderState(value = 45f / 359f) }
     var hasSensorHardware by remember { mutableStateOf(true) }
     var sensorAccuracy by remember { mutableIntStateOf(SensorManager.SENSOR_STATUS_ACCURACY_HIGH) }
     var lastLockedSector by remember { mutableStateOf<CompassDirection?>(null) }
@@ -191,7 +199,9 @@ fun FengShuiCompassSection(
     }
 
     val sectors = remember(bazi) { FengShuiCompassEngine.buildSectorMap(bazi) }
-    val reading = remember(azimuthDeg, bazi) { FengShuiCompassEngine.evaluateHeading(azimuthDeg, bazi) }
+    val activeAzimuthDeg = if (manualPreviewEnabled || !hasSensorHardware) manualSliderState.value * 359f else azimuthDeg
+    val reading = remember(activeAzimuthDeg, bazi) { FengShuiCompassEngine.evaluateHeading(activeAzimuthDeg, bazi) }
+    val displayDeg = reading.azimuthDeg.roundToInt() % 360
 
     // Gentle haptic lock-on when aligning with an auspicious Kua or Balancing Element direction
     LaunchedEffect(reading.isLockedOnAuspicious, reading.currentSector.direction) {
@@ -222,10 +232,12 @@ fun FengShuiCompassSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    val kuaShortGroup = if (bazi.kuaGroup.startsWith("East")) "EAST GROUP" else "WEST GROUP"
                     Text(
-                        text = "LIVE LUOPAN · KUA ${bazi.kuaNumber} (${bazi.kuaGroup.uppercase()})",
+                        text = "LIVE LUOPAN · KUA ${bazi.kuaNumber} · $kuaShortGroup",
                         style = MaterialTheme.typography.labelSmall,
-                        color = ChampagneGold
+                        color = ChampagneGold,
+                        maxLines = 1
                     )
                     Text(
                         text = stringResource(R.string.compass_title),
@@ -233,16 +245,19 @@ fun FengShuiCompassSection(
                         color = LuminousAmber
                     )
                 }
+                Spacer(Modifier.width(8.dp))
                 Surface(
                     color = statusAccent.copy(alpha = 0.16f),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, statusAccent.copy(alpha = 0.65f))
                 ) {
                     Text(
-                        text = if (hasSensorHardware) "${reading.azimuthDeg.roundToInt()}° ${reading.currentSector.direction.code}" else "Kua ${bazi.kuaNumber}",
+                        text = "${displayDeg}° ${reading.currentSector.direction.code}",
                         style = MaterialTheme.typography.labelLarge,
                         color = statusAccent,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                             .testTag("compass_heading_badge")
@@ -324,8 +339,8 @@ fun FengShuiCompassSection(
                     }
                     drawPath(pointerPath, color = if (reading.isLockedOnAuspicious) JadeEmerald else LuminousAmber)
 
-                    // Rotating compass rose (-azimuthDeg so North points toward magnetic North)
-                    rotate(degrees = -azimuthDeg, pivot = center) {
+                    // Rotating compass rose (-activeAzimuthDeg so North points toward magnetic North)
+                    rotate(degrees = -activeAzimuthDeg, pivot = center) {
                         // 8 Bagua / Kua directional wedges
                         sectors.forEach { sector ->
                             val startAngle = sector.direction.centerDeg - 90f - 22.5f
@@ -416,7 +431,60 @@ fun FengShuiCompassSection(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
+
+            // Optional Manual Dial Toggle so users indoors or on flat desks can inspect any 360° heading
+            if (hasSensorHardware) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (manualPreviewEnabled) "Manual Dial Preview" else "Live Magnetometer",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (manualPreviewEnabled) LuminousAmber else MutedStarlight
+                    )
+                    Surface(
+                        color = if (manualPreviewEnabled) ChampagneGold.copy(alpha = 0.18f) else DeepCelestial,
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, if (manualPreviewEnabled) ChampagneGold.copy(alpha = 0.7f) else BorderGoldSubtle),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                if (!manualPreviewEnabled) {
+                                    manualSliderState.value = (reading.bestWealthDirection.direction.centerDeg / 359f).coerceIn(0f, 1f)
+                                }
+                                manualPreviewEnabled = !manualPreviewEnabled
+                            }
+                            .testTag("compass_manual_toggle")
+                    ) {
+                        Text(
+                            text = if (manualPreviewEnabled) "Live Sensor" else "Explore 360°",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (manualPreviewEnabled) LuminousAmber else ChampagneGold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
+                }
+            }
+
+            if (manualPreviewEnabled || !hasSensorHardware) {
+                Slider(
+                    state = manualSliderState,
+                    onValueChange = { manualSliderState.value = it },
+                    colors = SliderDefaults.colors(
+                        thumbColor = LuminousAmber,
+                        activeTrackColor = ChampagneGold,
+                        inactiveTrackColor = BorderGoldSubtle
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("compass_manual_slider")
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
 
             // Active Heading Interpretation Pill
             Surface(
@@ -455,7 +523,7 @@ fun FengShuiCompassSection(
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedStarlight
                     )
-                    if (hasSensorHardware && reading.currentSector.direction != reading.bestWealthDirection.direction) {
+                    if (reading.currentSector.direction != reading.bestWealthDirection.direction) {
                         val turnHint = if (reading.deltaToBestDeg >= 0f) {
                             "+${reading.deltaToBestDeg.roundToInt()}°"
                         } else {

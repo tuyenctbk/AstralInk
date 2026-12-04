@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="obsidian_night">#FF0A0E1A</color>
-    <color name="splash_crest_bg">#FF06142E</color>
+    <color name="splash_crest_bg">#FF050C1B</color>
     <color name="deep_celestial">#FF11172A</color>
     <color name="champagne_gold">#FFE4BE73</color>
     <color name="black">#FF000000</color>

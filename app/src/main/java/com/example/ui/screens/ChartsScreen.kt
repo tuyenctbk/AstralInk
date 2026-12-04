@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.engine.FiveElement
@@ -71,12 +72,11 @@ import com.example.ui.theme.ObsidianNight
 import com.example.ui.theme.RoseQuartz
 import com.example.ui.viewmodel.HolisticChartBundle
 
-private data class ForetellingSystemRating(
+private data class SystemHarmonyCardModel(
     val name: String,
-    val roleInEcosystem: String,
-    val ratingOutOf10: String,
-    val retentionImpact: String,
-    val verdict: String
+    val badge: String,
+    val pillarLens: String,
+    val liveInsight: String
 )
 
 @Composable
@@ -144,7 +144,7 @@ fun ChartsScreen(
             )
         }
 
-        ScrollableTabRow(
+        PrimaryScrollableTabRow(
             selectedTabIndex = selectedTab,
             containerColor = DeepCelestial,
             contentColor = ChampagneGold,
@@ -470,9 +470,9 @@ fun ChartsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                NumStatCard("PERSONAL YEAR", "${bundle.numerology.personalYear}", "Macro Theme", Modifier.weight(1f))
-                                NumStatCard("PERSONAL MONTH", "${bundle.numerology.personalMonth}", "Monthly Rhythm", Modifier.weight(1f))
-                                NumStatCard("PERSONAL DAY", "${bundle.numerology.personalDay}", "Today's Cue", Modifier.weight(1f))
+                                NumStatCard("YEAR", "${bundle.numerology.personalYear}", "Macro Theme", Modifier.weight(1f))
+                                NumStatCard("MONTH", "${bundle.numerology.personalMonth}", "Monthly", Modifier.weight(1f))
+                                NumStatCard("DAY", "${bundle.numerology.personalDay}", "Today's Cue", Modifier.weight(1f))
                             }
                         }
                         }
@@ -480,68 +480,56 @@ fun ChartsScreen(
                 }
 
                 else -> {
-                    // Multi-System Evaluation & Rating Matrix (directly addressing user's request!)
-                    val ratings = listOf(
-                        ForetellingSystemRating(
-                            name = "1. Western Astrology (Natal + Transits)",
-                            roleInEcosystem = "Emotional psychology & daily transit timing",
-                            ratingOutOf10 = "9.4 / 10",
-                            retentionImpact = "Very High Daily Habit",
-                            verdict = "Essential global baseline. Best for daily transits, synastry, and emotional self-reflection."
+                    // Personalized 5-System Harmony Blueprint derived from the user's live chart
+                    val systems = listOf(
+                        SystemHarmonyCardModel(
+                            name = "1. Western Astrology",
+                            badge = "${bundle.astrology.sun.sign.symbol} ${bundle.astrology.sun.sign.displayName} Sun",
+                            pillarLens = "Emotional Psychology · Daily Transits · ${bundle.astrology.dominantElement.label} Dominant",
+                            liveInsight = "Your ${bundle.astrology.sun.sign.displayName} Sun, ${bundle.astrology.moon.sign.displayName} Moon, and ${bundle.astrology.rising.sign.displayName} Rising align under today's ${bundle.astrology.todayTransit.transitBody} ${bundle.astrology.todayTransit.aspectName} ${bundle.astrology.todayTransit.natalBody}."
                         ),
-                        ForetellingSystemRating(
-                            name = "2. Eastern BaZi (Bát Tự) & Tử Vi",
-                            roleInEcosystem = "Elemental balance, career cycles & East-West depth",
-                            ratingOutOf10 = "9.3 / 10",
-                            retentionImpact = "High Cultural Depth & Differentiation",
-                            verdict = "Deepest structural timing system in Asia. Pairing Solar-Term BaZi with Western Astrology creates rare cross-cultural synthesis."
+                        SystemHarmonyCardModel(
+                            name = "2. Eastern BaZi & Tử Vi",
+                            badge = "${bundle.bazi.dayMaster.hanzi} ${bundle.bazi.dayMaster.element.label}",
+                            pillarLens = "Four Pillars · Five Elements · Kua ${bundle.bazi.kuaNumber}",
+                            liveInsight = "${bundle.bazi.dayMaster.name} ${bundle.bazi.dayMaster.element.label} (${bundle.bazi.dayMaster.viName}) Day Master paired with ${bundle.bazi.tuViMainStar}. Strengthen equilibrium with ${bundle.bazi.balancingElement.label} (${bundle.bazi.balancingElement.luckyColor}) and face ${bundle.bazi.luckyDirections.firstOrNull() ?: "East"} for key work."
                         ),
-                        ForetellingSystemRating(
-                            name = "3. AI Signature Graphology & Makeover",
-                            roleInEcosystem = "Interactive viral hook & psychological bridge",
-                            ratingOutOf10 = "9.5 / 10",
-                            retentionImpact = "Highest Viral Sharing & Skeptic Appeal",
-                            verdict = "Your #1 differentiator. Tactile canvas telemetry + muscle-memory tracing studio works reliably on every Android phone."
+                        SystemHarmonyCardModel(
+                            name = "3. Numerology & Biorhythm",
+                            badge = "LP ${bundle.numerology.lifePath}",
+                            pillarLens = "${bundle.numerology.lifePathTitle} · Personal Year ${bundle.numerology.personalYear} · Day ${bundle.numerology.personalDay}",
+                            liveInsight = "Today's deterministic rhythm reaches ${bundle.dailyEnergy.overallScore}/100 (${bundle.dailyEnergy.focusHeadline}), with peak clarity during ${bundle.dailyEnergy.deepWorkWindow}."
                         ),
-                        ForetellingSystemRating(
-                            name = "4. Contextual Tarot & I Ching (Kinh Dịch)",
-                            roleInEcosystem = "On-demand decision advisor for real dilemmas",
-                            ratingOutOf10 = "9.0 / 10",
-                            retentionImpact = "High Session Repeatability",
-                            verdict = "Combines Western archetypal visuals (Tarot) with Eastern strategic philosophy (I Ching shake-to-cast) for live dilemma clarity."
+                        SystemHarmonyCardModel(
+                            name = "4. Signature Graphology",
+                            badge = "Ink Studio",
+                            pillarLens = "Stroke Velocity · Baseline Slant · Feng Shui Makeover",
+                            liveInsight = "Capture your natural signature in Ink Studio to measure stroke dynamics, Big Five behavioral cues, and practice muscle-memory makeover overlays."
                         ),
-                        ForetellingSystemRating(
-                            name = "5. Numerology (Pythagorean + Chaldean)",
-                            roleInEcosystem = "Fast onboarding & secular daily cycles",
-                            ratingOutOf10 = "8.6 / 10",
-                            retentionImpact = "Fast First-Minute Value",
-                            verdict = "Instant math requiring only name + birthday; great glue for daily decision scores and compatibility matrices."
-                        ),
-                        ForetellingSystemRating(
-                            name = "Future v1.5: Palmistry & Physiognomy",
-                            roleInEcosystem = "Camera CV expansion (deferred for v1.5)",
-                            ratingOutOf10 = "7.5 / 10 (v1.5)",
-                            retentionImpact = "Strong Acquisition, High CV Complexity",
-                            verdict = "Requires strict blur/lighting gates and hairline segmentation; ship after v1.0 retention is proven."
+                        SystemHarmonyCardModel(
+                            name = "5. Tarot, I Ching & Dreams",
+                            badge = "Decision Oracle",
+                            pillarLens = "3-Card Major Arcana · 64 Hexagrams · Jungian Dream Decoder",
+                            liveInsight = "Use the Oracle tab whenever facing a real-life crossroads—every reading weaves directly into your ${bundle.astrology.sun.sign.displayName} & ${bundle.bazi.dayMaster.name} ${bundle.bazi.dayMaster.element.label} blueprint."
                         )
                     )
 
                     item {
                         StaggeredReveal(delayMillis = 0) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp), highlighted = true) {
-                            Text(stringResource(R.string.charts_matrix_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = "Astral Ink blends 5 active traditions: 3 deterministic identity engines (Astrology + BaZi/Tử Vi + Numerology), 1 behavioral signature studio (Graphology), and 2 situational oracles (Tarot + I Ching).",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = IvoryInk
-                            )
-                        }
+                                Text(stringResource(R.string.charts_matrix_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "Astral Ink weaves five timeless self-reflection traditions around ${bundle.profile.displayName}'s birth blueprint—combining local astronomical & calendrical engines with behavioral graphology and situational oracles.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = IvoryInk
+                                )
+                            }
                         }
                     }
 
-                    items(ratings.size) { index ->
-                        val item = ratings[index]
+                    items(systems.size) { index ->
+                        val item = systems[index]
                         CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -559,7 +547,7 @@ fun ChartsScreen(
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Text(
-                                        text = item.ratingOutOf10,
+                                        text = item.badge,
                                         style = MaterialTheme.typography.labelMedium,
                                         color = LuminousAmber,
                                         fontWeight = FontWeight.Bold,
@@ -569,13 +557,13 @@ fun ChartsScreen(
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "${item.roleInEcosystem} · ${item.retentionImpact}",
+                                text = item.pillarLens,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = JadeEmerald
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = item.verdict,
+                                text = item.liveInsight,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MutedStarlight
                             )
@@ -632,10 +620,15 @@ private fun NumStatCard(
             modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
-            Text(value, style = MaterialTheme.typography.headlineLarge, color = LuminousAmber)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = IvoryInk.copy(alpha = 0.8f), maxLines = 1)
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "lnum"),
+                color = LuminousAmber,
+                maxLines = 1
+            )
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = IvoryInk.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

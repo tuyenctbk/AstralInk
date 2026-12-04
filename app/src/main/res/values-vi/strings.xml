@@ -11,7 +11,11 @@
 
     <!-- Shared Actions & Fields -->
     <string name="sign_in_with_google">Tiếp tục với Google</string>
+    <string name="continue_as_guest">Khám phá ngoại tuyến (Chế độ Khách)</string>
+    <string name="auth_guest_hint">Lá số, la bàn, phòng chữ ký và luận giải cục bộ hoạt động ngoại tuyến không cần đăng nhập.</string>
+    <string name="settings_guest_mode">Chế độ Khách ngoại tuyến (Lưu cục bộ trên thiết bị)</string>
     <string name="sign_out">Đăng xuất</string>
+    <string name="exit_guest_mode">Chuyển tài khoản</string>
     <string name="action_close">Đóng</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_done">Xong</string>

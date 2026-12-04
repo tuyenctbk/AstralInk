@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -63,7 +64,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.core.content.ContextCompat
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,7 +74,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -106,7 +106,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.OracleReading
 import com.example.domain.engine.DrawnTarotCard
@@ -151,11 +153,14 @@ fun OracleScreen(
     oracleHistory: DataUiState<List<OracleReading>>,
     onDrawTarot: () -> Unit,
     onInterpretTarot: (String) -> Unit,
+    onInterpretTarotLocal: (String) -> Unit = {},
     onCastIChingLine: () -> Unit,
     onCastFullIChing: () -> Unit,
     onResetIChing: () -> Unit,
     onInterpretIChing: (String) -> Unit,
+    onInterpretIChingLocal: (String) -> Unit = {},
     onInterpretDream: (dreamText: String, moodTag: String) -> Unit,
+    onInterpretDreamLocal: (dreamText: String, moodTag: String) -> Unit = { _, _ -> },
     onGenerateTalisman: (intention: String, style: String) -> Unit,
     onOpenByokSettings: () -> Unit,
     onDeleteReading: (String) -> Unit,
@@ -208,7 +213,22 @@ fun OracleScreen(
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         })
         onDispose {
-            runCatching { speechRecognizer?.destroy() }
+            try {
+                speechRecognizer?.destroy()
+            } catch (_: Exception) {
+                // Ignore teardown error on OEM speech backends
+            }
+        }
+    }
+
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != 2 && isListeningDream) {
+            try {
+                speechRecognizer?.stopListening()
+            } catch (_: Exception) {
+                // Ignore stop error when leaving Dreams tab
+            }
+            isListeningDream = false
         }
     }
 
@@ -313,7 +333,7 @@ fun OracleScreen(
             }
         }
 
-        ScrollableTabRow(
+        PrimaryScrollableTabRow(
             selectedTabIndex = selectedTab,
             containerColor = DeepCelestial,
             contentColor = ChampagneGold,
@@ -474,7 +494,7 @@ fun OracleScreen(
                             Spacer(Modifier.height(14.dp))
                             Button(
                                 onClick = { onInterpretTarot(dilemma) },
-                                enabled = drawnTarot.isNotEmpty(),
+                                enabled = drawnTarot.isNotEmpty() && tarotAiState !is AiStreamState.Streaming,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = ChampagneGold,
@@ -494,12 +514,13 @@ fun OracleScreen(
                     }
 
                     item {
-                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Column(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_tarot_card_title),
                                 state = tarotAiState,
                                 featureSource = "TAROT",
                                 onRetry = { onInterpretTarot(dilemma) },
+                                onUseLocalReflex = { onInterpretTarotLocal(dilemma) },
                                 onFlagContent = { reason, excerpt -> onFlagAi("TAROT", reason, excerpt) },
                                 onShare = { text ->
                                     val summary = drawnTarot.joinToString(" · ") { "${it.card.name}${if (it.reversed) " (R)" else ""}" }
@@ -712,6 +733,7 @@ fun OracleScreen(
                                 Spacer(Modifier.height(12.dp))
                                 Button(
                                     onClick = { onInterpretIChing(dilemma) },
+                                    enabled = iChingAiState !is AiStreamState.Streaming,
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = ChampagneGold,
@@ -731,12 +753,13 @@ fun OracleScreen(
                     }
 
                     item {
-                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Column(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_iching_card_title),
                                 state = iChingAiState,
                                 featureSource = "ICHING",
                                 onRetry = { onInterpretIChing(dilemma) },
+                                onUseLocalReflex = { onInterpretIChingLocal(dilemma) },
                                 onFlagContent = { reason, excerpt -> onFlagAi("ICHING", reason, excerpt) },
                                 onShare = { text ->
                                     val summary = iChingResult?.let { c ->
@@ -777,20 +800,32 @@ fun OracleScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Row(
+                                        modifier = Modifier.weight(1f),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(Icons.Rounded.NightlightRound, null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
                                         Column {
                                             Text(stringResource(R.string.oracle_dream_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
-                                            Text(stringResource(R.string.oracle_dream_sub), style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
+                                            Text(
+                                                text = stringResource(R.string.oracle_dream_sub),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MutedStarlight,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
                                         }
                                     }
+                                    Spacer(Modifier.width(10.dp))
                                     OutlinedButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             if (isListeningDream) {
-                                                runCatching { speechRecognizer?.stopListening() }
+                                                try {
+                                                    speechRecognizer?.stopListening()
+                                                } catch (_: Exception) {
+                                                    // Ignore stop error on OEM speech backends
+                                                }
                                                 isListeningDream = false
                                             } else {
                                                 val hasPerm = ContextCompat.checkSelfPermission(
@@ -805,6 +840,7 @@ fun OracleScreen(
                                             }
                                         },
                                         border = BorderStroke(1.dp, if (isListeningDream) RoseQuartz else JadeEmerald),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                         modifier = Modifier.testTag("dream_voice_record_button")
                                     ) {
                                         Icon(
@@ -816,7 +852,9 @@ fun OracleScreen(
                                         Spacer(Modifier.width(5.dp))
                                         Text(
                                             text = stringResource(if (isListeningDream) R.string.action_stop else R.string.oracle_dictate),
-                                            color = if (isListeningDream) RoseQuartz else JadeEmerald
+                                            color = if (isListeningDream) RoseQuartz else JadeEmerald,
+                                            maxLines = 1,
+                                            softWrap = false
                                         )
                                     }
                                 }
@@ -859,7 +897,7 @@ fun OracleScreen(
                                 Spacer(Modifier.height(12.dp))
                                 Button(
                                     onClick = { onInterpretDream(dreamText, dreamMood) },
-                                    enabled = dreamText.trim().length >= 8,
+                                    enabled = dreamText.trim().length >= 8 && dreamAiState !is AiStreamState.Streaming,
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = ChampagneGold,
@@ -879,12 +917,13 @@ fun OracleScreen(
                     }
 
                     item {
-                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Column(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_dream_card_title),
                                 state = dreamAiState,
                                 featureSource = "DREAM",
                                 onRetry = { onInterpretDream(dreamText, dreamMood) },
+                                onUseLocalReflex = { onInterpretDreamLocal(dreamText, dreamMood) },
                                 onFlagContent = { reason, excerpt -> onFlagAi("DREAM", reason, excerpt) },
                                 onShare = { text ->
                                     ShareCardRenderer.shareOracleCard(
@@ -1020,7 +1059,7 @@ fun OracleScreen(
                                                         modifier = Modifier.size(48.dp)
                                                     ) {
                                                         Icon(
-                                                            imageVector = if (speakingEntry) Icons.Rounded.StopCircle else Icons.Rounded.VolumeUp,
+                                                            imageVector = if (speakingEntry) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
                                                             contentDescription = if (speakingEntry) "Stop narrating journal entry" else "Listen to journal entry",
                                                             tint = if (speakingEntry) RoseQuartz else JadeEmerald,
                                                             modifier = Modifier.size(19.dp)
@@ -1063,7 +1102,8 @@ fun OracleScreen(
                                             text = entry.interpretation,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MutedStarlight,
-                                            maxLines = if (isExpanded) Int.MAX_VALUE else 4
+                                            maxLines = if (isExpanded) Int.MAX_VALUE else 4,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                         if (!isExpanded && entry.interpretation.length > 180) {
                                             Spacer(Modifier.height(4.dp))
@@ -1150,7 +1190,8 @@ private fun TarotFlipCard(
                         text = drawn.position.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MutedStarlight,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
@@ -1164,7 +1205,8 @@ private fun TarotFlipCard(
                             style = MaterialTheme.typography.titleSmall,
                             color = IvoryInk,
                             textAlign = TextAlign.Center,
-                            maxLines = 2
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1176,10 +1218,11 @@ private fun TarotFlipCard(
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = if (drawn.reversed) drawn.card.reversedKeywords else drawn.card.uprightKeywords,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp, lineHeight = 13.5.sp),
                             color = MutedStarlight,
                             textAlign = TextAlign.Center,
-                            maxLines = 2
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

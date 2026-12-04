@@ -48,6 +48,29 @@ class FengShuiAndVoiceTest {
     }
 
     @Test
+    fun baziLuckyDirections_matchEightMansionsCompassOrderForAllKuaNumbers() {
+        val kuaRoles = setOf(
+            AuspiciousRole.SHENG_QI,
+            AuspiciousRole.TIAN_YI,
+            AuspiciousRole.YAN_NIAN,
+            AuspiciousRole.FU_WEI
+        )
+        for (year in 1985..2000) {
+            val chart = BaZiEngine.calculateChart(year, 6, 15, 12)
+            val sectors = FengShuiCompassEngine.buildSectorMap(chart)
+            val expectedOrder = sectors
+                .filter { it.role in kuaRoles }
+                .sortedBy { it.role.priorityRank }
+                .map { it.direction.label }
+            assertEquals(
+                "Kua ${chart.kuaNumber} luckyDirections should match Sheng Qi -> Tian Yi -> Yan Nian -> Fu Wei",
+                expectedOrder,
+                chart.luckyDirections
+            )
+        }
+    }
+
+    @Test
     fun voiceFormatter_sanitizesMarkdownAndSplitsLongTextCleanly() {
         val raw = """
             ## Today's Guidance

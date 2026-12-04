@@ -85,7 +85,7 @@ object DailyEnergyWidgetStore {
     }
 
     fun requestWidgetRefresh(context: Context) {
-        runCatching {
+        try {
             val appCtx = context.applicationContext
             val manager = AppWidgetManager.getInstance(appCtx)
             val component = ComponentName(appCtx, DailyEnergyWidgetProvider::class.java)
@@ -97,6 +97,8 @@ object DailyEnergyWidgetStore {
                 }
                 appCtx.sendBroadcast(intent)
             }
+        } catch (_: Exception) {
+            // Ignore in headless or unit test environments
         }
     }
 }

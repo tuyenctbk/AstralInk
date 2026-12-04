@@ -103,14 +103,18 @@ object BaZiEngine {
     )
 
     fun calculateChart(year: Int, month: Int, day: Int, birthHour: Int = 12): BaZiChart {
-        val jd = AstrologyEngine.toJulianDay(year, month, day, birthHour.coerceIn(0, 23).toDouble())
+        val safeYear = year.coerceIn(1900, 2100)
+        val safeMonth = month.coerceIn(1, 12)
+        val safeDay = day.coerceIn(1, 31)
+        val safeHour = birthHour.coerceIn(0, 23)
+        val jd = AstrologyEngine.toJulianDay(safeYear, safeMonth, safeDay, safeHour.toDouble())
         val sunLon = AstrologyEngine.sunLongitude(jd)
 
         // BaZi Year transitions strictly at LiChun (Lập Xuân, Sun longitude = 315° around Feb 4)
-        val baziYear = if (month == 1 || (month == 2 && sunLon < 315.0 && sunLon > 270.0)) {
-            year - 1
+        val baziYear = if (safeMonth == 1 || (safeMonth == 2 && sunLon < 315.0 && sunLon > 270.0)) {
+            safeYear - 1
         } else {
-            year
+            safeYear
         }
         val yearStemIdx = ((baziYear - 4) % 10 + 10) % 10
         val yearBranchIdx = ((baziYear - 4) % 12 + 12) % 12
@@ -132,7 +136,7 @@ object BaZiEngine {
         val dayPillar = BaZiPillar("Day", stems[dayStemIdx], branches[dayBranchIdx])
 
         // Hour Pillar (Two-hour branch, Five Rats Escaping / Ngũ Thử Độn)
-        val hourBranchIdx = ((birthHour.coerceIn(0, 23) + 1) / 2) % 12
+        val hourBranchIdx = ((safeHour + 1) / 2) % 12
         val hourStemIdx = ((dayStemIdx % 5) * 2 + hourBranchIdx) % 10
         val hourPillar = BaZiPillar("Hour", stems[hourStemIdx], branches[hourBranchIdx])
 
@@ -147,7 +151,18 @@ object BaZiEngine {
         val sumDigits = baziYear.toString().map { it.digitToInt() }.sum().let { reduceToSingle(it) }
         val rawKua = (11 - sumDigits).let { if (it > 9) reduceToSingle(it) else it }.let { if (it == 5) 2 else it }
         val isEastGroup = rawKua in setOf(1, 3, 4, 9)
-        val luckyDirs = if (isEastGroup) listOf("North", "South", "East", "Southeast") else listOf("West", "Northwest", "Southwest", "Northeast")
+        // Ordered strictly by classical Eight Mansions priority: [Sheng Qi, Tian Yi, Yan Nian, Fu Wei]
+        val luckyDirs = when (rawKua) {
+            1 -> listOf("Southeast", "East", "South", "North")
+            2 -> listOf("Northeast", "West", "Northwest", "Southwest")
+            3 -> listOf("South", "North", "Southeast", "East")
+            4 -> listOf("North", "South", "East", "Southeast")
+            6 -> listOf("West", "Northeast", "Southwest", "Northwest")
+            7 -> listOf("Northwest", "Southwest", "Northeast", "West")
+            8 -> listOf("Southwest", "Northwest", "West", "Northeast")
+            9 -> listOf("East", "Southeast", "North", "South")
+            else -> listOf("Southeast", "East", "South", "North")
+        }
 
         // Tử Vi Life Palace (Mệnh Cung) core archetype derived deterministically from solar month + hour branch
         val lifePalaceIdx = ((14 + solarMonthOffset - hourBranchIdx) % 12 + 12) % 12

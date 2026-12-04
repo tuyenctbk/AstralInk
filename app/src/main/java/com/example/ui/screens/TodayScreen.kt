@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
@@ -34,8 +37,6 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material.icons.rounded.TrendingUp
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -63,6 +64,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiLanguage
@@ -110,6 +113,7 @@ fun TodayScreen(
     onEditProfile: () -> Unit,
     onToggleLanguage: () -> Unit,
     onRunSynthesis: (String) -> Unit,
+    onRunLocalSynthesis: (String) -> Unit = {},
     onSendChatMessage: (String) -> Unit,
     onClearChat: () -> Unit,
     onEnableEcoLite: () -> Unit,
@@ -181,7 +185,8 @@ fun TodayScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     // Daily Ritual Streak badge
                     Surface(
@@ -439,13 +444,17 @@ fun TodayScreen(
 
                     // Actionable Timing & Transit Row
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(
                             color = DeepCelestial,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -460,7 +469,9 @@ fun TodayScreen(
                         Surface(
                             color = DeepCelestial,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -524,7 +535,7 @@ fun TodayScreen(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 Icon(
-                                    imageVector = if (isSpeakingBriefing) Icons.Rounded.StopCircle else Icons.Rounded.VolumeUp,
+                                    imageVector = if (isSpeakingBriefing) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
                                     contentDescription = if (isSpeakingBriefing) "Stop daily voice briefing" else "Listen to daily voice briefing",
                                     tint = if (isSpeakingBriefing) RoseQuartz else JadeEmerald,
                                     modifier = Modifier.size(18.dp)
@@ -548,11 +559,11 @@ fun TodayScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = AstralViolet, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Rounded.TrendingUp, contentDescription = null, tint = AstralViolet, modifier = Modifier.size(18.dp))
                         Text(
                             text = stringResource(
                                 R.string.today_active_transit,
-                                bundle.astrology.todayTransit.transitBody,
+                                bundle.astrology.todayTransit.transitBody.removePrefix("Transit "),
                                 bundle.astrology.todayTransit.aspectName,
                                 bundle.astrology.todayTransit.natalBody
                             ),
@@ -621,8 +632,10 @@ fun TodayScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
+                    val isSynthesisBusy = synthesisState is AiStreamState.Loading || synthesisState is AiStreamState.Streaming
                     Button(
                         onClick = { onRunSynthesis(focusQuestion) },
+                        enabled = !isSynthesisBusy,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = ChampagneGold,
@@ -633,9 +646,15 @@ fun TodayScreen(
                             .height(50.dp)
                             .testTag("run_synthesis_button")
                     ) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.today_synthesis_cta), fontWeight = FontWeight.Bold)
+                        if (isSynthesisBusy) {
+                            PulsingCosmicLoader(size = 20.dp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.ai_synthesizing), fontWeight = FontWeight.Bold)
+                        } else {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.today_synthesis_cta), fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
                 }
@@ -645,6 +664,7 @@ fun TodayScreen(
                     state = synthesisState,
                     featureSource = "SYNTHESIS",
                     onRetry = { onRunSynthesis(focusQuestion) },
+                    onUseLocalReflex = { onRunLocalSynthesis(focusQuestion) },
                     onFlagContent = onFlagAi,
                     onShare = { text ->
                         ShareCardRenderer.shareOracleCard(
@@ -845,7 +865,11 @@ private fun QuickBadge(text: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
             color = IvoryInk,
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 7.dp)
         )
     }
 }

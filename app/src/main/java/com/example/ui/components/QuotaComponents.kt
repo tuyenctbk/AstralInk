@@ -53,7 +53,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiLanguage
@@ -264,16 +267,18 @@ fun SmartQuotaRecoveryDialog(
                     }
                 }
 
-                // Option 2: Retry with Eco Lite AI
-                OutlinedButton(
-                    onClick = { recovery.onRetryEcoLite() },
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.7f)),
-                    modifier = Modifier.fillMaxWidth().testTag("recovery_eco_lite_button")
-                ) {
-                    Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
+                // Option 2: Retry with Eco Lite AI (only when rate-limited or credits remain so it never loops on 0 credits)
+                if (recovery.isRateLimited || quota.remaining > 0) {
+                    OutlinedButton(
+                        onClick = { recovery.onRetryEcoLite() },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.7f)),
+                        modifier = Modifier.fillMaxWidth().testTag("recovery_eco_lite_button")
+                    ) {
+                        Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
+                    }
                 }
 
                 // Option 3: Zero-Quota Local Reflex Fallback (0 cloud credits)
@@ -325,7 +330,13 @@ fun AiPlanAndByokDialog(
     onSaveByokKey: (String?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var byokInput by remember { mutableStateOf("") }
+    val byokFieldState = rememberTextFieldState()
+    val byokInput = byokFieldState.text.toString()
+    LaunchedEffect(byokInput) {
+        if (byokInput.length > 120) {
+            byokFieldState.edit { replace(120, length, "") }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -404,12 +415,22 @@ fun AiPlanAndByokDialog(
                         Icon(Icons.Rounded.Translate, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.plan_language), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         AiLanguage.entries.forEach { lang ->
                             FilterChip(
                                 selected = selectedLanguage == lang,
                                 onClick = { onSelectLanguage(lang) },
-                                label = { Text("${lang.shortLabel} · ${lang.displayLabel}", style = MaterialTheme.typography.labelMedium) },
+                                label = {
+                                    Text(
+                                        text = "${lang.shortLabel} · ${lang.displayLabel}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = ChampagneGold.copy(alpha = 0.24f),
                                     selectedLabelColor = LuminousAmber
@@ -431,12 +452,9 @@ fun AiPlanAndByokDialog(
                     )
                 }
 
-                OutlinedTextField(
-                    value = byokInput,
-                    onValueChange = { if (it.length <= 120) byokInput = it },
+                OutlinedSecureTextField(
+                    state = byokFieldState,
                     label = { Text(stringResource(R.string.plan_byok_label)) },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("byok_key_input")
                 )
 
@@ -478,7 +496,7 @@ fun AiPlanAndByokDialog(
                         onClick = {
                             if (byokInput.isNotBlank()) {
                                 onSaveByokKey(byokInput.trim())
-                                byokInput = ""
+                                byokFieldState.clearText()
                             }
                         },
                         enabled = byokInput.isNotBlank(),
@@ -492,7 +510,7 @@ fun AiPlanAndByokDialog(
                 if (quota.byokActive) {
                     OutlinedButton(
                         onClick = {
-                            byokInput = ""
+                            byokFieldState.clearText()
                             onSaveByokKey(null)
                         },
                         modifier = Modifier.fillMaxWidth().testTag("clear_byok_key_button")

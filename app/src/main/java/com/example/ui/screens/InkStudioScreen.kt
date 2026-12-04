@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
@@ -65,6 +66,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.SignatureMakeoverBlueprint
@@ -100,6 +102,7 @@ fun InkStudioScreen(
     signatureAiState: SignatureAiState,
     historyState: DataUiState<List<SignatureReading>>,
     onAnalyzeSignature: (List<List<TimedStrokePoint>>, Float, Float) -> Unit,
+    onAnalyzeSignatureLocal: (List<List<TimedStrokePoint>>, Float, Float) -> Unit = { _, _, _ -> },
     onDeleteSignature: (String) -> Unit,
     onFlagAi: (reason: String, excerpt: String) -> Unit,
     onDrawingStateChanged: (Boolean) -> Unit = {},
@@ -332,8 +335,9 @@ fun InkStudioScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            TelemetryChip(stringResource(R.string.ink_strokes), "${liveTelemetry.strokeCount}", Modifier.weight(0.8f))
-                            TelemetryChip(stringResource(R.string.ink_slant), liveTelemetry.slantLabel.substringBefore(" "), Modifier.weight(1f))
+                            val slantDisplay = if (liveTelemetry.strokeCount == 0) "—" else liveTelemetry.slantLabel.substringBefore(" ")
+                            TelemetryChip(stringResource(R.string.ink_strokes), "${liveTelemetry.strokeCount}", Modifier.weight(0.75f))
+                            TelemetryChip(stringResource(R.string.ink_slant), slantDisplay, Modifier.weight(1.1f))
                             TelemetryChip(stringResource(R.string.ink_velocity), "${liveTelemetry.averageVelocityPxPerSec.toInt()} px/s", Modifier.weight(1.1f))
                         }
 
@@ -453,6 +457,18 @@ fun InkStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error)
                                 Text(signatureAiState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            }
+                            if (allStrokes.isNotEmpty()) {
+                                Spacer(Modifier.height(10.dp))
+                                OutlinedButton(
+                                    onClick = { onAnalyzeSignatureLocal(allStrokes, canvasWidth, canvasHeight) },
+                                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.6f)),
+                                    modifier = Modifier.testTag("signature_local_reflex_button")
+                                ) {
+                                    Icon(Icons.Rounded.OfflineBolt, contentDescription = null, tint = LuminousAmber, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.recovery_local_reflex), color = LuminousAmber)
+                                }
                             }
                         }
                     }
@@ -699,8 +715,8 @@ private fun TelemetryChip(label: String, value: String, modifier: Modifier = Mod
         modifier = modifier
     ) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
-            Text(value, style = MaterialTheme.typography.labelMedium, color = IvoryInk, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, style = MaterialTheme.typography.labelMedium, color = IvoryInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

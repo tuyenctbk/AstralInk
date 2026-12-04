@@ -531,8 +531,10 @@ class AppEventLogger internal constructor(
     }
 
     private fun appendEventInternal(event: LoggedAppEvent) {
-        runCatching {
+        try {
             Log.d(TAG, "${event.type.wireName} | ${event.detail} | metric=${event.scoreOrMetric ?: "-"}")
+        } catch (_: Exception) {
+            // Ignored in pure-JVM unit tests where android.util.Log is unmocked
         }
         val existing = loadEventsInternal().toMutableList()
         existing.add(0, event)

@@ -119,7 +119,7 @@ object NumerologyEngine {
         val curMonth = today.get(Calendar.MONTH) + 1
         val curDay = today.get(Calendar.DAY_OF_MONTH)
 
-        val personalYear = reduce(reduce(month, false) + reduce(day, false) + reduce(curYear, false), false)
+        val personalYear = reduce(reduce(safeMonth, false) + reduce(safeDay, false) + reduce(curYear, false), false)
         val personalMonth = reduce(personalYear + curMonth, false)
         val personalDay = reduce(personalMonth + curDay, false)
 
@@ -167,9 +167,9 @@ object NumerologyEngine {
             .roundToInt().coerceIn(32, 98)
 
         val deepWork = when {
-            intellectual >= 75 -> "09:00 – 11:30 AM (Peak Analytical Flow)"
-            physical >= 70 -> "14:00 – 16:30 PM (High Execution Sprint)"
-            else -> "10:00 – 11:30 AM (Steady Focus Blocks)"
+            intellectual >= 75 -> "09:00 – 11:30 (Peak Analytical Flow)"
+            physical >= 70 -> "14:00 – 16:30 (High Execution Sprint)"
+            else -> "10:00 – 11:30 (Steady Focus Blocks)"
         }
 
         val negotiation = when {

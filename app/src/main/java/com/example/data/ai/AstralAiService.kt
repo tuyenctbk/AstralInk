@@ -454,7 +454,7 @@ class AstralAiService(
         } catch (liteErr: CancellationException) {
             throw liteErr
         } catch (liteErr: Exception) {
-            if (isRateLimitOrQuotaError(liteErr) || (primaryFailure != null && isRateLimitOrQuotaError(primaryFailure))) {
+            if (isRateLimitOrQuotaError(liteErr) || isRateLimitOrQuotaError(primaryFailure)) {
                 throw RateLimitOrQuotaException("Cloud AI rate limit reached. Try Grace Credits or Local Reflex.", liteErr)
             }
             throw liteErr
@@ -591,7 +591,7 @@ class AstralAiService(
         } catch (liteErr: CancellationException) {
             throw liteErr
         } catch (liteErr: Exception) {
-            if (isRateLimitOrQuotaError(liteErr) || (primaryFailure != null && isRateLimitOrQuotaError(primaryFailure))) {
+            if (isRateLimitOrQuotaError(liteErr) || isRateLimitOrQuotaError(primaryFailure)) {
                 throw RateLimitOrQuotaException("Chat rate limit reached. Try Local Reflex or Grace Credits.", liteErr)
             }
             throw liteErr

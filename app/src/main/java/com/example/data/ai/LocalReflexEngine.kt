@@ -317,6 +317,8 @@ object LocalReflexEngine {
         }
 
         val sunNote = bundle?.astrology?.sun?.sign?.displayName?.let { "paired with your $it Sun" } ?: ""
+        val slantArticle = indefiniteArticle(telemetry.slantLabel)
+        val styleArticle = indefiniteArticle(style)
         return SignatureAnalysisResult(
             fengShuiScore = score,
             leadershipStyle = style,
@@ -326,7 +328,7 @@ object LocalReflexEngine {
             extraversionScore = extraversion,
             agreeablenessScore = agreeableness,
             stabilityScore = stability,
-            summary = "Local Graphology Reflex analyzed ${telemetry.strokeCount} strokes at ${telemetry.averageVelocityPxPerSec.roundToInt()} px/s with a ${telemetry.slantLabel} baseline. Your pacing reflects a $style approach with balanced forward intention.",
+            summary = "Local Graphology Reflex analyzed ${telemetry.strokeCount} strokes at ${telemetry.averageVelocityPxPerSec.roundToInt()} px/s with $slantArticle ${telemetry.slantLabel} baseline. Your pacing reflects $styleArticle $style approach with balanced forward intention.",
             energyLeaks = leaks,
             makeovers = listOf(
                 SignatureMakeoverBlueprint(
@@ -356,5 +358,10 @@ object LocalReflexEngine {
             ),
             tierUsed = AiTierUsed.LOCAL_REFLEX
         )
+    }
+
+    private fun indefiniteArticle(phrase: String): String {
+        val first = phrase.trim().firstOrNull()?.lowercaseChar() ?: return "a"
+        return if (first in setOf('a', 'e', 'i', 'o', 'u')) "an" else "a"
     }
 }
