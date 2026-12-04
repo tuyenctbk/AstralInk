@@ -59,7 +59,7 @@ class LocalGuestStore(context: Context) {
         val updated = UserProfile(
             id = GUEST_USER_ID,
             userId = GUEST_USER_ID,
-            displayName = displayName.trim().ifBlank { "Celestial Seeker" }.take(80),
+            displayName = displayName.trim().take(80),
             birthYear = birthYear.coerceIn(1900, 2100),
             birthMonth = birthMonth.coerceIn(1, 12),
             birthDay = birthDay.coerceIn(1, 31),
@@ -273,14 +273,21 @@ class LocalGuestStore(context: Context) {
     private fun loadProfile(): UserProfile? = runCatching {
         val raw = prefs.getString(KEY_PROFILE, null) ?: return null
         val j = JSONObject(raw)
+        val year = j.optInt("birthYear", 0)
+        val month = j.optInt("birthMonth", 0)
+        val day = j.optInt("birthDay", 0)
+        val hour = j.optInt("birthHour", -1)
+        if (year !in 1900..2100 || month !in 1..12 || day !in 1..31 || hour !in 0..23) {
+            return null
+        }
         UserProfile(
             id = GUEST_USER_ID,
             userId = GUEST_USER_ID,
-            displayName = j.optString("displayName", "Celestial Seeker"),
-            birthYear = j.optInt("birthYear", 1995),
-            birthMonth = j.optInt("birthMonth", 8),
-            birthDay = j.optInt("birthDay", 14),
-            birthHour = j.optInt("birthHour", 10),
+            displayName = j.optString("displayName", "").trim(),
+            birthYear = year,
+            birthMonth = month,
+            birthDay = day,
+            birthHour = hour,
             aiConsentAccepted = j.optBoolean("aiConsentAccepted", true),
             createdAt = j.optLong("createdAtMs", 0L).takeIf { it > 0L }?.let { Timestamp(Date(it)) },
             updatedAt = j.optLong("updatedAtMs", 0L).takeIf { it > 0L }?.let { Timestamp(Date(it)) }
@@ -379,13 +386,13 @@ class LocalGuestStore(context: Context) {
                         userId = GUEST_USER_ID,
                         partnerName = j.optString("partnerName"),
                         bondType = j.optString("bondType", "ROMANTIC"),
-                        partnerBirthYear = j.optInt("partnerBirthYear", 1995),
-                        partnerBirthMonth = j.optInt("partnerBirthMonth", 6),
-                        partnerBirthDay = j.optInt("partnerBirthDay", 15),
-                        overallScore = j.optInt("overallScore", 80),
-                        astrologyScore = j.optInt("astrologyScore", 80),
-                        baziScore = j.optInt("baziScore", 80),
-                        numerologyScore = j.optInt("numerologyScore", 80),
+                        partnerBirthYear = j.optInt("partnerBirthYear", 0),
+                        partnerBirthMonth = j.optInt("partnerBirthMonth", 0),
+                        partnerBirthDay = j.optInt("partnerBirthDay", 0),
+                        overallScore = j.optInt("overallScore", 0),
+                        astrologyScore = j.optInt("astrologyScore", 0),
+                        baziScore = j.optInt("baziScore", 0),
+                        numerologyScore = j.optInt("numerologyScore", 0),
                         resonanceTitle = j.optString("resonanceTitle"),
                         aiInsight = j.optString("aiInsight"),
                         createdAt = j.optLong("createdAtMs", 0L).takeIf { it > 0L }?.let { Timestamp(Date(it)) }

@@ -11,15 +11,21 @@ import com.google.firebase.firestore.ServerTimestamp
 data class UserProfile(
     @DocumentId val id: String = "",
     val userId: String = "",
-    val displayName: String = "Celestial Seeker",
-    val birthYear: Int = 1995,
-    val birthMonth: Int = 8,
-    val birthDay: Int = 14,
-    val birthHour: Int = 10,
+    val displayName: String = "",
+    val birthYear: Int = 0,
+    val birthMonth: Int = 0,
+    val birthDay: Int = 0,
+    val birthHour: Int = 0,
     val aiConsentAccepted: Boolean = true,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
-)
+) {
+    val isConfigured: Boolean
+        get() = birthYear in 1900..2100 &&
+            birthMonth in 1..12 &&
+            birthDay in 1..31 &&
+            birthHour in 0..23
+}
 
 @Keep
 @IgnoreExtraProperties
@@ -56,13 +62,13 @@ data class CompatibilityRecord(
     val userId: String = "",
     val partnerName: String = "",
     val bondType: String = "ROMANTIC", // ROMANTIC, COFOUNDER, FRIENDSHIP, FAMILY
-    val partnerBirthYear: Int = 1995,
-    val partnerBirthMonth: Int = 6,
-    val partnerBirthDay: Int = 15,
-    val overallScore: Int = 80,
-    val astrologyScore: Int = 80,
-    val baziScore: Int = 80,
-    val numerologyScore: Int = 80,
+    val partnerBirthYear: Int = 0,
+    val partnerBirthMonth: Int = 0,
+    val partnerBirthDay: Int = 0,
+    val overallScore: Int = 0,
+    val astrologyScore: Int = 0,
+    val baziScore: Int = 0,
+    val numerologyScore: Int = 0,
     val resonanceTitle: String = "",
     val aiInsight: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null

@@ -29,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.BuildConfig
 import com.example.R
 import com.example.data.analytics.AutoSuggestionType
 import com.example.data.analytics.EngagementStatsSnapshot
@@ -201,8 +199,6 @@ fun EngagementInspectorDialog(
     decision: SuggestionDecision,
     recentEvents: List<LoggedAppEvent>,
     updateInfo: AppUpdateAvailability,
-    simulateUpdateAvailable: Boolean,
-    onToggleSimulateUpdate: (Boolean) -> Unit,
     onManualCheckUpdate: () -> Unit,
     onManualShareApp: () -> Unit,
     onManualRateApp: () -> Unit,
@@ -303,26 +299,6 @@ fun EngagementInspectorDialog(
                                 color = MutedStarlight
                             )
                         }
-                    }
-                }
-
-                if (BuildConfig.DEBUG) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.inspector_sim_update),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = IvoryInk,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Switch(
-                            checked = simulateUpdateAvailable,
-                            onCheckedChange = onToggleSimulateUpdate,
-                            modifier = Modifier.testTag("simulate_update_switch")
-                        )
                     }
                 }
 

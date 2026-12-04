@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:text="Day Pillar"
+            android:text=""
             android:textColor="#FFA8B3CF"
             android:textSize="11sp" />
 
@@ -69,7 +69,7 @@
                 android:id="@+id/widget_energy_score"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="84"
+                android:text="—"
                 android:textColor="#FFF3C969"
                 android:textSize="26sp"
                 android:textStyle="bold" />
@@ -96,7 +96,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:text="High Clarity &amp; Creative Momentum"
+                android:text="@string/today_personalize_title"
                 android:textColor="#FFF5F0E6"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -108,7 +108,7 @@
                 android:layout_marginTop="4dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Peak Window: 09:00 – 11:30"
+                android:text="@string/today_personalize_desc"
                 android:textColor="#FF6EE7B7"
                 android:textSize="11sp" />
 
@@ -119,7 +119,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Lucky Color: Emerald Jade"
+                android:text=""
                 android:textColor="#FFB8C4DF"
                 android:textSize="11sp" />
         </LinearLayout>

@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
+import com.example.BuildConfig
 import com.example.R
 
 enum class DonationMethod(val key: String, val displayName: String) {
@@ -30,15 +31,31 @@ data class DonationLaunchOutcome(
 )
 
 object DonationConfig {
-    const val PAYPAL_USERNAME = "AstralInkDev"
-    const val KOFI_HANDLE = "astralindie"
+    val PAYPAL_USERNAME: String
+        get() = BuildConfig.DONATION_PAYPAL_USERNAME.trim()
+    val KOFI_HANDLE: String
+        get() = BuildConfig.DONATION_KOFI_HANDLE.trim()
+
+    val isPayPalConfigured: Boolean
+        get() = PAYPAL_USERNAME.isNotBlank()
+
+    val isKofiConfigured: Boolean
+        get() = KOFI_HANDLE.isNotBlank()
+
+    val availableMethods: List<DonationMethod>
+        get() = buildList {
+            if (isPayPalConfigured) add(DonationMethod.PAYPAL)
+            if (isKofiConfigured) add(DonationMethod.KOFI)
+            add(DonationMethod.GOOGLE_PLAY)
+        }
 
     fun buildPayPalUrl(
         preset: PayPalPreset,
         customUsd: Int? = null,
         username: String = PAYPAL_USERNAME
     ): String {
-        val cleanUser = username.trim().ifBlank { PAYPAL_USERNAME }
+        val cleanUser = username.trim()
+        if (cleanUser.isEmpty()) return ""
         val amount = when (preset) {
             PayPalPreset.ANY -> customUsd?.takeIf { it in 1..500 }
             else -> preset.amountUsd
@@ -51,7 +68,8 @@ object DonationConfig {
     }
 
     fun buildKofiUrl(handle: String = KOFI_HANDLE): String {
-        val cleanHandle = handle.trim().ifBlank { KOFI_HANDLE }
+        val cleanHandle = handle.trim()
+        if (cleanHandle.isEmpty()) return ""
         return "https://ko-fi.com/$cleanHandle"
     }
 

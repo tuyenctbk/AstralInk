@@ -104,6 +104,7 @@ import com.example.ui.components.AiPlanAndByokDialog
 import com.example.ui.components.AnimatedSplashOverlay
 import com.example.ui.components.AutoSuggestionDialog
 import com.example.ui.components.BirthProfileDialog
+import com.example.ui.components.BirthProfileOnboardingScreen
 import com.example.ui.components.DonationAutoPromptDialog
 import com.example.ui.components.DonationDialog
 import com.example.ui.components.EngagementInspectorDialog
@@ -241,7 +242,7 @@ private fun AppContent(isSplashVisible: Boolean) {
             key(LocalGuestStore.GUEST_USER_ID) {
                 AstralMainShell(
                     currentUserId = LocalGuestStore.GUEST_USER_ID,
-                    userDisplayName = "Celestial Seeker",
+                    userDisplayName = "",
                     userEmail = null,
                     isGuestMode = true,
                     isSplashVisible = isSplashVisible,
@@ -337,7 +338,6 @@ private fun AstralMainShell(
     val recentAppEvents by viewModel.recentAppEvents.collectAsStateWithLifecycle()
     val lastSuggestionDecision by viewModel.lastSuggestionDecision.collectAsStateWithLifecycle()
     val activeAutoSuggestion by viewModel.activeAutoSuggestion.collectAsStateWithLifecycle()
-    val simulateUpdateAvailable by viewModel.simulateUpdateAvailable.collectAsStateWithLifecycle()
     val donationPlacement by viewModel.donationPlacement.collectAsStateWithLifecycle()
     val showDonationAutoPrompt by viewModel.showDonationAutoPrompt.collectAsStateWithLifecycle()
     val activeMilestone by viewModel.activeMilestone.collectAsStateWithLifecycle()
@@ -367,18 +367,20 @@ private fun AstralMainShell(
     var showAiPlanDialog by remember { mutableStateOf(false) }
     var showEngagementInspector by remember { mutableStateOf(false) }
     var showDonationDialog by remember { mutableStateOf(false) }
-    var hasPromptedOnboarding by rememberSaveable(currentUserId) { mutableStateOf(false) }
 
     val openDonationSheet: (String) -> Unit = { source ->
         showDonationDialog = true
         viewModel.logDonationEvent(AppEventType.DONATION_SHEET_OPENED, source)
     }
 
+    val hasConfiguredProfile = (chartBundleState as? DataUiState.Success)?.data != null
+
     val hasAnyModalOpen = showEditProfileDialog ||
         showAiPlanDialog ||
         quotaRecovery != null ||
         showEngagementInspector ||
-        showDonationDialog
+        showDonationDialog ||
+        !hasConfiguredProfile
 
     LaunchedEffect(currentRoute, hasAnyModalOpen, isSplashVisible) {
         viewModel.updateUiEngagementState(
@@ -386,14 +388,6 @@ private fun AstralMainShell(
             hasModalOpen = hasAnyModalOpen,
             isSplashVisible = isSplashVisible
         )
-    }
-
-    val bundleForOnboarding = (chartBundleState as? DataUiState.Success)?.data
-    LaunchedEffect(bundleForOnboarding?.profile?.createdAt) {
-        if (bundleForOnboarding != null && bundleForOnboarding.profile.createdAt == null && !hasPromptedOnboarding) {
-            hasPromptedOnboarding = true
-            showEditProfileDialog = true
-        }
     }
 
     LaunchedEffect(snackbarMessage) {
@@ -443,7 +437,7 @@ private fun AstralMainShell(
                 }
             },
             bottomBar = {
-                if (!useRail) {
+                if (!useRail && hasConfiguredProfile) {
                     Column {
                         HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.45f), thickness = 0.8.dp)
                         NavigationBar(
@@ -492,7 +486,7 @@ private fun AstralMainShell(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (useRail) {
+                if (useRail && hasConfiguredProfile) {
                     NavigationRail(
                         containerColor = DeepCelestial,
                         modifier = Modifier.statusBarsPadding()
@@ -541,6 +535,23 @@ private fun AstralMainShell(
                         }
                         is DataUiState.Success -> {
                             val bundle = state.data
+                            if (bundle == null) {
+                                BirthProfileOnboardingScreen(
+                                    initialDisplayName = userDisplayName,
+                                    isGuestMode = isGuestMode,
+                                    onSave = { name, year, month, day, hour ->
+                                        viewModel.updateBirthProfile(name, year, month, day, hour)
+                                    },
+                                    onSwitchAccount = {
+                                        viewModel.voiceNarrator.stop()
+                                        if (isGuestMode) {
+                                            onExitGuestMode()
+                                        } else {
+                                            performSignOut(credentialManager, scope)
+                                        }
+                                    }
+                                )
+                            } else {
                             NavHost(
                                 navController = navController,
                                 startDestination = AstralRoute.TODAY.route,
@@ -750,8 +761,6 @@ private fun AstralMainShell(
                                     decision = lastSuggestionDecision,
                                     recentEvents = recentAppEvents,
                                     updateInfo = viewModel.currentUpdateAvailability(),
-                                    simulateUpdateAvailable = simulateUpdateAvailable,
-                                    onToggleSimulateUpdate = viewModel::toggleSimulateUpdateAvailable,
                                     onManualCheckUpdate = {
                                         viewModel.recordManualSuggestionAction(AutoSuggestionType.UPDATE_APP)
                                         AppActionLauncher.openPlayStoreListing(context)
@@ -809,6 +818,7 @@ private fun AstralMainShell(
                                     onLogEvent = viewModel::logDonationEvent,
                                     onDismiss = { showDonationDialog = false }
                                 )
+                            }
                             }
                         }
                     }

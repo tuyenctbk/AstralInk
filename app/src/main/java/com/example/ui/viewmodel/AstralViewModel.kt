@@ -165,9 +165,6 @@ class AstralViewModel(
     private val _byokVerifying = MutableStateFlow(false)
     val byokVerifying: StateFlow<Boolean> = _byokVerifying.asStateFlow()
 
-    private val _simulateUpdateAvailable = MutableStateFlow(false)
-    val simulateUpdateAvailable: StateFlow<Boolean> = _simulateUpdateAvailable.asStateFlow()
-
     private val _engagementStats = MutableStateFlow(eventLogger.startSessionIfNeeded(BuildConfig.VERSION_CODE))
     val engagementStats: StateFlow<EngagementStatsSnapshot> = _engagementStats.asStateFlow()
 
@@ -192,19 +189,19 @@ class AstralViewModel(
     private var liveUiContext = SuggestionUiContext(ritualStreakDays = _ritualStreakDays.value)
     private var pendingEvaluationJob: Job? = null
 
-    val chartBundleState: StateFlow<DataUiState<HolisticChartBundle>> =
+    val chartBundleState: StateFlow<DataUiState<HolisticChartBundle?>> =
         repository.observeProfile(currentUserId)
-            .map<UserProfile?, DataUiState<HolisticChartBundle>> { fetched ->
-                val profile = fetched ?: UserProfile(
-                    userId = currentUserId,
-                    displayName = defaultDisplayName.ifBlank { "Celestial Seeker" },
-                    birthYear = 1995,
-                    birthMonth = 8,
-                    birthDay = 14,
-                    birthHour = 10,
-                    aiConsentAccepted = true
-                )
-                DataUiState.Success(buildBundle(profile))
+            .map<UserProfile?, DataUiState<HolisticChartBundle?>> { fetched ->
+                if (fetched == null || !fetched.isConfigured) {
+                    DataUiState.Success(null)
+                } else {
+                    val effectiveProfile = if (fetched.displayName.isBlank() && defaultDisplayName.isNotBlank()) {
+                        fetched.copy(displayName = defaultDisplayName)
+                    } else {
+                        fetched
+                    }
+                    DataUiState.Success(buildBundle(effectiveProfile))
+                }
             }
             .catch { error ->
                 val firestoreError = unwrapFirestoreError(error)
@@ -316,28 +313,12 @@ class AstralViewModel(
     fun currentUpdateAvailability(): AppUpdateAvailability {
         val currentCode = BuildConfig.VERSION_CODE
         val currentName = BuildConfig.VERSION_NAME
-        return if (_simulateUpdateAvailable.value) {
-            AppUpdateAvailability(
-                installedVersionCode = currentCode,
-                installedVersionName = currentName,
-                latestVersionCode = currentCode + 1,
-                latestVersionName = "1.1",
-                releaseNotes = "Smoother astrolabe charts, improved signature makeover coaching, and faster Gemini synthesis.",
-                isRecommended = true
-            )
-        } else {
-            AppUpdateAvailability(
-                installedVersionCode = currentCode,
-                installedVersionName = currentName,
-                latestVersionCode = currentCode,
-                latestVersionName = currentName
-            )
-        }
-    }
-
-    fun toggleSimulateUpdateAvailable(enabled: Boolean) {
-        _simulateUpdateAvailable.value = enabled
-        refreshTelemetrySnapshot(triggerEvent = liveUiContext.triggerEvent)
+        return AppUpdateAvailability(
+            installedVersionCode = currentCode,
+            installedVersionName = currentName,
+            latestVersionCode = currentCode,
+            latestVersionName = currentName
+        )
     }
 
     fun updateUiEngagementState(

@@ -34,9 +34,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Flag
@@ -1073,10 +1076,10 @@ fun BirthProfileDialog(
     isFirstRun: Boolean = false
 ) {
     var name by remember(profile) { mutableStateOf(profile.displayName) }
-    var yearStr by remember(profile) { mutableStateOf(profile.birthYear.toString()) }
-    var monthStr by remember(profile) { mutableStateOf(profile.birthMonth.toString()) }
-    var dayStr by remember(profile) { mutableStateOf(profile.birthDay.toString()) }
-    var hourStr by remember(profile) { mutableStateOf(profile.birthHour.toString()) }
+    var yearStr by remember(profile) { mutableStateOf(if (profile.birthYear in 1900..2100) profile.birthYear.toString() else "") }
+    var monthStr by remember(profile) { mutableStateOf(if (profile.birthMonth in 1..12) profile.birthMonth.toString() else "") }
+    var dayStr by remember(profile) { mutableStateOf(if (profile.birthDay in 1..31) profile.birthDay.toString() else "") }
+    var hourStr by remember(profile) { mutableStateOf(if (profile.isConfigured) profile.birthHour.toString() else "") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
@@ -1113,6 +1116,7 @@ fun BirthProfileDialog(
                         value = yearStr,
                         onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_year)) },
+                        placeholder = { Text("YYYY") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("profile_year_input")
@@ -1121,6 +1125,7 @@ fun BirthProfileDialog(
                         value = monthStr,
                         onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_month)) },
+                        placeholder = { Text("MM") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profile_month_input")
@@ -1129,6 +1134,7 @@ fun BirthProfileDialog(
                         value = dayStr,
                         onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_day)) },
+                        placeholder = { Text("DD") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profile_day_input")
@@ -1138,6 +1144,7 @@ fun BirthProfileDialog(
                     value = hourStr,
                     onValueChange = { if (it.length <= 2) hourStr = it.filter(Char::isDigit) },
                     label = { Text(stringResource(R.string.label_hour)) },
+                    placeholder = { Text("0–23") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("profile_hour_input")
@@ -1176,8 +1183,170 @@ fun BirthProfileDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(if (isFirstRun) R.string.profile_explore_demo else R.string.action_cancel))
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
+}
+
+@Composable
+fun BirthProfileOnboardingScreen(
+    initialDisplayName: String,
+    isGuestMode: Boolean,
+    onSave: (name: String, year: Int, month: Int, day: Int, hour: Int) -> Unit,
+    onSwitchAccount: () -> Unit
+) {
+    var name by remember(initialDisplayName) { mutableStateOf(initialDisplayName) }
+    var yearStr by remember { mutableStateOf("") }
+    var monthStr by remember { mutableStateOf("") }
+    var dayStr by remember { mutableStateOf("") }
+    var hourStr by remember { mutableStateOf("") }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
+    val errName = stringResource(R.string.err_enter_name)
+    val errYear = stringResource(R.string.err_invalid_year)
+    val errMonth = stringResource(R.string.err_invalid_month)
+    val errHour = stringResource(R.string.err_invalid_hour)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ObsidianNight)
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 520.dp)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            CelestialCard(highlighted = true) {
+                Text(
+                    text = stringResource(R.string.today_daily_guidance),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ChampagneGold
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.profile_setup_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = LuminousAmber
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.profile_setup_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MutedStarlight
+                )
+                Spacer(Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { if (it.length <= 80) name = it },
+                    label = { Text(stringResource(R.string.label_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("onboarding_name_input")
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = yearStr,
+                        onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
+                        label = { Text(stringResource(R.string.label_year)) },
+                        placeholder = { Text("YYYY") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1.3f).testTag("onboarding_year_input")
+                    )
+                    OutlinedTextField(
+                        value = monthStr,
+                        onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
+                        label = { Text(stringResource(R.string.label_month)) },
+                        placeholder = { Text("MM") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("onboarding_month_input")
+                    )
+                    OutlinedTextField(
+                        value = dayStr,
+                        onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
+                        label = { Text(stringResource(R.string.label_day)) },
+                        placeholder = { Text("DD") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("onboarding_day_input")
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = hourStr,
+                    onValueChange = { if (it.length <= 2) hourStr = it.filter(Char::isDigit) },
+                    label = { Text(stringResource(R.string.label_hour)) },
+                    placeholder = { Text("0–23") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("onboarding_hour_input")
+                )
+
+                if (errorMsg != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = errorMsg!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = {
+                        val y = yearStr.toIntOrNull()
+                        val m = monthStr.toIntOrNull()
+                        val d = dayStr.toIntOrNull()
+                        val h = hourStr.toIntOrNull()
+                        when {
+                            name.isBlank() -> errorMsg = errName
+                            y == null || y !in 1900..2100 -> errorMsg = errYear
+                            m == null || m !in 1..12 -> errorMsg = errMonth
+                            d == null || d !in 1..maxDaysInMonth(y, m) -> errorMsg = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
+                            h == null || h !in 0..23 -> errorMsg = errHour
+                            else -> {
+                                errorMsg = null
+                                onSave(name.trim(), y, m, d, h)
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ChampagneGold,
+                        contentColor = ObsidianNight
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("onboarding_save_profile_button")
+                ) {
+                    Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(Modifier.height(6.dp))
+                TextButton(
+                    onClick = onSwitchAccount,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text(
+                        text = stringResource(if (isGuestMode) R.string.exit_guest_mode else R.string.sign_out),
+                        color = MutedStarlight
+                    )
+                }
+            }
+        }
+    }
 }

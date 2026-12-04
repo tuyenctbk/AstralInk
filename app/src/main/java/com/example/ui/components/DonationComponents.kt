@@ -508,12 +508,13 @@ fun SettingsSupportDevelopmentCard(
         }
 
         Spacer(Modifier.height(6.dp))
+        val descText = when {
+            isActiveSupporter -> stringResource(R.string.support_dev_thanks)
+            DonationConfig.isPayPalConfigured || DonationConfig.isKofiConfigured -> stringResource(R.string.support_dev_desc)
+            else -> "100% ad-free & privacy-first. Support independent development via Google Play."
+        }
         Text(
-            text = if (isActiveSupporter) {
-                stringResource(R.string.support_dev_thanks)
-            } else {
-                stringResource(R.string.support_dev_desc)
-            },
+            text = descText,
             style = MaterialTheme.typography.bodySmall,
             color = MutedStarlight
         )
@@ -642,6 +643,7 @@ fun DonationDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val methods = remember { DonationConfig.availableMethods }
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedPreset by remember { mutableStateOf(PayPalPreset.FIVE) }
     var customAmountStr by remember { mutableStateOf("") }
@@ -654,15 +656,19 @@ fun DonationDialog(
     val kofiUrl = remember { DonationConfig.buildKofiUrl() }
 
     val qrBitmap = remember(paypalUrl) {
-        runCatching {
-            QrCodeGenerator.renderQrBitmap(
-                content = paypalUrl,
-                targetPixels = 480,
-                quietZoneModules = 4,
-                darkColor = AndroidColor.parseColor("#0B1021"),
-                lightColor = AndroidColor.WHITE
-            ).asImageBitmap()
-        }.getOrNull()
+        if (paypalUrl.isBlank()) {
+            null
+        } else {
+            runCatching {
+                QrCodeGenerator.renderQrBitmap(
+                    content = paypalUrl,
+                    targetPixels = 480,
+                    quietZoneModules = 4,
+                    darkColor = AndroidColor.parseColor("#0B1021"),
+                    lightColor = AndroidColor.WHITE
+                ).asImageBitmap()
+            }.getOrNull()
+        }
     }
 
     AlertDialog(
@@ -730,53 +736,56 @@ fun DonationDialog(
                     }
                 }
 
-                PrimaryTabRow(
-                    selectedTabIndex = selectedTab,
-                    containerColor = ObsidianNight,
-                    contentColor = ChampagneGold
-                ) {
-                    DonationMethod.entries.forEachIndexed { idx, method ->
-                        Tab(
-                            selected = selectedTab == idx,
-                            onClick = {
-                                selectedTab = idx
-                                localFeedback = null
-                                onLogEvent(AppEventType.DONATION_METHOD_SELECTED, method.key)
-                            },
-                            modifier = Modifier.testTag("donation_tab_${method.key}"),
-                            text = {
-                                Text(
-                                    text = when (method) {
-                                        DonationMethod.PAYPAL -> "PayPal QR"
-                                        DonationMethod.KOFI -> "Ko-fi"
-                                        DonationMethod.GOOGLE_PLAY -> "Play Store"
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selectedTab == idx) LuminousAmber else MutedStarlight,
-                                    maxLines = 1
-                                )
-                            }
-                        )
+                if (methods.size > 1) {
+                    PrimaryTabRow(
+                        selectedTabIndex = selectedTab.coerceIn(0, methods.lastIndex),
+                        containerColor = ObsidianNight,
+                        contentColor = ChampagneGold
+                    ) {
+                        methods.forEachIndexed { idx, method ->
+                            Tab(
+                                selected = selectedTab == idx,
+                                onClick = {
+                                    selectedTab = idx
+                                    localFeedback = null
+                                    onLogEvent(AppEventType.DONATION_METHOD_SELECTED, method.key)
+                                },
+                                modifier = Modifier.testTag("donation_tab_${method.key}"),
+                                text = {
+                                    Text(
+                                        text = when (method) {
+                                            DonationMethod.PAYPAL -> "PayPal QR"
+                                            DonationMethod.KOFI -> "Ko-fi"
+                                            DonationMethod.GOOGLE_PLAY -> "Play Store"
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (selectedTab == idx) LuminousAmber else MutedStarlight,
+                                        maxLines = 1
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
 
+                val activeMethod = methods[selectedTab.coerceIn(0, methods.lastIndex)]
                 AnimatedContent(
-                    targetState = selectedTab,
+                    targetState = activeMethod,
                     transitionSpec = {
-                        val dir = if (targetState > initialState) 1 else -1
+                        val dir = if (methods.indexOf(targetState) > methods.indexOf(initialState)) 1 else -1
                         (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
                             slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 8 * dir }) togetherWith
                             (fadeOut(tween(160)) +
                                 slideOutHorizontally(tween(160)) { -it / 8 * dir })
                     },
                     label = "donation_channel_transition"
-                ) { activeTab ->
+                ) { currentMethod ->
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        when (activeTab) {
-                    0 -> {
+                        when (currentMethod) {
+                    DonationMethod.PAYPAL -> {
                         // PayPal & Live QR Code Channel
                         Text(
                             text = "Select a coffee preset to update the live PayPal QR code & deep link:",
@@ -941,7 +950,7 @@ fun DonationDialog(
                         }
                     }
 
-                    1 -> {
+                    DonationMethod.KOFI -> {
                         // Ko-fi Web Platform Channel
                         Surface(
                             color = ObsidianNight.copy(alpha = 0.72f),
@@ -1020,7 +1029,7 @@ fun DonationDialog(
                         }
                     }
 
-                    else -> {
+                    DonationMethod.GOOGLE_PLAY -> {
                         // Activity-Safe Google Play Support & Active Supporter Verification
                         Surface(
                             color = ObsidianNight.copy(alpha = 0.72f),
@@ -1040,7 +1049,7 @@ fun DonationDialog(
                                     Text("Google Play Store Support", style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
                                 }
                                 Text(
-                                    text = "Launches Google Play directly inside your active Activity session (avoiding Activity-context billing failures). Supports reviews, Play Store appreciation, or quick backup via PayPal QR & Ko-fi.",
+                                    text = "Opens Astral Ink directly on Google Play to leave a review or support independent ad-free development.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedStarlight
                                 )

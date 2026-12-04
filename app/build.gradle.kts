@@ -28,6 +28,15 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    val paypalUser = (localProperties.getProperty("DONATION_PAYPAL_USERNAME")
+      ?: System.getenv("DONATION_PAYPAL_USERNAME")
+      ?: "").trim().replace("\"", "\\\"")
+    val kofiHandle = (localProperties.getProperty("DONATION_KOFI_HANDLE")
+      ?: System.getenv("DONATION_KOFI_HANDLE")
+      ?: "").trim().replace("\"", "\\\"")
+    buildConfigField("String", "DONATION_PAYPAL_USERNAME", "\"$paypalUser\"")
+    buildConfigField("String", "DONATION_KOFI_HANDLE", "\"$kofiHandle\"")
   }
 
   signingConfigs {

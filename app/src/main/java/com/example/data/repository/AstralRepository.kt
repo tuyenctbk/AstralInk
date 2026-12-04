@@ -201,7 +201,7 @@ class AstralRepository(
         return try {
             val uid = requireUserId()
             path = "users/$uid"
-            val cleanName = displayName.trim().ifBlank { "Celestial Seeker" }.take(80)
+            val cleanName = displayName.trim().take(80)
             val safeYear = birthYear.coerceIn(1900, 2100)
             val safeMonth = birthMonth.coerceIn(1, 12)
             val safeDay = clampDayForMonth(safeYear, safeMonth, birthDay)

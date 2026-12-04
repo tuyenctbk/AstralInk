@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.ai.AstralAiService
 import com.example.ui.viewmodel.AstralViewModel
+import com.example.widget.DailyEnergyWidgetStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -23,6 +25,13 @@ class LocalGuestStoreTest {
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         LocalGuestStore(context).clearAll()
+        context.getSharedPreferences("astral_ink_daily_widget_v1", Context.MODE_PRIVATE).edit().clear().commit()
+    }
+
+    @Test
+    fun unconfiguredStores_doNotReturnHardcodedSampleProfiles() {
+        assertNull(LocalGuestStore(context).profile.value)
+        assertNull(DailyEnergyWidgetStore.loadSnapshot(context))
     }
 
     @Test

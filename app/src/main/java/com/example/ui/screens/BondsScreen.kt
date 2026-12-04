@@ -114,9 +114,9 @@ fun BondsScreen(
 ) {
     val context = LocalContext.current
     var partnerName by rememberSaveable { mutableStateOf("") }
-    var yearStr by rememberSaveable { mutableStateOf("1994") }
-    var monthStr by rememberSaveable { mutableStateOf("5") }
-    var dayStr by rememberSaveable { mutableStateOf("18") }
+    var yearStr by rememberSaveable { mutableStateOf("") }
+    var monthStr by rememberSaveable { mutableStateOf("") }
+    var dayStr by rememberSaveable { mutableStateOf("") }
     var selectedBondName by rememberSaveable { mutableStateOf(BondType.ROMANTIC.name) }
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedBond = BondType.entries.firstOrNull { it.name == selectedBondName } ?: BondType.ROMANTIC
@@ -157,6 +157,7 @@ fun BondsScreen(
                         value = yearStr,
                         onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_year)) },
+                        placeholder = { Text("YYYY") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("bond_year_input")
@@ -165,6 +166,7 @@ fun BondsScreen(
                         value = monthStr,
                         onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_month)) },
+                        placeholder = { Text("MM") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bond_month_input")
@@ -173,6 +175,7 @@ fun BondsScreen(
                         value = dayStr,
                         onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_day)) },
+                        placeholder = { Text("DD") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bond_day_input")
@@ -306,15 +309,15 @@ fun BondsScreen(
                         state = bondAiState,
                         featureSource = "COMPATIBILITY",
                         onRetry = {
-                            val y = (yearStr.toIntOrNull() ?: 1994).coerceIn(1900, 2100)
-                            val m = (monthStr.toIntOrNull() ?: 5).coerceIn(1, 12)
-                            val d = (dayStr.toIntOrNull() ?: 18).coerceIn(1, maxDaysInMonth(y, m))
+                            val y = (yearStr.toIntOrNull() ?: activeBond.partnerBirthYear).coerceIn(1900, 2100)
+                            val m = (monthStr.toIntOrNull() ?: activeBond.partnerBirthMonth).coerceIn(1, 12)
+                            val d = (dayStr.toIntOrNull() ?: activeBond.partnerBirthDay).coerceIn(1, maxDaysInMonth(y, m))
                             onEvaluateBond(partnerName.trim().ifBlank { activeBond.partnerName }, y, m, d, selectedBond, true)
                         },
                         onUseLocalReflex = {
-                            val y = (yearStr.toIntOrNull() ?: 1994).coerceIn(1900, 2100)
-                            val m = (monthStr.toIntOrNull() ?: 5).coerceIn(1, 12)
-                            val d = (dayStr.toIntOrNull() ?: 18).coerceIn(1, maxDaysInMonth(y, m))
+                            val y = (yearStr.toIntOrNull() ?: activeBond.partnerBirthYear).coerceIn(1900, 2100)
+                            val m = (monthStr.toIntOrNull() ?: activeBond.partnerBirthMonth).coerceIn(1, 12)
+                            val d = (dayStr.toIntOrNull() ?: activeBond.partnerBirthDay).coerceIn(1, maxDaysInMonth(y, m))
                             onEvaluateBondLocal(partnerName.trim().ifBlank { activeBond.partnerName }, y, m, d, selectedBond)
                         },
                         onFlagContent = onFlagAi,

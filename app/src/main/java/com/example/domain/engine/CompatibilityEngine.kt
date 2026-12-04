@@ -11,6 +11,9 @@ enum class BondType(val label: String) {
 
 data class MultiLayerCompatibility(
     val partnerName: String,
+    val partnerBirthYear: Int,
+    val partnerBirthMonth: Int,
+    val partnerBirthDay: Int,
     val bondType: BondType,
     val overallScore: Int,
     val astrologyScore: Int,
@@ -78,6 +81,9 @@ object CompatibilityEngine {
 
         return MultiLayerCompatibility(
             partnerName = partnerName.ifBlank { "Partner" },
+            partnerBirthYear = partnerYear,
+            partnerBirthMonth = partnerMonth,
+            partnerBirthDay = partnerDay,
             bondType = bondType,
             overallScore = overall,
             astrologyScore = astrologyScore,

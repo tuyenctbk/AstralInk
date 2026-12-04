@@ -10,22 +10,24 @@ class QrCodeGeneratorTest {
 
     @Test
     fun `builds PayPal preset and Ko-fi deep links accurately`() {
-        assertEquals("https://paypal.me/AstralInkDev/3USD", DonationConfig.buildPayPalUrl(PayPalPreset.THREE))
-        assertEquals("https://paypal.me/AstralInkDev/5USD", DonationConfig.buildPayPalUrl(PayPalPreset.FIVE))
-        assertEquals("https://paypal.me/AstralInkDev/10USD", DonationConfig.buildPayPalUrl(PayPalPreset.TEN))
-        assertEquals("https://paypal.me/AstralInkDev", DonationConfig.buildPayPalUrl(PayPalPreset.ANY))
-        assertEquals("https://paypal.me/AstralInkDev/25USD", DonationConfig.buildPayPalUrl(PayPalPreset.ANY, customUsd = 25))
-        assertEquals("https://ko-fi.com/astralindie", DonationConfig.buildKofiUrl())
+        assertEquals("", DonationConfig.buildPayPalUrl(PayPalPreset.FIVE, username = ""))
+        assertEquals("", DonationConfig.buildKofiUrl(handle = ""))
+        assertEquals("https://paypal.me/exampledev/3USD", DonationConfig.buildPayPalUrl(PayPalPreset.THREE, username = "exampledev"))
+        assertEquals("https://paypal.me/exampledev/5USD", DonationConfig.buildPayPalUrl(PayPalPreset.FIVE, username = "exampledev"))
+        assertEquals("https://paypal.me/exampledev/10USD", DonationConfig.buildPayPalUrl(PayPalPreset.TEN, username = "exampledev"))
+        assertEquals("https://paypal.me/exampledev", DonationConfig.buildPayPalUrl(PayPalPreset.ANY, username = "exampledev"))
+        assertEquals("https://paypal.me/exampledev/25USD", DonationConfig.buildPayPalUrl(PayPalPreset.ANY, customUsd = 25, username = "exampledev"))
+        assertEquals("https://ko-fi.com/exampledev", DonationConfig.buildKofiUrl(handle = "exampledev"))
     }
 
     @Test
     fun `encodes spec-compliant QR matrices for all PayPal presets and Ko-fi`() {
         val urls = listOf(
-            DonationConfig.buildPayPalUrl(PayPalPreset.THREE),
-            DonationConfig.buildPayPalUrl(PayPalPreset.FIVE),
-            DonationConfig.buildPayPalUrl(PayPalPreset.TEN),
-            DonationConfig.buildPayPalUrl(PayPalPreset.ANY),
-            DonationConfig.buildKofiUrl()
+            DonationConfig.buildPayPalUrl(PayPalPreset.THREE, username = "exampledev"),
+            DonationConfig.buildPayPalUrl(PayPalPreset.FIVE, username = "exampledev"),
+            DonationConfig.buildPayPalUrl(PayPalPreset.TEN, username = "exampledev"),
+            DonationConfig.buildPayPalUrl(PayPalPreset.ANY, username = "exampledev"),
+            DonationConfig.buildKofiUrl(handle = "exampledev")
         )
 
         val matrices = urls.map { url ->

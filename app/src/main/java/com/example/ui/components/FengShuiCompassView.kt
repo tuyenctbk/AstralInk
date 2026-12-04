@@ -109,7 +109,7 @@ fun FengShuiCompassSection(
 
     var azimuthDeg by remember { mutableFloatStateOf(0f) }
     var manualPreviewEnabled by remember { mutableStateOf(false) }
-    val manualSliderState = remember { SliderState(value = 45f / 359f) }
+    val manualSliderState = remember { SliderState(value = 0f) }
     var hasSensorHardware by remember { mutableStateOf(true) }
     var sensorAccuracy by remember { mutableIntStateOf(SensorManager.SENSOR_STATUS_ACCURACY_HIGH) }
     var lastLockedSector by remember { mutableStateOf<CompassDirection?>(null) }
