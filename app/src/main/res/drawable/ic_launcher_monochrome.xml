@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist monochrome silhouette matching Astral Ink's upright fountain nib, crescent cradle, astrolabe arc & North Star -->
+    <!-- Outer astrolabe ring (top-broken for star) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M45,29 A27,27 0 1,0 63,29" />
+    <!-- Radiant 4-point North Star above nib -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,20 L56.2,26.8 L63,29 L56.2,31.2 L54,38 L51.8,31.2 L45,29 L51.8,26.8 Z" />
+    <!-- Cradling crescent moon arc -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37,48 A19,19 0 1,0 71,48 A15.5,15.5 0 1,1 37,48 Z" />
+    <!-- Upright calligraphic fountain pen nib with center slit & breather hole -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,39 L62.5,54 L59,66.5 L49,66.5 L45.5,54 Z M53.1,40.5 L54.9,40.5 L54.9,52.5 L53.1,52.5 Z M54,51.2 A2.6,2.6 0 1,0 54,56.4 A2.6,2.6 0 1,0 54,51.2 Z" />
+    <!-- Nib collar base -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,68.5 L60,68.5 C60.8,68.5 61.5,69.2 61.5,70 L61.5,71.8 C61.5,72.6 60.8,73.3 60,73.3 L48,73.3 C47.2,73.3 46.5,72.6 46.5,71.8 L46.5,70 C46.5,69.2 47.2,68.5 48,68.5 Z" />
+</vector>

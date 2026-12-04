@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">Astrology, BaZi, Numerology, Graphology &amp; Oracle</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_charts">Charts</string>
+    <string name="nav_ink">Ink Studio</string>
+    <string name="nav_oracle">Oracle</string>
+    <string name="nav_bond">Bonds</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="disclaimer_short">For self-reflection, cultural exploration, and entertainment — not medical, legal, or financial advice.</string>
+    <string name="ai_privacy_notice">AI readings send your chart summary, signature image/metrics, or oracle question to Gemini via Firebase AI Logic. No photos or signatures are stored on our servers.</string>
+    <string name="flag_ai_content">Report AI Output</string>
+    <string name="flag_ai_thanks">Thank you. This response was flagged for review.</string>
+    <string name="widget_daily_energy_label">Astral Daily Energy</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · DAILY ENERGY</string>
+    <string name="widget_daily_energy_description">Shows your deterministic daily energy score, BaZi day pillar, lucky color, and peak focus window offline.</string>
+    <string name="widget_refresh_desc">Refresh daily energy widget</string>
+</resources>

@@ -1,0 +1,222 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'displayName', 'birthYear', 'birthMonth', 'birthDay',
+               'birthHour', 'aiConsentAccepted', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'displayName', 'birthYear', 'birthMonth', 'birthDay',
+               'birthHour', 'aiConsentAccepted', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.birthYear is int && data.birthYear >= 1900 && data.birthYear <= 2100 &&
+             data.birthMonth is int && data.birthMonth >= 1 && data.birthMonth <= 12 &&
+             data.birthDay is int && data.birthDay >= 1 && data.birthDay <= 31 &&
+             data.birthHour is int && data.birthHour >= 0 && data.birthHour <= 23 &&
+             data.aiConsentAccepted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSignatureReading(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'fengShuiScore', 'slantLabel', 'leadershipStyle', 'summary',
+               'energyLeaks', 'makeoverTitles', 'strokeCount', 'avgVelocity', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'fengShuiScore', 'slantLabel', 'leadershipStyle', 'summary',
+               'energyLeaks', 'makeoverTitles', 'strokeCount', 'avgVelocity', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.fengShuiScore is int && data.fengShuiScore >= 0 && data.fengShuiScore <= 100 &&
+             data.slantLabel is string && data.slantLabel.size() >= 1 && data.slantLabel.size() <= 40 &&
+             data.leadershipStyle is string && data.leadershipStyle.size() >= 1 && data.leadershipStyle.size() <= 120 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2000 &&
+             data.energyLeaks is list && data.energyLeaks.size() <= 8 &&
+             (data.energyLeaks.size() == 0 || data.energyLeaks[0] is string) &&
+             data.makeoverTitles is list && data.makeoverTitles.size() <= 5 &&
+             (data.makeoverTitles.size() == 0 || data.makeoverTitles[0] is string) &&
+             data.strokeCount is int && data.strokeCount >= 1 && data.strokeCount <= 500 &&
+             data.avgVelocity is number && data.avgVelocity >= 0 && data.avgVelocity <= 50000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidOracleReading(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'mode', 'question', 'drawnSummary', 'interpretation', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'mode', 'question', 'drawnSummary', 'interpretation', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.mode is string && data.mode in ['TAROT', 'ICHING', 'SYNTHESIS', 'DREAM', 'CHAT'] &&
+             data.question is string && data.question.size() >= 1 && data.question.size() <= 400 &&
+             data.drawnSummary is string && data.drawnSummary.size() >= 1 && data.drawnSummary.size() <= 400 &&
+             data.interpretation is string && data.interpretation.size() >= 1 && data.interpretation.size() <= 5000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidCompatibilityRecord(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'partnerName', 'bondType', 'partnerBirthYear', 'partnerBirthMonth',
+               'partnerBirthDay', 'overallScore', 'astrologyScore', 'baziScore',
+               'numerologyScore', 'resonanceTitle', 'aiInsight', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'partnerName', 'bondType', 'partnerBirthYear', 'partnerBirthMonth',
+               'partnerBirthDay', 'overallScore', 'astrologyScore', 'baziScore',
+               'numerologyScore', 'resonanceTitle', 'aiInsight', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.partnerName is string && data.partnerName.size() >= 1 && data.partnerName.size() <= 80 &&
+             data.bondType is string && data.bondType in ['ROMANTIC', 'COFOUNDER', 'FRIENDSHIP', 'FAMILY'] &&
+             data.partnerBirthYear is int && data.partnerBirthYear >= 1900 && data.partnerBirthYear <= 2100 &&
+             data.partnerBirthMonth is int && data.partnerBirthMonth >= 1 && data.partnerBirthMonth <= 12 &&
+             data.partnerBirthDay is int && data.partnerBirthDay >= 1 && data.partnerBirthDay <= 31 &&
+             data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100 &&
+             data.astrologyScore is int && data.astrologyScore >= 0 && data.astrologyScore <= 100 &&
+             data.baziScore is int && data.baziScore >= 0 && data.baziScore <= 100 &&
+             data.numerologyScore is int && data.numerologyScore >= 0 && data.numerologyScore <= 100 &&
+             data.resonanceTitle is string && data.resonanceTitle.size() >= 1 && data.resonanceTitle.size() <= 80 &&
+             data.aiInsight is string && data.aiInsight.size() <= 4000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidAiContentFlag(data, userId) {
+      return data.keys().hasAll(['userId', 'featureSource', 'reason', 'excerpt', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'featureSource', 'reason', 'excerpt', 'createdAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.featureSource is string && data.featureSource in ['SIGNATURE', 'TAROT', 'ICHING', 'SYNTHESIS', 'COMPATIBILITY', 'DREAM', 'CHAT'] &&
+             data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 200 &&
+             data.excerpt is string && data.excerpt.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidUsageQuotaRecord(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'dateIso', 'synthesisUsed', 'visionUsed', 'oracleUsed',
+               'chatUsed', 'dreamUsed', 'bonusGraceCredits', 'graceClaimed',
+               'ecoLiteMode', 'fallbackCascadeCount', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'dateIso', 'synthesisUsed', 'visionUsed', 'oracleUsed',
+               'chatUsed', 'dreamUsed', 'bonusGraceCredits', 'graceClaimed',
+               'ecoLiteMode', 'fallbackCascadeCount', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.dateIso is string && data.dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.synthesisUsed is int && data.synthesisUsed >= 0 && data.synthesisUsed <= 500 &&
+             data.visionUsed is int && data.visionUsed >= 0 && data.visionUsed <= 500 &&
+             data.oracleUsed is int && data.oracleUsed >= 0 && data.oracleUsed <= 500 &&
+             data.chatUsed is int && data.chatUsed >= 0 && data.chatUsed <= 500 &&
+             data.dreamUsed is int && data.dreamUsed >= 0 && data.dreamUsed <= 500 &&
+             data.bonusGraceCredits is int && data.bonusGraceCredits >= 0 && data.bonusGraceCredits <= 10 &&
+             data.graceClaimed is bool &&
+             data.ecoLiteMode is bool &&
+             data.fallbackCascadeCount is int && data.fallbackCascadeCount >= 0 && data.fallbackCascadeCount <= 500 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'birthYear', 'birthMonth', 'birthDay',
+                         'birthHour', 'aiConsentAccepted', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /signatureReadings/{readingId} {
+        allow get: if isOwner(userId) && isValidId(readingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(readingId) &&
+                         isValidSignatureReading(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(readingId);
+      }
+
+      match /oracleReadings/{readingId} {
+        allow get: if isOwner(userId) && isValidId(readingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(readingId) &&
+                         isValidOracleReading(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(readingId);
+      }
+
+      match /compatibilities/{bondId} {
+        allow get: if isOwner(userId) && isValidId(bondId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(bondId) &&
+                         isValidCompatibilityRecord(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(bondId);
+      }
+
+      match /aiFlags/{flagId} {
+        allow get: if isOwner(userId) && isValidId(flagId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(flagId) &&
+                         isValidAiContentFlag(incoming(), userId);
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /usageQuota/{quotaId} {
+        allow get: if isOwner(userId) && quotaId == 'daily';
+        allow list: if false;
+        allow create: if isOwner(userId) &&
+                         quotaId == 'daily' &&
+                         isValidUsageQuotaRecord(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         quotaId == 'daily' &&
+                         isValidUsageQuotaRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId;
+        allow delete: if false;
+      }
+    }
+  }
+}

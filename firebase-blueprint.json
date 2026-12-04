@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's birth data and AI consent settings for deterministic charts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User full name used for Numerology and display (1-80 chars)." },
+        "birthYear": { "type": "integer", "description": "Gregorian birth year (1900-2100)." },
+        "birthMonth": { "type": "integer", "description": "Gregorian birth month (1-12)." },
+        "birthDay": { "type": "integer", "description": "Gregorian birth day (1-31)." },
+        "birthHour": { "type": "integer", "description": "Local birth hour (0-23) for Rising Sign and BaZi Hour Pillar." },
+        "aiConsentAccepted": { "type": "boolean", "description": "Whether user acknowledged AI processing and entertainment disclaimer." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "birthYear", "birthMonth", "birthDay", "birthHour", "aiConsentAccepted", "createdAt", "updatedAt"]
+    },
+    "SignatureReading": {
+      "title": "SignatureReading",
+      "description": "Saved AI Graphology and Feng Shui signature analysis summary (no raw biometric image stored).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "fengShuiScore": { "type": "integer", "description": "Signature Feng Shui balance score (0-100)." },
+        "slantLabel": { "type": "string", "description": "Measured baseline slant classification." },
+        "leadershipStyle": { "type": "string", "description": "AI-evaluated leadership archetype." },
+        "summary": { "type": "string", "description": "Synthesized graphology profile." },
+        "energyLeaks": { "type": "array", "description": "Up to 8 detected stroke/energy leak notes." },
+        "makeoverTitles": { "type": "array", "description": "Up to 5 suggested makeover blueprint titles." },
+        "strokeCount": { "type": "integer", "description": "Captured canvas stroke count." },
+        "avgVelocity": { "type": "number", "description": "Measured stroke velocity in px/sec." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fengShuiScore", "slantLabel", "leadershipStyle", "summary", "energyLeaks", "makeoverTitles", "strokeCount", "avgVelocity", "createdAt"]
+    },
+    "OracleReading": {
+      "title": "OracleReading",
+      "description": "Saved contextual Tarot, I Ching, or Cross-System AI Synthesis reading.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "mode": { "type": "string", "enum": ["TAROT", "ICHING", "SYNTHESIS", "DREAM", "CHAT"], "description": "Divination, dream, chat, or synthesis mode." },
+        "question": { "type": "string", "description": "User's real-life dilemma or focus prompt." },
+        "drawnSummary": { "type": "string", "description": "Cards, hexagram, or chart snapshot summary." },
+        "interpretation": { "type": "string", "description": "AI-generated contextual guidance." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "mode", "question", "drawnSummary", "interpretation", "createdAt"]
+    },
+    "CompatibilityRecord": {
+      "title": "CompatibilityRecord",
+      "description": "Saved multi-layer Astrology + BaZi + Numerology compatibility evaluation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "partnerName": { "type": "string", "description": "Partner, co-founder, friend, or family member name." },
+        "bondType": { "type": "string", "enum": ["ROMANTIC", "COFOUNDER", "FRIENDSHIP", "FAMILY"], "description": "Relationship category." },
+        "partnerBirthYear": { "type": "integer", "description": "Partner birth year (1900-2100)." },
+        "partnerBirthMonth": { "type": "integer", "description": "Partner birth month (1-12)." },
+        "partnerBirthDay": { "type": "integer", "description": "Partner birth day (1-31)." },
+        "overallScore": { "type": "integer", "description": "Weighted multi-system compatibility score (0-100)." },
+        "astrologyScore": { "type": "integer", "description": "Western astrology synastry score (0-100)." },
+        "baziScore": { "type": "integer", "description": "Eastern BaZi & zodiac harmony score (0-100)." },
+        "numerologyScore": { "type": "integer", "description": "Life Path numerology synergy score (0-100)." },
+        "resonanceTitle": { "type": "string", "description": "Archetypal bond title." },
+        "aiInsight": { "type": "string", "description": "Optional AI relationship dynamics synthesis." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "partnerName", "bondType", "partnerBirthYear", "partnerBirthMonth", "partnerBirthDay", "overallScore", "astrologyScore", "baziScore", "numerologyScore", "resonanceTitle", "aiInsight", "createdAt"]
+    },
+    "AiContentFlag": {
+      "title": "AiContentFlag",
+      "description": "User-submitted report flagging an AI-generated response for Google Play compliance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reporting user Firebase Auth UID." },
+        "featureSource": { "type": "string", "enum": ["SIGNATURE", "TAROT", "ICHING", "SYNTHESIS", "COMPATIBILITY", "DREAM", "CHAT"], "description": "Feature that produced the AI response." },
+        "reason": { "type": "string", "description": "Selected flag category or user note." },
+        "excerpt": { "type": "string", "description": "Short excerpt of the flagged AI output." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "featureSource", "reason", "excerpt", "createdAt"]
+    },
+    "UsageQuotaRecord": {
+      "title": "UsageQuotaRecord",
+      "description": "Hybrid per-user daily AI quota ledger with Eco Lite preference, grace credits, and value receipt counters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "dateIso": { "type": "string", "description": "Local rollover period key YYYY-MM-DD." },
+        "synthesisUsed": { "type": "integer", "description": "Daily cross-system synthesis calls." },
+        "visionUsed": { "type": "integer", "description": "Daily multimodal signature vision calls." },
+        "oracleUsed": { "type": "integer", "description": "Daily Tarot, I Ching, and compatibility AI calls." },
+        "chatUsed": { "type": "integer", "description": "Daily Astral Guide chat turns." },
+        "dreamUsed": { "type": "integer", "description": "Daily voice-to-dream AI interpretations." },
+        "bonusGraceCredits": { "type": "integer", "description": "One-time daily grace credits granted (0-10)." },
+        "graceClaimed": { "type": "boolean", "description": "Whether today's grace credit top-up was claimed." },
+        "ecoLiteMode": { "type": "boolean", "description": "User preference for lightweight high-availability AI tier." },
+        "fallbackCascadeCount": { "type": "integer", "description": "Number of automatic Tier 1 to Tier 2/3 cascades today." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dateIso", "synthesisUsed", "visionUsed", "oracleUsed", "chatUsed", "dreamUsed", "bonusGraceCredits", "graceClaimed", "ecoLiteMode", "fallbackCascadeCount", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user birth profile and settings isolated strictly to owner."
+    },
+    "/users/{userId}/signatureReadings/{readingId}": {
+      "schema": { "$ref": "#/entities/SignatureReading" },
+      "description": "Saved AI graphology and signature makeover analyses."
+    },
+    "/users/{userId}/oracleReadings/{readingId}": {
+      "schema": { "$ref": "#/entities/OracleReading" },
+      "description": "Saved contextual Tarot, I Ching, and Cross-System Synthesis readings."
+    },
+    "/users/{userId}/compatibilities/{bondId}": {
+      "schema": { "$ref": "#/entities/CompatibilityRecord" },
+      "description": "Saved multi-layer compatibility evaluations."
+    },
+    "/users/{userId}/aiFlags/{flagId}": {
+      "schema": { "$ref": "#/entities/AiContentFlag" },
+      "description": "User flags on AI-generated content for safety review."
+    },
+    "/users/{userId}/usageQuota/{quotaId}": {
+      "schema": { "$ref": "#/entities/UsageQuotaRecord" },
+      "description": "Per-user daily AI usage ledger, Eco Lite toggle, and grace credit state."
+    }
+  }
+}

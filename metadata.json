@@ -1,0 +1,6 @@
+{
+  "name": "Astral Ink",
+  "description": "Holistic self-discovery app combining deterministic Numerology, BaZi & Zodiac charts, AI Signature Graphology & Makeover Studio, Contextual Tarot & I Ching Oracle, and Compatibility Cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

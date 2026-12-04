@@ -1,0 +1,452 @@
+package com.example.data.repository
+
+import android.content.Context
+import com.example.R
+import com.example.data.firebase.OperationType
+import com.example.data.firebase.handleFirestoreError
+import com.example.data.model.CompatibilityRecord
+import com.example.data.model.OracleReading
+import com.example.data.model.SignatureReading
+import com.example.data.model.UsageQuotaRecord
+import com.example.data.model.UserProfile
+import com.google.firebase.Firebase
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+
+class AstralRepository(
+    private val db: FirebaseFirestore,
+    private val auth: FirebaseAuth = Firebase.auth
+) {
+    constructor(context: Context) : this(
+        FirebaseFirestore.getInstance(
+            context.applicationContext.getString(R.string.firestore_database_id)
+        )
+    )
+
+    private fun requireUserId(): String {
+        val uid = auth.currentUser?.uid
+        if (uid.isNullOrBlank()) {
+            throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
+        }
+        return uid
+    }
+
+    fun observeProfile(userId: String): Flow<UserProfile?> = flow {
+        val uid = requireUserId()
+        check(uid == userId) { "Session mismatch" }
+        val path = "users/$uid"
+        emitAll(
+            db.collection("users").document(uid)
+                .snapshots()
+                .map { snap ->
+                    if (snap.exists()) {
+                        snap.toObject(UserProfile::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                    } else null
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, OperationType.GET, path, uid)
+                    throw error
+                }
+        )
+    }
+
+    fun observeSignatureReadings(userId: String): Flow<List<SignatureReading>> = flow {
+        val uid = requireUserId()
+        check(uid == userId) { "Session mismatch" }
+        val path = "users/$uid/signatureReadings"
+        emitAll(
+            db.collection("users").document(uid)
+                .collection("signatureReadings")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(20)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(SignatureReading::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, OperationType.LIST, path, uid)
+                    throw error
+                }
+        )
+    }
+
+    fun observeOracleReadings(userId: String): Flow<List<OracleReading>> = flow {
+        val uid = requireUserId()
+        check(uid == userId) { "Session mismatch" }
+        val path = "users/$uid/oracleReadings"
+        emitAll(
+            db.collection("users").document(uid)
+                .collection("oracleReadings")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(25)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(OracleReading::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, OperationType.LIST, path, uid)
+                    throw error
+                }
+        )
+    }
+
+    fun observeCompatibilities(userId: String): Flow<List<CompatibilityRecord>> = flow {
+        val uid = requireUserId()
+        check(uid == userId) { "Session mismatch" }
+        val path = "users/$uid/compatibilities"
+        emitAll(
+            db.collection("users").document(uid)
+                .collection("compatibilities")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(20)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(CompatibilityRecord::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, OperationType.LIST, path, uid)
+                    throw error
+                }
+        )
+    }
+
+    suspend fun saveOrUpdateProfile(
+        displayName: String,
+        birthYear: Int,
+        birthMonth: Int,
+        birthDay: Int,
+        birthHour: Int,
+        aiConsentAccepted: Boolean
+    ): Result<Unit> {
+        var path = "users/unauthenticated"
+        return try {
+            val uid = requireUserId()
+            path = "users/$uid"
+            val cleanName = displayName.trim().ifBlank { "Celestial Seeker" }.take(80)
+            val safeYear = birthYear.coerceIn(1900, 2100)
+            val safeMonth = birthMonth.coerceIn(1, 12)
+            val safeDay = clampDayForMonth(safeYear, safeMonth, birthDay)
+            val safeHour = birthHour.coerceIn(0, 23)
+
+            val docRef = db.collection("users").document(uid)
+            val existingSnap = docRef.get().await()
+            if (existingSnap.exists()) {
+                docRef.update(
+                    mapOf(
+                        "displayName" to cleanName,
+                        "birthYear" to safeYear,
+                        "birthMonth" to safeMonth,
+                        "birthDay" to safeDay,
+                        "birthHour" to safeHour,
+                        "aiConsentAccepted" to aiConsentAccepted,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            } else {
+                docRef.set(
+                    mapOf(
+                        "userId" to uid,
+                        "displayName" to cleanName,
+                        "birthYear" to safeYear,
+                        "birthMonth" to safeMonth,
+                        "birthDay" to safeDay,
+                        "birthHour" to safeHour,
+                        "aiConsentAccepted" to aiConsentAccepted,
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun saveSignatureReading(
+        fengShuiScore: Int,
+        slantLabel: String,
+        leadershipStyle: String,
+        summary: String,
+        energyLeaks: List<String>,
+        makeoverTitles: List<String>,
+        strokeCount: Int,
+        avgVelocity: Double
+    ): Result<Unit> {
+        var path = "users/unauthenticated/signatureReadings"
+        return try {
+            val uid = requireUserId()
+            val docRef = db.collection("users").document(uid).collection("signatureReadings").document()
+            path = docRef.path
+            val payload = mapOf(
+                "userId" to uid,
+                "fengShuiScore" to fengShuiScore.coerceIn(0, 100),
+                "slantLabel" to slantLabel.trim().ifBlank { "Balanced" }.take(40),
+                "leadershipStyle" to leadershipStyle.trim().ifBlank { "Adaptive Leader" }.take(120),
+                "summary" to summary.trim().ifBlank { "Signature analyzed." }.take(2000),
+                "energyLeaks" to energyLeaks.map { it.take(180) }.take(8),
+                "makeoverTitles" to makeoverTitles.map { it.take(100) }.take(5),
+                "strokeCount" to strokeCount.coerceIn(1, 500),
+                "avgVelocity" to avgVelocity.coerceIn(0.0, 50000.0),
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteSignatureReading(readingId: String): Result<Unit> {
+        var path = "users/unauthenticated/signatureReadings/$readingId"
+        return try {
+            val uid = requireUserId()
+            require(readingId.isNotBlank()) { "Signature reading ID must not be blank" }
+            val docRef = db.collection("users").document(uid).collection("signatureReadings").document(readingId)
+            path = docRef.path
+            docRef.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun saveOracleReading(
+        mode: String,
+        question: String,
+        drawnSummary: String,
+        interpretation: String
+    ): Result<Unit> {
+        var path = "users/unauthenticated/oracleReadings"
+        return try {
+            val uid = requireUserId()
+            val validMode = if (mode in setOf("TAROT", "ICHING", "SYNTHESIS", "DREAM", "CHAT")) mode else "TAROT"
+            val docRef = db.collection("users").document(uid).collection("oracleReadings").document()
+            path = docRef.path
+            val payload = mapOf(
+                "userId" to uid,
+                "mode" to validMode,
+                "question" to question.trim().ifBlank { "General guidance" }.take(400),
+                "drawnSummary" to drawnSummary.trim().ifBlank { validMode }.take(400),
+                "interpretation" to interpretation.trim().ifBlank { "Guidance generated." }.take(5000),
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteOracleReading(readingId: String): Result<Unit> {
+        var path = "users/unauthenticated/oracleReadings/$readingId"
+        return try {
+            val uid = requireUserId()
+            require(readingId.isNotBlank()) { "Reading ID must not be blank" }
+            val docRef = db.collection("users").document(uid).collection("oracleReadings").document(readingId)
+            path = docRef.path
+            docRef.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun saveCompatibility(
+        partnerName: String,
+        bondType: String,
+        partnerBirthYear: Int,
+        partnerBirthMonth: Int,
+        partnerBirthDay: Int,
+        overallScore: Int,
+        astrologyScore: Int,
+        baziScore: Int,
+        numerologyScore: Int,
+        resonanceTitle: String,
+        aiInsight: String
+    ): Result<Unit> {
+        var path = "users/unauthenticated/compatibilities"
+        return try {
+            val uid = requireUserId()
+            val validBond = if (bondType in setOf("ROMANTIC", "COFOUNDER", "FRIENDSHIP", "FAMILY")) bondType else "ROMANTIC"
+            val docRef = db.collection("users").document(uid).collection("compatibilities").document()
+            path = docRef.path
+            val safePartnerYear = partnerBirthYear.coerceIn(1900, 2100)
+            val safePartnerMonth = partnerBirthMonth.coerceIn(1, 12)
+            val safePartnerDay = clampDayForMonth(safePartnerYear, safePartnerMonth, partnerBirthDay)
+            val payload = mapOf(
+                "userId" to uid,
+                "partnerName" to partnerName.trim().ifBlank { "Partner" }.take(80),
+                "bondType" to validBond,
+                "partnerBirthYear" to safePartnerYear,
+                "partnerBirthMonth" to safePartnerMonth,
+                "partnerBirthDay" to safePartnerDay,
+                "overallScore" to overallScore.coerceIn(0, 100),
+                "astrologyScore" to astrologyScore.coerceIn(0, 100),
+                "baziScore" to baziScore.coerceIn(0, 100),
+                "numerologyScore" to numerologyScore.coerceIn(0, 100),
+                "resonanceTitle" to resonanceTitle.trim().ifBlank { "Harmonic Bond" }.take(80),
+                "aiInsight" to aiInsight.trim().take(4000),
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteCompatibility(bondId: String): Result<Unit> {
+        var path = "users/unauthenticated/compatibilities/$bondId"
+        return try {
+            val uid = requireUserId()
+            require(bondId.isNotBlank()) { "Compatibility ID must not be blank" }
+            val docRef = db.collection("users").document(uid).collection("compatibilities").document(bondId)
+            path = docRef.path
+            docRef.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun flagAiContent(
+        featureSource: String,
+        reason: String,
+        excerpt: String
+    ): Result<Unit> {
+        var path = "users/unauthenticated/aiFlags"
+        return try {
+            val uid = requireUserId()
+            val validSource = if (featureSource in setOf("SIGNATURE", "TAROT", "ICHING", "SYNTHESIS", "COMPATIBILITY", "DREAM", "CHAT")) {
+                featureSource
+            } else "SYNTHESIS"
+            val docRef = db.collection("users").document(uid).collection("aiFlags").document()
+            path = docRef.path
+            val payload = mapOf(
+                "userId" to uid,
+                "featureSource" to validSource,
+                "reason" to reason.trim().ifBlank { "User flagged AI output" }.take(200),
+                "excerpt" to excerpt.trim().take(500),
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    fun observeUsageQuota(userId: String): Flow<UsageQuotaRecord?> = flow {
+        val uid = requireUserId()
+        check(uid == userId) { "Session mismatch" }
+        val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
+        emitAll(
+            docRef.snapshots()
+                .map { snapshot ->
+                    if (snapshot.exists()) snapshot.toObject(UsageQuotaRecord::class.java) else null
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, OperationType.GET, docRef.path, uid)
+                    throw error
+                }
+        )
+    }
+
+    suspend fun saveUsageQuota(record: UsageQuotaRecord): Result<Unit> {
+        var path = "users/unauthenticated/usageQuota/daily"
+        return try {
+            val uid = requireUserId()
+            val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
+            path = docRef.path
+            val payload = mapOf(
+                "userId" to uid,
+                "dateIso" to record.dateIso,
+                "synthesisUsed" to record.synthesisUsed.coerceIn(0, 500),
+                "visionUsed" to record.visionUsed.coerceIn(0, 500),
+                "oracleUsed" to record.oracleUsed.coerceIn(0, 500),
+                "chatUsed" to record.chatUsed.coerceIn(0, 500),
+                "dreamUsed" to record.dreamUsed.coerceIn(0, 500),
+                "bonusGraceCredits" to record.bonusGraceCredits.coerceIn(0, 10),
+                "graceClaimed" to record.graceClaimed,
+                "ecoLiteMode" to record.ecoLiteMode,
+                "fallbackCascadeCount" to record.fallbackCascadeCount.coerceIn(0, 500),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
+
+    private fun logStreamErrorIfActive(
+        error: Throwable,
+        operationType: OperationType,
+        path: String,
+        expectedUid: String
+    ) {
+        val firestoreError = generateSequence(error) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && error is CancellationException) return
+        val toLog = firestoreError ?: (error as? Exception)
+        if (toLog != null && auth.currentUser?.uid == expectedUid) {
+            handleFirestoreError(toLog, operationType, path)
+        }
+    }
+
+    private fun clampDayForMonth(year: Int, month: Int, day: Int): Int {
+        val isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+        val maxDay = when (month) {
+            2 -> if (isLeap) 29 else 28
+            4, 6, 9, 11 -> 30
+            else -> 31
+        }
+        return day.coerceIn(1, maxDay)
+    }
+}
