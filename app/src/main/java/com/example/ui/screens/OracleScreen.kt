@@ -103,6 +103,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -307,8 +308,8 @@ fun OracleScreen(
                     .align(Alignment.BottomStart)
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
-                Text("CONTEXTUAL DECISION ORACLE", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
-                Text("Tarot & I Ching (Kinh Dịch)", style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
+                Text(stringResource(R.string.oracle_kicker), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                Text(stringResource(R.string.oracle_title), style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
             }
         }
 
@@ -318,7 +319,13 @@ fun OracleScreen(
             contentColor = ChampagneGold,
             edgePadding = 12.dp
         ) {
-            listOf("Tarot", "I Ching", "Dreams", "Talisman", "Journal").forEachIndexed { idx, label ->
+            listOf(
+                stringResource(R.string.oracle_tab_tarot),
+                stringResource(R.string.oracle_tab_iching),
+                stringResource(R.string.oracle_tab_dreams),
+                stringResource(R.string.oracle_tab_talisman),
+                stringResource(R.string.oracle_tab_journal)
+            ).forEachIndexed { idx, label ->
                 Tab(
                     selected = selectedTab == idx,
                     onClick = { selectedTab = idx },
@@ -356,12 +363,12 @@ fun OracleScreen(
                     item {
                         StaggeredReveal(delayMillis = 0) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                                Text("Your Real-Life Dilemma", style = MaterialTheme.typography.titleSmall, color = LuminousAmber)
+                                Text(stringResource(R.string.oracle_dilemma_title), style = MaterialTheme.typography.titleSmall, color = LuminousAmber)
                                 Spacer(Modifier.height(6.dp))
                                 OutlinedTextField(
                                     value = dilemma,
                                     onValueChange = { if (it.length <= 350) dilemma = it },
-                                    placeholder = { Text("e.g. Should I accept the remote role or stay and negotiate?") },
+                                    placeholder = { Text(stringResource(R.string.oracle_dilemma_hint)) },
                                     minLines = 2,
                                     maxLines = 3,
                                     modifier = Modifier.fillMaxWidth().testTag("oracle_dilemma_input")
@@ -399,7 +406,7 @@ fun OracleScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("3-Card Major Arcana", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                                Text(stringResource(R.string.oracle_tarot_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                                 OutlinedButton(
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -409,7 +416,7 @@ fun OracleScreen(
                                 ) {
                                     Icon(Icons.Rounded.Style, null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(if (drawnTarot.isEmpty()) "Draw 3 Cards" else "Redraw")
+                                    Text(stringResource(if (drawnTarot.isEmpty()) R.string.oracle_draw_cards else R.string.oracle_redraw))
                                 }
                             }
                             Spacer(Modifier.height(14.dp))
@@ -456,7 +463,7 @@ fun OracleScreen(
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = "Tap any card to flip between artwork and Major Arcana face",
+                                    text = stringResource(R.string.oracle_tap_flip),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MutedStarlight,
                                     textAlign = TextAlign.Center,
@@ -480,7 +487,7 @@ fun OracleScreen(
                             ) {
                                 Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Interpret Spread for My Dilemma", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.oracle_interpret_tarot), fontWeight = FontWeight.Bold)
                             }
                         }
                         }
@@ -489,7 +496,7 @@ fun OracleScreen(
                     item {
                         Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
-                                title = "Contextual Tarot Guidance",
+                                title = stringResource(R.string.oracle_tarot_card_title),
                                 state = tarotAiState,
                                 featureSource = "TAROT",
                                 onRetry = { onInterpretTarot(dilemma) },
@@ -530,17 +537,17 @@ fun OracleScreen(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Icon(Icons.Rounded.Vibration, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
-                                    Text("Shake Phone or Tap to Cast", style = MaterialTheme.typography.titleSmall, color = JadeEmerald)
+                                    Text(stringResource(R.string.oracle_iching_shake), style = MaterialTheme.typography.titleSmall, color = JadeEmerald)
                                 }
                                 if (iChingLines.isNotEmpty()) {
                                     IconButton(onClick = onResetIChing) {
-                                        Icon(Icons.Rounded.Refresh, contentDescription = "Reset hexagram", tint = MutedStarlight)
+                                        Icon(Icons.Rounded.Refresh, contentDescription = null, tint = MutedStarlight)
                                     }
                                 }
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "Lines cast: ${iChingLines.size} / 6 (built bottom-to-top via 3-coin method)",
+                                text = stringResource(R.string.oracle_iching_lines, iChingLines.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
@@ -558,7 +565,7 @@ fun OracleScreen(
                             ) {
                                 if (iChingLines.isEmpty()) {
                                     Text(
-                                        text = "Shake device or tap below to cast 6 lines",
+                                        text = stringResource(R.string.oracle_iching_hint),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MutedStarlight
                                     )
@@ -651,7 +658,10 @@ fun OracleScreen(
                                 ) {
                                     Icon(Icons.Rounded.Casino, null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text(if (iChingLines.size >= 6) "Start New Cast" else "Cast Line ${iChingLines.size + 1}")
+                                    Text(
+                                        if (iChingLines.size >= 6) stringResource(R.string.oracle_new_cast)
+                                        else stringResource(R.string.oracle_cast_line, iChingLines.size + 1)
+                                    )
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -660,7 +670,7 @@ fun OracleScreen(
                                     },
                                     modifier = Modifier.weight(1f).testTag("cast_full_iching_button")
                                 ) {
-                                    Text("Instant 6-Line Cast")
+                                    Text(stringResource(R.string.oracle_instant_cast))
                                 }
                             }
 
@@ -714,7 +724,7 @@ fun OracleScreen(
                                 ) {
                                     Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Interpret Hexagram with AI", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.oracle_interpret_iching), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -723,7 +733,7 @@ fun OracleScreen(
                     item {
                         Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
-                                title = "I Ching Strategic Counsel",
+                                title = stringResource(R.string.oracle_iching_card_title),
                                 state = iChingAiState,
                                 featureSource = "ICHING",
                                 onRetry = { onInterpretIChing(dilemma) },
@@ -772,8 +782,8 @@ fun OracleScreen(
                                     ) {
                                         Icon(Icons.Rounded.NightlightRound, null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
                                         Column {
-                                            Text("Voice-to-Dream Decoder", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
-                                            Text("On-device speech transcription · Jungian + BaZi lens", style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
+                                            Text(stringResource(R.string.oracle_dream_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                                            Text(stringResource(R.string.oracle_dream_sub), style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
                                         }
                                     }
                                     OutlinedButton(
@@ -799,13 +809,13 @@ fun OracleScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isListeningDream) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                                            contentDescription = if (isListeningDream) "Stop listening" else "Dictate dream",
+                                            contentDescription = stringResource(if (isListeningDream) R.string.action_stop else R.string.oracle_dictate),
                                             tint = if (isListeningDream) RoseQuartz else JadeEmerald,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(5.dp))
                                         Text(
-                                            text = if (isListeningDream) "Stop" else "Dictate",
+                                            text = stringResource(if (isListeningDream) R.string.action_stop else R.string.oracle_dictate),
                                             color = if (isListeningDream) RoseQuartz else JadeEmerald
                                         )
                                     }
@@ -820,14 +830,14 @@ fun OracleScreen(
                                 OutlinedTextField(
                                     value = dreamText,
                                     onValueChange = { if (it.length <= 1000) dreamText = it },
-                                    placeholder = { Text("Speak or write what you remember right after waking...") },
+                                    placeholder = { Text(stringResource(R.string.oracle_dream_hint)) },
                                     minLines = 3,
                                     maxLines = 5,
                                     modifier = Modifier.fillMaxWidth().testTag("dream_narrative_input")
                                 )
 
                                 Spacer(Modifier.height(10.dp))
-                                Text("WAKING MOOD", style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
+                                Text(stringResource(R.string.oracle_waking_mood), style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
                                 Spacer(Modifier.height(4.dp))
                                 FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -862,7 +872,7 @@ fun OracleScreen(
                                 ) {
                                     Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Decode Dream Symbols", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.oracle_decode_dream), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -871,7 +881,7 @@ fun OracleScreen(
                     item {
                         Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
-                                title = "Jungian & Folklore Dream Reflection",
+                                title = stringResource(R.string.oracle_dream_card_title),
                                 state = dreamAiState,
                                 featureSource = "DREAM",
                                 onRetry = { onInterpretDream(dreamText, dreamMood) },
@@ -921,7 +931,7 @@ fun OracleScreen(
                     // Saved Oracle, Dream & Synthesis Journal
                     when (oracleHistory) {
                         DataUiState.Loading -> item {
-                            Text("Loading saved readings...", style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
+                            Text(stringResource(R.string.loading_short), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
                         }
                         is DataUiState.Error -> item {
                             Text(oracleHistory.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -941,14 +951,14 @@ fun OracleScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     listOf(
-                                        "ALL" to "All (${allEntries.size})",
-                                        "TAROT" to "Tarot",
-                                        "ICHING" to "I Ching",
-                                        "DREAM" to "Dreams",
-                                        "SYNTHESIS" to "Synthesis"
+                                        "ALL" to "${allEntries.size}",
+                                        "TAROT" to stringResource(R.string.oracle_tab_tarot),
+                                        "ICHING" to stringResource(R.string.oracle_tab_iching),
+                                        "DREAM" to stringResource(R.string.oracle_tab_dreams),
+                                        "SYNTHESIS" to "AI"
                                     ).forEach { (code, label) ->
                                         val count = if (code == "ALL") allEntries.size else allEntries.count { it.mode.equals(code, ignoreCase = true) }
-                                        val chipText = if (code == "ALL" || count == 0) label else "$label ($count)"
+                                        val chipText = if (code == "ALL") "All ($count)" else if (count == 0) label else "$label ($count)"
                                         FilterChip(
                                             selected = journalFilter == code,
                                             onClick = { journalFilter = code },
@@ -967,11 +977,7 @@ fun OracleScreen(
                                 item {
                                     CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
                                         Text(
-                                            text = if (allEntries.isEmpty()) {
-                                                "Your Oracle Journal is empty. Draw a Tarot spread, cast an I Ching hexagram, decode a dream, or run a Cross-System Synthesis to save readings to your cloud journal."
-                                            } else {
-                                                "No saved readings in this category yet. Switch filters or create a new reading."
-                                            },
+                                            text = stringResource(if (allEntries.isEmpty()) R.string.oracle_journal_empty else R.string.oracle_journal_empty_filter),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MutedStarlight
                                         )
@@ -1062,7 +1068,7 @@ fun OracleScreen(
                                         if (!isExpanded && entry.interpretation.length > 180) {
                                             Spacer(Modifier.height(4.dp))
                                             Text(
-                                                text = "Tap to read full reflection",
+                                                text = stringResource(R.string.oracle_tap_expand),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = ChampagneGold
                                             )

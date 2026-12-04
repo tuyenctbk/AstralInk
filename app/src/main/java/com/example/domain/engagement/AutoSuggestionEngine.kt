@@ -50,39 +50,39 @@ data class SuggestionDecision(
  */
 object AutoSuggestionEngine {
 
-    // Global anti-annoyance guardrails
-    val MIN_SESSION_ELAPSED_MS: Long = TimeUnit.SECONDS.toMillis(90)
+    // Global anti-annoyance guardrails (strictly minimized popup frequency)
+    val MIN_SESSION_ELAPSED_MS: Long = TimeUnit.SECONDS.toMillis(120)
     const val MIN_SESSION_POSITIVE_ACTIONS: Int = 1
     const val MAX_PROMPTS_PER_SESSION: Int = 1
-    val GLOBAL_MIN_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(5)
-    const val GLOBAL_MIN_SESSIONS_BETWEEN_PROMPTS: Int = 3
-    const val MAX_PROMPTS_PER_30_DAYS: Int = 3
+    val GLOBAL_MIN_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(7)
+    const val GLOBAL_MIN_SESSIONS_BETWEEN_PROMPTS: Int = 4
+    const val MAX_PROMPTS_PER_30_DAYS: Int = 2
     val FRUSTRATION_COOLDOWN_MS: Long = TimeUnit.HOURS.toMillis(24)
-    val RECENT_CARD_SHARE_SUPPRESSION_MS: Long = TimeUnit.HOURS.toMillis(48)
+    val RECENT_CARD_SHARE_SUPPRESSION_MS: Long = TimeUnit.HOURS.toMillis(72)
 
     // Per-type cooldowns & maturity requirements
-    const val UPDATE_MIN_SESSIONS: Int = 2
-    val UPDATE_DISMISS_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(7)
-    const val UPDATE_DISMISS_MIN_SESSIONS: Int = 4
+    const val UPDATE_MIN_SESSIONS: Int = 3
+    val UPDATE_DISMISS_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(10)
+    const val UPDATE_DISMISS_MIN_SESSIONS: Int = 5
 
-    const val RATE_MIN_DAYS_INSTALLED: Long = 3L
-    const val RATE_MIN_SESSIONS: Int = 4
-    const val RATE_MIN_DISTINCT_DAYS: Int = 2
-    const val RATE_MIN_POSITIVE_ACTIONS: Int = 4
-    val RATE_DISMISS_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(21)
-    const val RATE_DISMISS_MIN_SESSIONS: Int = 6
+    const val RATE_MIN_DAYS_INSTALLED: Long = 5L
+    const val RATE_MIN_SESSIONS: Int = 5
+    const val RATE_MIN_DISTINCT_DAYS: Int = 3
+    const val RATE_MIN_POSITIVE_ACTIONS: Int = 5
+    val RATE_DISMISS_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(30)
+    const val RATE_DISMISS_MIN_SESSIONS: Int = 8
     const val RATE_MAX_DISMISSALS_BEFORE_SILENCE: Int = 2
 
-    const val SHARE_MIN_DAYS_INSTALLED: Long = 2L
-    const val SHARE_MIN_SESSIONS: Int = 3
-    const val SHARE_MIN_POSITIVE_ACTIONS: Int = 3
-    val SHARE_DISMISS_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(14)
-    const val SHARE_DISMISS_MIN_SESSIONS: Int = 5
-    val SHARE_ACCEPTED_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(45)
-    const val SHARE_MAX_DISMISSALS_BEFORE_SILENCE: Int = 3
+    const val SHARE_MIN_DAYS_INSTALLED: Long = 3L
+    const val SHARE_MIN_SESSIONS: Int = 4
+    const val SHARE_MIN_POSITIVE_ACTIONS: Int = 4
+    val SHARE_DISMISS_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(21)
+    const val SHARE_DISMISS_MIN_SESSIONS: Int = 6
+    val SHARE_ACCEPTED_COOLDOWN_MS: Long = TimeUnit.DAYS.toMillis(60)
+    const val SHARE_MAX_DISMISSALS_BEFORE_SILENCE: Int = 2
 
     // Minimum readiness score (0..100) required so prompts only appear at high-confidence moments
-    const val MIN_SELECTION_SCORE: Int = 72
+    const val MIN_SELECTION_SCORE: Int = 74
 
     fun evaluate(
         stats: EngagementStatsSnapshot,

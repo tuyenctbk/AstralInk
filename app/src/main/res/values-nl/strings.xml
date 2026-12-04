@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">Astrologie, BaZi, Numerologie, Grafologie &amp; Orakel</string>
+    <string name="nav_today">Vandaag</string>
+    <string name="nav_charts">Horoscoop</string>
+    <string name="nav_ink">Handtekening</string>
+    <string name="nav_oracle">Orakel</string>
+    <string name="nav_bond">Banden</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Doorgaan met Google</string>
+    <string name="sign_out">Uitloggen</string>
+    <string name="action_close">Sluiten</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_done">Gereed</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_retry">Opnieuw</string>
+    <string name="action_share">Delen</string>
+    <string name="action_report">Melden</string>
+    <string name="action_later">Later</string>
+    <string name="action_dont_ask">Niet meer vragen</string>
+    <string name="action_undo">Ongedaan</string>
+    <string name="action_clear">Wissen</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_listen">Luister</string>
+    <string name="action_open">Openen</string>
+    <string name="action_set">Instellen</string>
+    <string name="action_edit_birth">Geboortedata</string>
+    <string name="action_delete">Verwijderen</string>
+    <string name="label_name">Naam</string>
+    <string name="label_year">Jaar</string>
+    <string name="label_month">Mnd</string>
+    <string name="label_day">Dag</string>
+    <string name="label_hour">Geboorte-uur (0–23)</string>
+    <string name="loading_short">Laden…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">Alleen voor zelfreflectie &amp; ontspanning — geen medisch, juridisch of financieel advies.</string>
+    <string name="ai_privacy_notice">AI-lezingen sturen je kaartoverzicht, handtekeninggegevens of vraag via Firebase AI Logic naar Gemini. Handtekeningen worden niet op servers opgeslagen.</string>
+    <string name="flag_ai_content">AI-uitvoer melden</string>
+    <string name="flag_ai_thanks">Bedankt. Gemeld voor beoordeling.</string>
+    <string name="flag_ai_subtitle">Help reflecties nuchter en veilig te houden.</string>
+    <string name="flag_reason_inaccurate">Onnauwkeurig of weinig nuttig</string>
+    <string name="flag_reason_inappropriate">Ongepast taalgebruik</string>
+    <string name="flag_reason_alarmist">Alarmerende of fatalistische toon</string>
+    <string name="flag_reason_other">Ander veiligheidsprobleem</string>
+    <string name="flag_submit">Melding verzenden</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Astral Dagelijkse Energie</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · DAGELIJKSE ENERGIE</string>
+    <string name="widget_daily_energy_description">Offline energiescore, BaZi-dagpijler, gunstige kleur en focusvenster.</string>
+    <string name="widget_refresh_desc">Dagelijkse energiewidget vernieuwen</string>
+    <string name="widget_pin_confirm">Bevestig om Astral Dagelijkse Energie op je startscherm te zetten.</string>
+    <string name="widget_pin_manual">Houd het startscherm ingedrukt → Widgets → Astral Dagelijkse Energie.</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">ZELFREFLECTIE-SUITE</string>
+    <string name="auth_subtitle">Westerse astrologie, oosterse BaZi, numerologie, grafologie en orakel op één rustige plek.</string>
+    <string name="auth_pill_astro">Astrologie &amp; BaZi</string>
+    <string name="auth_pill_ink">Handtekeningstudio</string>
+    <string name="auth_pill_oracle">Tarot &amp; I Tjing</string>
+    <string name="auth_privacy_title">Privacy &amp; Melding</string>
+    <string name="profile_setup_title">Geboorteprofiel instellen</string>
+    <string name="profile_edit_title">Geboorteprofiel bewerken</string>
+    <string name="profile_setup_desc">Vul geboortedatum en -uur in voor Astrologie, BaZi en Numerologie.</string>
+    <string name="profile_edit_desc">Lokaal berekend voor Astrologie, BaZi en Numerologie.</string>
+    <string name="profile_explore_demo">Eerst verkennen</string>
+    <string name="err_enter_name">Vul eerst een naam in.</string>
+    <string name="err_invalid_year">Jaar moet tussen 1900 en 2100 liggen.</string>
+    <string name="err_invalid_month">Maand moet tussen 1 en 12 liggen.</string>
+    <string name="err_invalid_day">Dag moet tussen 1 en %1$d liggen.</string>
+    <string name="err_invalid_hour">Uur moet tussen 0 en 23 liggen.</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">%1$d-daags ritueel</string>
+    <string name="today_daily_guidance">DAGELIJKS INZICHT</string>
+    <string name="today_personalize_title">Stel geboortedatum &amp; -uur in</string>
+    <string name="today_personalize_desc">Tik voor nauwkeurige Astrologie, BaZi &amp; Numerologie.</string>
+    <string name="today_energy_label">Energie</string>
+    <string name="today_bio_intellectual">Intellectueel</string>
+    <string name="today_bio_emotional">Emotioneel</string>
+    <string name="today_bio_physical">Fysiek</string>
+    <string name="today_deep_work">DIEPE FOCUS</string>
+    <string name="today_day_pillar">DAGPIJLER</string>
+    <string name="today_lucky_color">Kleur: %1$s</string>
+    <string name="today_listen_briefing">Overzicht luisteren</string>
+    <string name="today_stop_briefing">Stoppen</string>
+    <string name="today_active_transit">Transit: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">AI-Synthese over Systemen</string>
+    <string name="today_synthesis_desc">Combineer Astrologie, BaZi, Numerologie &amp; Grafologie in één lezing.</string>
+    <string name="today_synthesis_hint">Stel een keuzevraag…</string>
+    <string name="today_synthesis_cta">Synthetiseer 5 systemen</string>
+    <string name="today_synthesis_card_title">Holistisch Overzicht</string>
+    <string name="today_preset_career">Carrière-impuls</string>
+    <string name="today_preset_burnout">Burn-out voorkomen</string>
+    <string name="today_preset_decisions">Beslismoment</string>
+    <string name="today_chat_title">Astral Gids</string>
+    <string name="today_chat_sub">Kaartgerichte chat · 8 beurten geheugen</string>
+    <string name="today_chat_you">JIJ</string>
+    <string name="today_chat_guide">GIDS</string>
+    <string name="today_chat_thinking">Je horoscoop bekijken…</string>
+    <string name="today_chat_hint">Stel een vervolgvraag…</string>
+    <string name="today_ink_shortcut_title">Handtekeningstudio</string>
+    <string name="today_ink_shortcut_desc">Analyseer lijnen &amp; Feng Shui-verbeteringen.</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">DETERMINISTISCHE KAARTEN</string>
+    <string name="charts_title">Multi-Systeem Blauwdruk</string>
+    <string name="charts_tab_astro">Astrologie</string>
+    <string name="charts_tab_bazi">BaZi &amp; Tử Vi</string>
+    <string name="charts_tab_compass">Kompas</string>
+    <string name="charts_tab_num">Numerologie</string>
+    <string name="charts_tab_matrix">Systemen</string>
+    <string name="charts_natal_wheel">Geboortewiel</string>
+    <string name="charts_wheel_legend">Goud: Zon · Jade: Maan · Roze: Ascendant</string>
+    <string name="charts_sun">ZON</string>
+    <string name="charts_moon">MAAN</string>
+    <string name="charts_rising">ASCENDANT</string>
+    <string name="charts_planets">Planeetstanden</string>
+    <string name="charts_elements">Elementbalans</string>
+    <string name="charts_bazi_title">BaZi Vier Pijlers</string>
+    <string name="charts_five_elements">Vijf Elementen</string>
+    <string name="charts_tuvi_title">Tử Vi &amp; Feng Shui Kua</string>
+    <string name="charts_num_title">Numerologieprofiel</string>
+    <string name="charts_cycles_title">Persoonlijke Cycli</string>
+    <string name="charts_matrix_title">5-Systemenstrategie</string>
+    <string name="compass_title">Feng Shui Kompas</string>
+    <string name="compass_desc">Houd de telefoon vlak en draai langzaam. Jade markeert gunstige Kua-richtingen.</string>
+    <string name="compass_no_sensor">Geen magnetometer gevonden. Je 8-richtingen Kua-kaart staat hieronder.</string>
+    <string name="compass_calibrate">Beweeg de telefoon in een 8-vorm om te kalibreren.</string>
+    <string name="compass_auspicious_title">4 Gunstige Richtingen</string>
+    <string name="compass_facing">Richting %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">AI-GRAFOLOGIE</string>
+    <string name="ink_title">Handtekeningstudio</string>
+    <string name="ink_desc">Zet natuurlijk je handtekening om snelheid, helling en Feng Shui-tips te meten.</string>
+    <string name="ink_canvas_title">Handtekeningveld</string>
+    <string name="ink_practice_mode">Oefening: %1$s</string>
+    <string name="ink_hide_guide">Gids verbergen</string>
+    <string name="ink_hint_draw">Teken hier je handtekening</string>
+    <string name="ink_hint_trace">Volg de smaragdgroene lijn</string>
+    <string name="ink_strokes">STREPEN</string>
+    <string name="ink_slant">HELLING</string>
+    <string name="ink_velocity">SNELHEID</string>
+    <string name="ink_practice_match">Match</string>
+    <string name="ink_analyze_cta">Analyseer handtekening</string>
+    <string name="ink_analyzing">Lijnen analyseren…</string>
+    <string name="ink_archetype">LEIDERSCHAP</string>
+    <string name="ink_big_five">BIG FIVE-PROFIEL</string>
+    <string name="ink_energy_leaks">LIJNLEKKEN</string>
+    <string name="ink_share_card">Kaart delen</string>
+    <string name="ink_makeovers">ONTWERPVERBETERINGEN</string>
+    <string name="ink_practice_overlay">Oefensjabloon</string>
+    <string name="ink_guide_active">Sjabloon actief</string>
+    <string name="ink_recent">RECENTE SCANS</string>
+    <string name="ink_empty">Nog geen opgeslagen scans.</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">BESLISORAKEL</string>
+    <string name="oracle_title">Tarot &amp; I Tjing</string>
+    <string name="oracle_tab_tarot">Tarot</string>
+    <string name="oracle_tab_iching">I Tjing</string>
+    <string name="oracle_tab_dreams">Dromen</string>
+    <string name="oracle_tab_talisman">Talisman</string>
+    <string name="oracle_tab_journal">Dagboek</string>
+    <string name="oracle_dilemma_title">Jouw vraag</string>
+    <string name="oracle_dilemma_hint">Beschrijf je beslissing…</string>
+    <string name="oracle_tarot_title">3-Kaarten Grote Arcana</string>
+    <string name="oracle_draw_cards">Trek 3 kaarten</string>
+    <string name="oracle_redraw">Opnieuw trekken</string>
+    <string name="oracle_tap_flip">Tik op een kaart om te draaien</string>
+    <string name="oracle_interpret_tarot">Legging duiden</string>
+    <string name="oracle_tarot_card_title">Tarot-inzicht</string>
+    <string name="oracle_iching_shake">Schud of tik om te werpen</string>
+    <string name="oracle_iching_lines">Lijnen: %1$d / 6</string>
+    <string name="oracle_iching_hint">Schud of tik hieronder</string>
+    <string name="oracle_cast_line">Werp lijn %1$d</string>
+    <string name="oracle_new_cast">Nieuwe worp</string>
+    <string name="oracle_instant_cast">6-Lijnenworp</string>
+    <string name="oracle_interpret_iching">Hexagram duiden</string>
+    <string name="oracle_iching_card_title">I Tjing-raad</string>
+    <string name="oracle_dream_title">Droomduider</string>
+    <string name="oracle_dream_sub">Lokale spraak · Jung &amp; BaZi</string>
+    <string name="oracle_dictate">Dicteer</string>
+    <string name="oracle_dream_hint">Spreek of typ je droom…</string>
+    <string name="oracle_waking_mood">STEMMING</string>
+    <string name="oracle_decode_dream">Droom duiden</string>
+    <string name="oracle_dream_card_title">Droomreflectie</string>
+    <string name="oracle_journal_empty">Je dagboek is leeg.</string>
+    <string name="oracle_journal_empty_filter">Geen lezingen in deze categorie.</string>
+    <string name="oracle_tap_expand">Tik om meer te lezen</string>
+    <string name="talisman_kicker">BYOK-KUNSTSTUDIO</string>
+    <string name="talisman_title">Visuele Talisman</string>
+    <string name="talisman_intention">INTENTIE</string>
+    <string name="talisman_style">STIJL</string>
+    <string name="talisman_byok_title">Ontgrendel met je Gemini-sleutel</string>
+    <string name="talisman_byok_desc">Draait direct op je versleutelde persoonlijke sleutel zodat de app advertentievrij blijft.</string>
+    <string name="talisman_config_byok">BYOK-sleutel instellen</string>
+    <string name="talisman_generate">Talisman genereren</string>
+    <string name="talisman_generating">Kunstwerk maken…</string>
+    <string name="talisman_share">Kunstwerk delen</string>
+    <string name="talisman_check_key">API-sleutel controleren</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">SYNASTRIE</string>
+    <string name="bonds_title">Meerlaagse Banden</string>
+    <string name="bonds_desc">Vergelijk compatibiliteit in Astrologie, BaZi en Numerologie.</string>
+    <string name="bonds_partner_name">Naam van de ander</string>
+    <string name="bonds_evaluate">Band evalueren</string>
+    <string name="bonds_harmony">Harmonie</string>
+    <string name="bonds_share_aura">Aura-kaart delen</string>
+    <string name="bonds_playbook_title">Relatiegids</string>
+    <string name="bonds_saved">OPGESLAGEN BANDEN</string>
+    <string name="bonds_empty">Nog geen opgeslagen banden.</string>
+    <string name="bonds_tap_inspect">Tik voor scoreoverzicht</string>
+    <string name="settings_account_title">Account &amp; AI-Plan</string>
+    <string name="settings_signed_in">Ingelogd als %1$s</string>
+    <string name="settings_manage_ai">AI-Plan, Eco Lite &amp; BYOK</string>
+    <string name="settings_engagement">Updates, Delen, Beoordelen &amp; Log</string>
+    <string name="settings_add_widget">Dagelijkse Energiewidget toevoegen</string>
+    <string name="settings_edit_chart">Geboortehoroscoop bewerken</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">Lezing samenstellen…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">%1$d AI-credits over · Reset over %2$s</string>
+    <string name="quota_eco_active">Eco Lite actief voor snellere, lichtere antwoorden.</string>
+    <string name="quota_eco_suggest">Schakel naar Eco Lite om credits langer te benutten.</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">AI-Plan</string>
+    <string name="recovery_title">AI-Credit Herstel</string>
+    <string name="recovery_claim_grace">Claim +3 bonuscredits</string>
+    <string name="recovery_retry_eco">Opnieuw met Eco Lite</string>
+    <string name="recovery_local_reflex">Lokale modus gebruiken (Offline)</string>
+    <string name="recovery_use_byok">Gebruik je eigen Gemini-sleutel →</string>
+    <string name="recovery_wait">Wacht (%1$s)</string>
+    <string name="plan_title">AI-Plan &amp; BYOK</string>
+    <string name="plan_receipt">GEBRUIK VANDAAG</string>
+    <string name="plan_eco_title">Eco Lite-modus</string>
+    <string name="plan_eco_desc">Snellere, lichtere laag voor meer dagelijkse ruimte.</string>
+    <string name="plan_language">AI-ANTWOORDTAAL</string>
+    <string name="plan_byok_title">OPTIONELE BYOK (VERSLEUTELD)</string>
+    <string name="plan_byok_label">Persoonlijke Gemini API-sleutel</string>
+    <string name="plan_test_key">Sleutel testen</string>
+    <string name="plan_testing">Testen…</string>
+    <string name="plan_save_key">Sleutel opslaan</string>
+    <string name="plan_clear_key">Sleutel wissen</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">Update v%1$s gereed</string>
+    <string name="suggest_update_body">Een nieuwere versie (v%1$s) is beschikbaar met verbeteringen en stabiliteitsfixes.</string>
+    <string name="suggest_update_cta">Nu updaten</string>
+    <string name="suggest_update_skip">v%1$s overslaan</string>
+    <string name="suggest_rate_title">Blij met Astral Ink?</string>
+    <string name="suggest_rate_body">Als deze lezingen helderheid geven, helpt een korte Play Store-beoordeling anderen ons te vinden.</string>
+    <string name="suggest_rate_cta">App beoordelen</string>
+    <string name="suggest_share_title">Astral Ink delen</string>
+    <string name="suggest_share_body">Ken je iemand die nieuwsgierig is naar Astrologie, BaZi of Grafologie? Nodig ze uit.</string>
+    <string name="suggest_share_cta">App delen</string>
+    <string name="suggest_min_freq">Zelden getoond — max. 2 keer per 30 dagen.</string>
+    <string name="inspector_title">Updates, Delen &amp; Log</string>
+    <string name="inspector_check_update">Update</string>
+    <string name="inspector_scheduler">Meldingenplanner</string>
+    <string name="inspector_sim_update">Update simuleren (v1.1)</string>
+    <string name="inspector_run_check">Controle uitvoeren</string>
+    <string name="inspector_events">Gebeurtenissen (%1$d)</string>
+    <string name="inspector_no_events">Nog geen gebeurtenissen.</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">Supporter</string>
+    <string name="support_banner_title">Advertentievrij &amp; Onafhankelijk</string>
+    <string name="support_banner_desc">Blij met de app? Trakteer de ontwikkelaar op koffie.</string>
+    <string name="support_cta">Steun</string>
+    <string name="support_postop_title">%1$s voltooid</string>
+    <string name="support_postop_desc">Steun onafhankelijke ontwikkeling als dit hielp.</string>
+    <string name="support_tip_jar">Steun</string>
+    <string name="support_milestone_title">Mijlpaal: %1$d lezingen</string>
+    <string name="support_milestone_desc">Je hebt %1$d lezingen voltooid. Overweeg steun voor advertentievrije ontwikkeling.</string>
+    <string name="support_dev_title">Ontwikkeling steunen</string>
+    <string name="support_dev_desc">100% advertentievrij &amp; privacygericht. Steun via PayPal QR, Ko-fi of Play Store.</string>
+    <string name="support_dev_thanks">Bedankt voor je steun aan Astral Ink! Alle meldingen zijn uitgeschakeld.</string>
+    <string name="support_buy_coffee">Trakteer de ontwikkelaar op koffie</string>
+    <string name="support_auto_title">Houd Astral Ink advertentievrij</string>
+    <string name="support_auto_body">Je hebt %1$d sessies voltooid. Vrijwillige steun houdt de kernfuncties advertentievrij.</string>
+    <string name="support_auto_cta">Steunopties bekijken</string>
+    <string name="support_dialog_title">Steun Astral Ink</string>
+    <string name="support_paypal_scan">SCAN MET CAMERA OF PAYPAL</string>
+    <string name="support_paypal_open">Open PayPal (%1$s)</string>
+    <string name="support_kofi_open">Open Ko-fi</string>
+    <string name="support_play_open">Open Play Store</string>
+    <string name="support_activate_badge">Ik heb gesteund — Badge activeren</string>
+</resources>

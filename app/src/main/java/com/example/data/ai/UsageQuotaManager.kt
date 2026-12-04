@@ -1,8 +1,10 @@
 package com.example.data.ai
 
 import android.content.Context
+import android.util.Log
 import com.example.data.model.UsageQuotaRecord
 import com.example.data.repository.AstralRepository
+import com.example.data.repository.QuotaMutationType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,6 +12,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 data class QuotaSnapshot(
     val dateIso: String,
@@ -69,7 +73,7 @@ data class QuotaSnapshot(
             if (visionUsed > 0) add("$visionUsed signature scans")
         }
         return if (parts.isEmpty()) {
-            "No cloud AI calls used today yet · ${dailyLimit} free credits ready"
+            "No cloud AI calls used today yet · $dailyLimit free credits ready"
         } else {
             parts.joinToString(" · ")
         }
@@ -77,9 +81,191 @@ data class QuotaSnapshot(
 }
 
 /**
+ * Represents a single reserved AI quota credit with an idempotent refund guard.
+ * Calling [markRefundedOnce] guarantees a failed/cancelled request can never double-refund.
+ */
+class QuotaLease(
+    val leaseId: String = UUID.randomUUID().toString(),
+    val feature: AiFeature,
+    val dateIso: String,
+    val byokBypass: Boolean
+) {
+    private val refunded = AtomicBoolean(false)
+
+    val isRefunded: Boolean
+        get() = refunded.get()
+
+    /**
+     * Atomically transitions this lease into the refunded state.
+     * Returns `true` strictly once; all subsequent calls return `false`.
+     */
+    fun markRefundedOnce(): Boolean = refunded.compareAndSet(false, true)
+}
+
+data class LedgerMutationOutcome(
+    val allowed: Boolean,
+    val snapshot: QuotaSnapshot
+)
+
+/**
+ * Pure-Kotlin deterministic quota ledger engine (zero Android framework dependencies).
+ * Shared by [UsageQuotaManager] and pure-JVM unit tests to guarantee exact rollover,
+ * deduction, refund, grace-credit, and offline-to-online merge invariants.
+ */
+object QuotaLedgerEngine {
+    const val MAX_COUNTER_VALUE = 500
+    const val MAX_GRACE_CREDITS = 10
+
+    fun ensurePeriodFresh(
+        snapshot: QuotaSnapshot,
+        todayIso: String,
+        byokActive: Boolean = snapshot.byokActive,
+        maskedByokKey: String = snapshot.maskedByokKey
+    ): QuotaSnapshot {
+        return if (snapshot.dateIso == todayIso) {
+            snapshot.copy(byokActive = byokActive, maskedByokKey = maskedByokKey)
+        } else {
+            QuotaSnapshot(
+                dateIso = todayIso,
+                ecoLiteMode = snapshot.ecoLiteMode,
+                byokActive = byokActive,
+                maskedByokKey = maskedByokKey
+            )
+        }
+    }
+
+    fun applyRemoteSnapshot(
+        local: QuotaSnapshot,
+        remote: UsageQuotaRecord?,
+        todayIso: String,
+        byokActive: Boolean,
+        maskedByokKey: String,
+        preferServerExact: Boolean = false
+    ): QuotaSnapshot {
+        val current = ensurePeriodFresh(local, todayIso, byokActive, maskedByokKey)
+        if (remote == null) return current
+        if (remote.dateIso != todayIso) {
+            return QuotaSnapshot(
+                dateIso = todayIso,
+                ecoLiteMode = remote.ecoLiteMode,
+                byokActive = byokActive,
+                maskedByokKey = maskedByokKey
+            )
+        }
+        return if (preferServerExact) {
+            QuotaSnapshot(
+                dateIso = todayIso,
+                synthesisUsed = remote.synthesisUsed.coerceIn(0, MAX_COUNTER_VALUE),
+                visionUsed = remote.visionUsed.coerceIn(0, MAX_COUNTER_VALUE),
+                oracleUsed = remote.oracleUsed.coerceIn(0, MAX_COUNTER_VALUE),
+                chatUsed = remote.chatUsed.coerceIn(0, MAX_COUNTER_VALUE),
+                dreamUsed = remote.dreamUsed.coerceIn(0, MAX_COUNTER_VALUE),
+                bonusGraceCredits = remote.bonusGraceCredits.coerceIn(0, MAX_GRACE_CREDITS),
+                graceClaimed = remote.graceClaimed,
+                ecoLiteMode = remote.ecoLiteMode,
+                fallbackCascadeCount = remote.fallbackCascadeCount.coerceIn(0, MAX_COUNTER_VALUE),
+                byokActive = byokActive,
+                maskedByokKey = maskedByokKey
+            )
+        } else {
+            QuotaSnapshot(
+                dateIso = todayIso,
+                synthesisUsed = maxOf(current.synthesisUsed, remote.synthesisUsed).coerceIn(0, MAX_COUNTER_VALUE),
+                visionUsed = maxOf(current.visionUsed, remote.visionUsed).coerceIn(0, MAX_COUNTER_VALUE),
+                oracleUsed = maxOf(current.oracleUsed, remote.oracleUsed).coerceIn(0, MAX_COUNTER_VALUE),
+                chatUsed = maxOf(current.chatUsed, remote.chatUsed).coerceIn(0, MAX_COUNTER_VALUE),
+                dreamUsed = maxOf(current.dreamUsed, remote.dreamUsed).coerceIn(0, MAX_COUNTER_VALUE),
+                bonusGraceCredits = maxOf(current.bonusGraceCredits, remote.bonusGraceCredits).coerceIn(0, MAX_GRACE_CREDITS),
+                graceClaimed = current.graceClaimed || remote.graceClaimed,
+                ecoLiteMode = remote.ecoLiteMode,
+                fallbackCascadeCount = maxOf(current.fallbackCascadeCount, remote.fallbackCascadeCount).coerceIn(0, MAX_COUNTER_VALUE),
+                byokActive = byokActive,
+                maskedByokKey = maskedByokKey
+            )
+        }
+    }
+
+    fun applyDeduct(
+        snapshot: QuotaSnapshot,
+        feature: AiFeature,
+        todayIso: String,
+        byokBypass: Boolean = false,
+        cascadedToLite: Boolean = false,
+        allowOverdraftForEcoLite: Boolean = false
+    ): LedgerMutationOutcome {
+        val fresh = ensurePeriodFresh(snapshot, todayIso)
+        if (byokBypass || feature == AiFeature.TALISMAN) {
+            return LedgerMutationOutcome(allowed = true, snapshot = fresh)
+        }
+        if (fresh.remaining <= 0 && !allowOverdraftForEcoLite) {
+            return LedgerMutationOutcome(allowed = false, snapshot = fresh)
+        }
+        val incremented = applyFeatureDelta(fresh, feature, delta = 1).let { s ->
+            if (cascadedToLite) {
+                s.copy(fallbackCascadeCount = (s.fallbackCascadeCount + 1).coerceAtMost(MAX_COUNTER_VALUE))
+            } else s
+        }
+        return LedgerMutationOutcome(allowed = true, snapshot = incremented)
+    }
+
+    fun applyRefund(
+        snapshot: QuotaSnapshot,
+        feature: AiFeature,
+        todayIso: String
+    ): QuotaSnapshot {
+        val fresh = ensurePeriodFresh(snapshot, todayIso)
+        return applyFeatureDelta(fresh, feature, delta = -1)
+    }
+
+    fun applyClaimGrace(
+        snapshot: QuotaSnapshot,
+        todayIso: String
+    ): LedgerMutationOutcome {
+        val fresh = ensurePeriodFresh(snapshot, todayIso)
+        if (fresh.graceClaimed) {
+            return LedgerMutationOutcome(allowed = false, snapshot = fresh)
+        }
+        val updated = fresh.copy(
+            bonusGraceCredits = (fresh.bonusGraceCredits + AiModelConfig.GRACE_CREDITS_AMOUNT)
+                .coerceIn(0, MAX_GRACE_CREDITS),
+            graceClaimed = true
+        )
+        return LedgerMutationOutcome(allowed = true, snapshot = updated)
+    }
+
+    fun applyFeatureDelta(snapshot: QuotaSnapshot, feature: AiFeature, delta: Int): QuotaSnapshot =
+        when (feature) {
+            AiFeature.SYNTHESIS -> snapshot.copy(synthesisUsed = (snapshot.synthesisUsed + delta).coerceIn(0, MAX_COUNTER_VALUE))
+            AiFeature.VISION -> snapshot.copy(visionUsed = (snapshot.visionUsed + delta).coerceIn(0, MAX_COUNTER_VALUE))
+            AiFeature.ORACLE -> snapshot.copy(oracleUsed = (snapshot.oracleUsed + delta).coerceIn(0, MAX_COUNTER_VALUE))
+            AiFeature.CHAT -> snapshot.copy(chatUsed = (snapshot.chatUsed + delta).coerceIn(0, MAX_COUNTER_VALUE))
+            AiFeature.DREAM -> snapshot.copy(dreamUsed = (snapshot.dreamUsed + delta).coerceIn(0, MAX_COUNTER_VALUE))
+            AiFeature.TALISMAN -> snapshot
+        }
+
+    fun toRecord(userId: String, snapshot: QuotaSnapshot): UsageQuotaRecord = UsageQuotaRecord(
+        userId = userId,
+        dateIso = snapshot.dateIso,
+        synthesisUsed = snapshot.synthesisUsed,
+        visionUsed = snapshot.visionUsed,
+        oracleUsed = snapshot.oracleUsed,
+        chatUsed = snapshot.chatUsed,
+        dreamUsed = snapshot.dreamUsed,
+        bonusGraceCredits = snapshot.bonusGraceCredits,
+        graceClaimed = snapshot.graceClaimed,
+        ecoLiteMode = snapshot.ecoLiteMode,
+        fallbackCascadeCount = snapshot.fallbackCascadeCount
+    )
+}
+
+/**
  * Hybrid Quota Ledger:
- * Mirrors Firestore /users/{uid}/usageQuota/daily locally in SharedPreferences for instant cold-start UI,
- * auto-resets at local midnight while preserving Eco Lite preference, and supports atomic deduct-with-refund.
+ * - Synchronizes daily per-feature AI counters with Firestore `/users/{uid}/usageQuota/daily`
+ *   using real atomic `db.runTransaction` read-modify-write operations.
+ * - Maintains an instant local SharedPreferences data mirror so quota badges render with zero
+ *   latency on cold start and remain responsive offline.
+ * - Supports atomic pre-deduction (`tryReserveQuota`) paired with idempotent automatic refunding
+ *   (`refundLease`) so failed, timed-out, or cached calls never cost the user free credits.
  */
 class UsageQuotaManager(
     context: Context,
@@ -88,10 +274,16 @@ class UsageQuotaManager(
     private val scope: CoroutineScope,
     val byokKeyStore: ByokKeyStore
 ) {
+    private companion object {
+        const val TAG = "UsageQuotaManager"
+    }
+
     private val prefs = context.applicationContext.getSharedPreferences(
         "astral_quota_mirror_$userId",
         Context.MODE_PRIVATE
     )
+
+    private val stateLock = Any()
 
     private val _state = MutableStateFlow(loadLocalMirror())
     val state: StateFlow<QuotaSnapshot> = _state.asStateFlow()
@@ -107,106 +299,231 @@ class UsageQuotaManager(
         )
     }
 
-    private val stateLock = Any()
-
     fun syncFromRemote(remote: UsageQuotaRecord?) = synchronized(stateLock) {
         val today = currentDateIso()
-        val current = ensurePeriodFresh(_state.value, today)
-        if (remote == null) {
-            _state.value = current
-            saveLocalMirror(current)
-            return
-        }
-
-        val merged = if (remote.dateIso != today) {
-            // Automatic midnight rollover: reset daily counters, preserve ecoLiteMode preference
-            QuotaSnapshot(
-                dateIso = today,
-                ecoLiteMode = remote.ecoLiteMode,
-                byokActive = byokKeyStore.hasCustomKey(),
-                maskedByokKey = byokKeyStore.maskedKey()
-            )
-        } else {
-            QuotaSnapshot(
-                dateIso = today,
-                synthesisUsed = maxOf(current.synthesisUsed, remote.synthesisUsed),
-                visionUsed = maxOf(current.visionUsed, remote.visionUsed),
-                oracleUsed = maxOf(current.oracleUsed, remote.oracleUsed),
-                chatUsed = maxOf(current.chatUsed, remote.chatUsed),
-                dreamUsed = maxOf(current.dreamUsed, remote.dreamUsed),
-                bonusGraceCredits = maxOf(current.bonusGraceCredits, remote.bonusGraceCredits),
-                graceClaimed = current.graceClaimed || remote.graceClaimed,
-                ecoLiteMode = remote.ecoLiteMode,
-                fallbackCascadeCount = maxOf(current.fallbackCascadeCount, remote.fallbackCascadeCount),
-                byokActive = byokKeyStore.hasCustomKey(),
-                maskedByokKey = byokKeyStore.maskedKey()
-            )
-        }
+        val merged = QuotaLedgerEngine.applyRemoteSnapshot(
+            local = _state.value,
+            remote = remote,
+            todayIso = today,
+            byokActive = byokKeyStore.hasCustomKey(),
+            maskedByokKey = byokKeyStore.maskedKey(),
+            preferServerExact = false
+        )
         _state.value = merged
         saveLocalMirror(merged)
     }
 
     fun canRunCloudCall(): Boolean = synchronized(stateLock) {
-        val fresh = refreshRollover()
+        val fresh = refreshRolloverLocked()
         fresh.byokActive || fresh.remaining > 0
     }
 
     fun shouldPreferEcoLite(): Boolean = synchronized(stateLock) {
-        val fresh = refreshRollover()
+        val fresh = refreshRolloverLocked()
         fresh.shouldAutoPreferEcoLite
     }
 
-    fun recordCloudSuccess(feature: AiFeature, cascadedToLite: Boolean, byokUsed: Boolean) = synchronized(stateLock) {
-        val fresh = refreshRollover()
-        // BYOK calls do not deduct from the app's free-tier quota
-        if (byokUsed) return
-
-        val updated = when (feature) {
-            AiFeature.SYNTHESIS -> fresh.copy(synthesisUsed = fresh.synthesisUsed + 1)
-            AiFeature.VISION -> fresh.copy(visionUsed = fresh.visionUsed + 1)
-            AiFeature.ORACLE -> fresh.copy(oracleUsed = fresh.oracleUsed + 1)
-            AiFeature.CHAT -> fresh.copy(chatUsed = fresh.chatUsed + 1)
-            AiFeature.DREAM -> fresh.copy(dreamUsed = fresh.dreamUsed + 1)
-            AiFeature.TALISMAN -> fresh
-        }.let { s ->
-            if (cascadedToLite) s.copy(fallbackCascadeCount = s.fallbackCascadeCount + 1) else s
+    /**
+     * Atomically reserves 1 daily credit before invoking a cloud AI call.
+     * Updates the local SharedPreferences mirror synchronously for instant offline responsiveness
+     * and dispatches a Firestore `runTransaction(DEDUCT)` to reconcile atomically on the server.
+     *
+     * Returns a [QuotaLease] on success, or `null` if the daily quota is exhausted.
+     */
+    fun tryReserveQuota(
+        feature: AiFeature,
+        byokUsed: Boolean = byokKeyStore.hasCustomKey(),
+        cascadedToLite: Boolean = false
+    ): QuotaLease? {
+        val today = currentDateIso()
+        val lease: QuotaLease? = synchronized(stateLock) {
+            val fresh = refreshRolloverLocked(today)
+            val outcome = QuotaLedgerEngine.applyDeduct(
+                snapshot = fresh,
+                feature = feature,
+                todayIso = today,
+                byokBypass = byokUsed,
+                cascadedToLite = cascadedToLite
+            )
+            if (!outcome.allowed) {
+                return null
+            }
+            if (!byokUsed && feature != AiFeature.TALISMAN) {
+                _state.value = outcome.snapshot
+                saveLocalMirror(outcome.snapshot)
+            }
+            QuotaLease(
+                feature = feature,
+                dateIso = today,
+                byokBypass = byokUsed || feature == AiFeature.TALISMAN
+            )
         }
-        commitState(updated)
+
+        if (lease != null && !lease.byokBypass) {
+            syncAtomicTransactionAsync(
+                dateIso = today,
+                mutation = QuotaMutationType.DEDUCT,
+                feature = feature,
+                cascadedToLite = cascadedToLite,
+                fallbackSnapshot = _state.value
+            )
+        }
+        return lease
     }
 
-    fun refundInteraction(feature: AiFeature) = synchronized(stateLock) {
-        val fresh = refreshRollover()
-        val updated = when (feature) {
-            AiFeature.SYNTHESIS -> fresh.copy(synthesisUsed = (fresh.synthesisUsed - 1).coerceAtLeast(0))
-            AiFeature.VISION -> fresh.copy(visionUsed = (fresh.visionUsed - 1).coerceAtLeast(0))
-            AiFeature.ORACLE -> fresh.copy(oracleUsed = (fresh.oracleUsed - 1).coerceAtLeast(0))
-            AiFeature.CHAT -> fresh.copy(chatUsed = (fresh.chatUsed - 1).coerceAtLeast(0))
-            AiFeature.DREAM -> fresh.copy(dreamUsed = (fresh.dreamUsed - 1).coerceAtLeast(0))
-            AiFeature.TALISMAN -> fresh
-        }
-        commitState(updated)
-    }
+    /**
+     * Idempotently refunds a previously reserved [QuotaLease] when a cloud AI call fails,
+     * times out, is cancelled, or is served from the 0-credit deduplication cache.
+     */
+    fun refundLease(lease: QuotaLease?) {
+        if (lease == null || lease.byokBypass) return
+        if (!lease.markRefundedOnce()) return
 
-    fun claimGraceCredits(): Boolean = synchronized(stateLock) {
-        val fresh = refreshRollover()
-        if (fresh.graceClaimed) return false
-        val updated = fresh.copy(
-            bonusGraceCredits = (fresh.bonusGraceCredits + AiModelConfig.GRACE_CREDITS_AMOUNT).coerceAtMost(10),
-            graceClaimed = true
+        val updated = synchronized(stateLock) {
+            val refunded = QuotaLedgerEngine.applyRefund(
+                snapshot = _state.value,
+                feature = lease.feature,
+                todayIso = currentDateIso()
+            )
+            _state.value = refunded
+            saveLocalMirror(refunded)
+            refunded
+        }
+
+        syncAtomicTransactionAsync(
+            dateIso = updated.dateIso,
+            mutation = QuotaMutationType.REFUND,
+            feature = lease.feature,
+            fallbackSnapshot = updated
         )
-        commitState(updated)
-        true
     }
 
-    fun setEcoLiteMode(enabled: Boolean) = synchronized(stateLock) {
-        val fresh = refreshRollover()
-        if (fresh.ecoLiteMode == enabled) return
-        commitState(fresh.copy(ecoLiteMode = enabled))
+    /**
+     * Records that an already-reserved request auto-cascaded from Primary to Eco Lite.
+     */
+    fun recordCascadeForLease(lease: QuotaLease?) {
+        if (lease == null || lease.byokBypass || lease.isRefunded) return
+        val updated = synchronized(stateLock) {
+            val fresh = refreshRolloverLocked()
+            val next = fresh.copy(
+                fallbackCascadeCount = (fresh.fallbackCascadeCount + 1)
+                    .coerceAtMost(QuotaLedgerEngine.MAX_COUNTER_VALUE)
+            )
+            _state.value = next
+            saveLocalMirror(next)
+            next
+        }
+        syncAtomicTransactionAsync(
+            dateIso = updated.dateIso,
+            mutation = QuotaMutationType.RECORD_CASCADE,
+            fallbackSnapshot = updated
+        )
+    }
+
+    /**
+     * Convenience helper that reserves quota atomically before running [block] and guarantees
+     * an idempotent atomic refund if [block] throws any exception (including CancellationException).
+     */
+    suspend fun <T> withAtomicQuota(
+        feature: AiFeature,
+        byokUsed: Boolean = byokKeyStore.hasCustomKey(),
+        block: suspend (QuotaLease) -> T
+    ): T {
+        val lease = tryReserveQuota(feature = feature, byokUsed = byokUsed)
+            ?: throw RateLimitOrQuotaException("Daily free AI quota reached.")
+        return try {
+            block(lease)
+        } catch (err: Throwable) {
+            refundLease(lease)
+            throw err
+        }
+    }
+
+    fun recordCloudSuccess(feature: AiFeature, cascadedToLite: Boolean, byokUsed: Boolean) {
+        if (byokUsed || feature == AiFeature.TALISMAN) return
+        val updated = synchronized(stateLock) {
+            val today = currentDateIso()
+            val outcome = QuotaLedgerEngine.applyDeduct(
+                snapshot = refreshRolloverLocked(today),
+                feature = feature,
+                todayIso = today,
+                byokBypass = false,
+                cascadedToLite = cascadedToLite,
+                allowOverdraftForEcoLite = true
+            )
+            _state.value = outcome.snapshot
+            saveLocalMirror(outcome.snapshot)
+            outcome.snapshot
+        }
+        syncAtomicTransactionAsync(
+            dateIso = updated.dateIso,
+            mutation = QuotaMutationType.DEDUCT,
+            feature = feature,
+            cascadedToLite = cascadedToLite,
+            fallbackSnapshot = updated
+        )
+    }
+
+    fun refundInteraction(feature: AiFeature) {
+        if (feature == AiFeature.TALISMAN) return
+        val updated = synchronized(stateLock) {
+            val refunded = QuotaLedgerEngine.applyRefund(
+                snapshot = _state.value,
+                feature = feature,
+                todayIso = currentDateIso()
+            )
+            _state.value = refunded
+            saveLocalMirror(refunded)
+            refunded
+        }
+        syncAtomicTransactionAsync(
+            dateIso = updated.dateIso,
+            mutation = QuotaMutationType.REFUND,
+            feature = feature,
+            fallbackSnapshot = updated
+        )
+    }
+
+    fun claimGraceCredits(): Boolean {
+        val outcome = synchronized(stateLock) {
+            val today = currentDateIso()
+            val result = QuotaLedgerEngine.applyClaimGrace(refreshRolloverLocked(today), today)
+            if (result.allowed) {
+                _state.value = result.snapshot
+                saveLocalMirror(result.snapshot)
+            }
+            result
+        }
+        if (outcome.allowed) {
+            syncAtomicTransactionAsync(
+                dateIso = outcome.snapshot.dateIso,
+                mutation = QuotaMutationType.CLAIM_GRACE,
+                fallbackSnapshot = outcome.snapshot
+            )
+        }
+        return outcome.allowed
+    }
+
+    fun setEcoLiteMode(enabled: Boolean) {
+        val updated = synchronized(stateLock) {
+            val fresh = refreshRolloverLocked()
+            if (fresh.ecoLiteMode == enabled) return
+            val next = fresh.copy(ecoLiteMode = enabled)
+            _state.value = next
+            saveLocalMirror(next)
+            next
+        }
+        syncAtomicTransactionAsync(
+            dateIso = updated.dateIso,
+            mutation = QuotaMutationType.SET_ECO_LITE,
+            ecoLiteEnabled = enabled,
+            fallbackSnapshot = updated
+        )
     }
 
     fun saveByokKey(rawKey: String?) = synchronized(stateLock) {
         byokKeyStore.setApiKey(rawKey)
-        val fresh = refreshRollover().copy(
+        val fresh = refreshRolloverLocked().copy(
             byokActive = byokKeyStore.hasCustomKey(),
             maskedByokKey = byokKeyStore.maskedKey()
         )
@@ -214,52 +531,56 @@ class UsageQuotaManager(
         saveLocalMirror(fresh)
     }
 
-    private fun refreshRollover(): QuotaSnapshot {
-        val today = currentDateIso()
-        val fresh = ensurePeriodFresh(_state.value, today)
+    private fun syncAtomicTransactionAsync(
+        dateIso: String,
+        mutation: QuotaMutationType,
+        feature: AiFeature? = null,
+        cascadedToLite: Boolean = false,
+        ecoLiteEnabled: Boolean = false,
+        fallbackSnapshot: QuotaSnapshot
+    ) {
+        scope.launch {
+            val txResult = repository.runAtomicQuotaTransaction(
+                dateIso = dateIso,
+                mutation = mutation,
+                feature = feature,
+                cascadedToLite = cascadedToLite,
+                ecoLiteEnabled = ecoLiteEnabled
+            )
+            txResult.onSuccess { outcome ->
+                synchronized(stateLock) {
+                    val synced = QuotaLedgerEngine.applyRemoteSnapshot(
+                        local = _state.value,
+                        remote = outcome.record,
+                        todayIso = currentDateIso(),
+                        byokActive = byokKeyStore.hasCustomKey(),
+                        maskedByokKey = byokKeyStore.maskedKey(),
+                        preferServerExact = true
+                    )
+                    _state.value = synced
+                    saveLocalMirror(synced)
+                }
+            }.onFailure { err ->
+                // Offline or transient Firestore error: local mirror stays responsive and
+                // queues a best-effort Firestore write that Firestore offline cache flushes on reconnect.
+                Log.w(TAG, "Atomic quota transaction deferred while offline (${mutation.name}): ${err.localizedMessage}")
+                repository.saveUsageQuota(QuotaLedgerEngine.toRecord(userId, fallbackSnapshot))
+            }
+        }
+    }
+
+    private fun refreshRolloverLocked(today: String = currentDateIso()): QuotaSnapshot {
+        val fresh = QuotaLedgerEngine.ensurePeriodFresh(
+            snapshot = _state.value,
+            todayIso = today,
+            byokActive = byokKeyStore.hasCustomKey(),
+            maskedByokKey = byokKeyStore.maskedKey()
+        )
         if (fresh != _state.value) {
             _state.value = fresh
             saveLocalMirror(fresh)
         }
         return fresh
-    }
-
-    private fun ensurePeriodFresh(snapshot: QuotaSnapshot, today: String): QuotaSnapshot {
-        return if (snapshot.dateIso == today) {
-            snapshot.copy(
-                byokActive = byokKeyStore.hasCustomKey(),
-                maskedByokKey = byokKeyStore.maskedKey()
-            )
-        } else {
-            QuotaSnapshot(
-                dateIso = today,
-                ecoLiteMode = snapshot.ecoLiteMode,
-                byokActive = byokKeyStore.hasCustomKey(),
-                maskedByokKey = byokKeyStore.maskedKey()
-            )
-        }
-    }
-
-    private fun commitState(updated: QuotaSnapshot) {
-        _state.value = updated
-        saveLocalMirror(updated)
-        scope.launch {
-            repository.saveUsageQuota(
-                UsageQuotaRecord(
-                    userId = userId,
-                    dateIso = updated.dateIso,
-                    synthesisUsed = updated.synthesisUsed,
-                    visionUsed = updated.visionUsed,
-                    oracleUsed = updated.oracleUsed,
-                    chatUsed = updated.chatUsed,
-                    dreamUsed = updated.dreamUsed,
-                    bonusGraceCredits = updated.bonusGraceCredits,
-                    graceClaimed = updated.graceClaimed,
-                    ecoLiteMode = updated.ecoLiteMode,
-                    fallbackCascadeCount = updated.fallbackCascadeCount
-                )
-            )
-        }
     }
 
     private fun loadLocalMirror(): QuotaSnapshot {

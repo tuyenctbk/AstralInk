@@ -37,12 +37,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.analytics.AutoSuggestionType
 import com.example.data.analytics.EngagementStatsSnapshot
 import com.example.data.analytics.LoggedAppEvent
 import com.example.domain.engagement.AppUpdateAvailability
+import com.example.domain.engagement.AutoSuggestionEngine
 import com.example.domain.engagement.SuggestionDecision
 import com.example.ui.theme.BorderGoldSubtle
 import com.example.ui.theme.ChampagneGold
@@ -82,32 +85,24 @@ fun AutoSuggestionDialog(
         AutoSuggestionType.SHARE_APP -> RoseQuartz
     }
     val title = when (suggestion.type) {
-        AutoSuggestionType.UPDATE_APP -> "Astral Ink v${suggestion.updateInfo.latestVersionName} Ready"
-        AutoSuggestionType.RATE_APP -> "Enjoying Your Daily Clarity?"
-        AutoSuggestionType.SHARE_APP -> "Share Astral Ink With a Friend"
+        AutoSuggestionType.UPDATE_APP -> stringResource(R.string.suggest_update_title, suggestion.updateInfo.latestVersionName)
+        AutoSuggestionType.RATE_APP -> stringResource(R.string.suggest_rate_title)
+        AutoSuggestionType.SHARE_APP -> stringResource(R.string.suggest_share_title)
     }
     val body = when (suggestion.type) {
-        AutoSuggestionType.UPDATE_APP ->
-            "A newer release (v${suggestion.updateInfo.latestVersionName}) is available on Google Play. ${suggestion.updateInfo.releaseNotes}"
-        AutoSuggestionType.RATE_APP ->
-            "You've explored multiple readings with us across recent sessions. If Astral Ink brings helpful perspective to your day, an honest Play Store review helps others discover it."
-        AutoSuggestionType.SHARE_APP ->
-            "Your chart and signature reflections just hit a milestone. Know someone curious about Astrology, BaZi, or Graphology? Invite them to explore Astral Ink."
+        AutoSuggestionType.UPDATE_APP -> stringResource(R.string.suggest_update_body, suggestion.updateInfo.latestVersionName)
+        AutoSuggestionType.RATE_APP -> stringResource(R.string.suggest_rate_body)
+        AutoSuggestionType.SHARE_APP -> stringResource(R.string.suggest_share_body)
     }
     val acceptLabel = when (suggestion.type) {
-        AutoSuggestionType.UPDATE_APP -> "Update on Play Store"
-        AutoSuggestionType.RATE_APP -> "Rate on Google Play"
-        AutoSuggestionType.SHARE_APP -> "Share App"
+        AutoSuggestionType.UPDATE_APP -> stringResource(R.string.suggest_update_cta)
+        AutoSuggestionType.RATE_APP -> stringResource(R.string.suggest_rate_cta)
+        AutoSuggestionType.SHARE_APP -> stringResource(R.string.suggest_share_cta)
     }
-    val laterLabel = when (suggestion.type) {
-        AutoSuggestionType.UPDATE_APP -> "Later"
-        AutoSuggestionType.RATE_APP -> "Not Now"
-        AutoSuggestionType.SHARE_APP -> "Maybe Later"
-    }
+    val laterLabel = stringResource(R.string.action_later)
     val optOutLabel = when (suggestion.type) {
-        AutoSuggestionType.UPDATE_APP -> "Skip v${suggestion.updateInfo.latestVersionName}"
-        AutoSuggestionType.RATE_APP -> "Don't ask again"
-        AutoSuggestionType.SHARE_APP -> "Don't suggest sharing"
+        AutoSuggestionType.UPDATE_APP -> stringResource(R.string.suggest_update_skip, suggestion.updateInfo.latestVersionName)
+        AutoSuggestionType.RATE_APP, AutoSuggestionType.SHARE_APP -> stringResource(R.string.action_dont_ask)
     }
 
     AlertDialog(
@@ -145,7 +140,7 @@ fun AutoSuggestionDialog(
                     color = MutedStarlight
                 )
                 Text(
-                    text = "We minimize reminders — at most once every few days.",
+                    text = stringResource(R.string.suggest_min_freq),
                     style = MaterialTheme.typography.labelSmall,
                     color = ChampagneGold.copy(alpha = 0.85f)
                 )
@@ -226,7 +221,7 @@ fun EngagementInspectorDialog(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Rounded.Analytics, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
-                Text("Updates, Sharing & Event Log", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                Text(stringResource(R.string.inspector_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
             }
         },
         text = {
@@ -237,11 +232,6 @@ fun EngagementInspectorDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(
-                    text = "Quick Actions (manual actions never trigger duplicate auto-popups):",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MutedStarlight
-                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -253,7 +243,7 @@ fun EngagementInspectorDialog(
                     ) {
                         Icon(Icons.Rounded.SystemUpdate, null, tint = JadeEmerald, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Check Update", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.inspector_check_update), style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = onManualShareApp,
@@ -262,7 +252,7 @@ fun EngagementInspectorDialog(
                     ) {
                         Icon(Icons.Rounded.Share, null, tint = RoseQuartz, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Share App", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.suggest_share_cta), style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = onManualRateApp,
@@ -271,7 +261,7 @@ fun EngagementInspectorDialog(
                     ) {
                         Icon(Icons.Rounded.StarRate, null, tint = LuminousAmber, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Rate App", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.suggest_rate_cta), style = MaterialTheme.typography.labelMedium)
                     }
                 }
 
@@ -286,37 +276,32 @@ fun EngagementInspectorDialog(
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text("Smart Prompt Scheduler State", style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
+                        Text(stringResource(R.string.inspector_scheduler), style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
                         Text(
-                            text = "Installed v${updateInfo.installedVersionName} · Session #${stats.sessionCount} · ${elapsedSec}s elapsed · Active Days: ${stats.distinctActiveDaysCount}",
+                            text = "v${updateInfo.installedVersionName} · #${stats.sessionCount} · ${elapsedSec}s · ${stats.distinctActiveDaysCount}d",
                             style = MaterialTheme.typography.bodySmall,
                             color = IvoryInk
                         )
                         Text(
-                            text = "Positive Actions: ${stats.totalPositiveActions} (session ${stats.currentSessionPositiveActions}) · High-Delight: ${stats.highDelightCount} · 30d Prompts: ${stats.promptsInLast30Days(nowMs)}/3",
+                            text = "Ops: ${stats.totalPositiveActions} (${stats.currentSessionPositiveActions}) · 30d: ${stats.promptsInLast30Days(nowMs)}/${AutoSuggestionEngine.MAX_PROMPTS_PER_30_DAYS}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStarlight
                         )
                         val gateSummary = decision.globalBlockReason
-                            ?: decision.selectedSuggestion?.let { "Eligible -> ${it.displayName} (${decision.selectedScore}/100)" }
+                            ?: decision.selectedSuggestion?.let { "${it.displayName} (${decision.selectedScore}/100)" }
                             ?: decision.selectedReason
                         Text(
-                            text = "Current Gate: $gateSummary",
+                            text = gateSummary,
                             style = MaterialTheme.typography.labelSmall,
                             color = if (decision.selectedSuggestion != null) JadeEmerald else LuminousAmber
                         )
                         decision.channelBreakdown.forEach { ch ->
                             Text(
-                                text = "• ${ch.type.displayName}: ${if (ch.eligible) "score ${ch.score}" else "blocked"} (${ch.reason})",
+                                text = "• ${ch.type.displayName}: ${if (ch.eligible) "${ch.score}" else "blocked"} (${ch.reason})",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MutedStarlight
                             )
                         }
-                        Text(
-                            text = "• Supporter Status: ${if (stats.donationState.isActiveSupporter) "Active Supporter (${stats.donationState.supporterChannel})" else "Standard · Milestones celebrated up to ${stats.donationState.lastCelebratedMilestone}"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (stats.donationState.isActiveSupporter) JadeEmerald else MutedStarlight
-                        )
                     }
                 }
 
@@ -325,10 +310,12 @@ fun EngagementInspectorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Simulate Update Target (v1.1)", style = MaterialTheme.typography.bodySmall, color = IvoryInk)
-                        Text("Preview update availability signal", style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
-                    }
+                    Text(
+                        text = stringResource(R.string.inspector_sim_update),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IvoryInk,
+                        modifier = Modifier.weight(1f)
+                    )
                     Switch(
                         checked = simulateUpdateAvailable,
                         onCheckedChange = onToggleSimulateUpdate,
@@ -341,13 +328,13 @@ fun EngagementInspectorDialog(
                     border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth().testTag("evaluate_scheduler_button")
                 ) {
-                    Text("Run Scheduler Check Now", color = LuminousAmber)
+                    Text(stringResource(R.string.inspector_run_check), color = LuminousAmber)
                 }
 
                 HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.5f))
-                Text("Recent App Event Log (${recentEvents.size})", style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
+                Text(stringResource(R.string.inspector_events, recentEvents.size), style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
                 if (recentEvents.isEmpty()) {
-                    Text("No events logged yet.", style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
+                    Text(stringResource(R.string.inspector_no_events), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         recentEvents.take(25).forEach { ev ->
@@ -365,7 +352,7 @@ fun EngagementInspectorDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close", color = LuminousAmber)
+                Text(stringResource(R.string.action_close), color = LuminousAmber)
             }
         }
     )

@@ -43,8 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.engine.FiveElement
 import com.example.domain.engine.ZodiacElement
 import com.example.ui.components.CelestialCard
@@ -82,7 +84,13 @@ fun ChartsScreen(
     bundle: HolisticChartBundle,
     onEditProfile: () -> Unit
 ) {
-    val tabs = listOf("Astrology", "BaZi & Tử Vi", "Compass", "Numerology", "System Matrix")
+    val tabs = listOf(
+        stringResource(R.string.charts_tab_astro),
+        stringResource(R.string.charts_tab_bazi),
+        stringResource(R.string.charts_tab_compass),
+        stringResource(R.string.charts_tab_num),
+        stringResource(R.string.charts_tab_matrix)
+    )
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     Column(
@@ -101,8 +109,8 @@ fun ChartsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("DETERMINISTIC CHARTS", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
-                    Text("Multi-System Blueprint", style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
+                    Text(stringResource(R.string.charts_kicker), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                    Text(stringResource(R.string.charts_title), style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
                 }
                 Surface(
                     color = DeepCelestial,
@@ -120,11 +128,11 @@ fun ChartsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Edit birth details",
+                            contentDescription = stringResource(R.string.action_edit_birth),
                             tint = ChampagneGold,
                             modifier = Modifier.size(16.dp)
                         )
-                        Text("Edit Birth", style = MaterialTheme.typography.labelMedium, color = IvoryInk)
+                        Text(stringResource(R.string.action_edit_birth), style = MaterialTheme.typography.labelMedium, color = IvoryInk)
                     }
                 }
             }
@@ -187,7 +195,7 @@ fun ChartsScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Natal Chart Wheel", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                                    Text(stringResource(R.string.charts_natal_wheel), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                                     Text(
                                         text = "${bundle.astrology.sun.sign.symbol} ${bundle.astrology.moon.sign.symbol} ${bundle.astrology.rising.sign.symbol}",
                                         style = MaterialTheme.typography.titleMedium,
@@ -195,7 +203,7 @@ fun ChartsScreen(
                                     )
                                 }
                                 Text(
-                                    text = "Gold = Sun & planets · Jade = Moon · Rose = Rising Ascendant",
+                                    text = stringResource(R.string.charts_wheel_legend),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MutedStarlight
                                 )
@@ -213,9 +221,9 @@ fun ChartsScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    BigThreeCard("SUN", bundle.astrology.sun.sign.symbol, bundle.astrology.sun.sign.displayName, bundle.astrology.sun.formattedDegree, Modifier.weight(1f))
-                                    BigThreeCard("MOON", bundle.astrology.moon.sign.symbol, bundle.astrology.moon.sign.displayName, bundle.astrology.moon.formattedDegree, Modifier.weight(1f))
-                                    BigThreeCard("RISING", bundle.astrology.rising.sign.symbol, bundle.astrology.rising.sign.displayName, bundle.astrology.rising.formattedDegree, Modifier.weight(1f))
+                                    BigThreeCard(stringResource(R.string.charts_sun), bundle.astrology.sun.sign.symbol, bundle.astrology.sun.sign.displayName, bundle.astrology.sun.formattedDegree, Modifier.weight(1f))
+                                    BigThreeCard(stringResource(R.string.charts_moon), bundle.astrology.moon.sign.symbol, bundle.astrology.moon.sign.displayName, bundle.astrology.moon.formattedDegree, Modifier.weight(1f))
+                                    BigThreeCard(stringResource(R.string.charts_rising), bundle.astrology.rising.sign.symbol, bundle.astrology.rising.sign.displayName, bundle.astrology.rising.formattedDegree, Modifier.weight(1f))
                                 }
                             }
                         }
@@ -225,7 +233,7 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 120) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                            Text("Planetary Placements", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                            Text(stringResource(R.string.charts_planets), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Text(
                                 text = "Birth Moon Phase: ${bundle.astrology.moonPhaseName} · Dominant Element: ${bundle.astrology.dominantElement.label}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -269,7 +277,7 @@ fun ChartsScreen(
                     // Western Element Distribution
                     item {
                         CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                            Text("Western Element Balance", style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
+                            Text(stringResource(R.string.charts_elements), style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
                             Spacer(Modifier.height(12.dp))
                             val total = bundle.astrology.allPlacements.size.coerceAtLeast(1)
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -294,7 +302,7 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 0) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp), highlighted = true) {
-                            Text("Bát Tự · Four Pillars of Destiny", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                            Text(stringResource(R.string.charts_bazi_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Text(
                                 text = "Solar-Term (Tiết Khí) accurate · Day Master: ${bundle.bazi.dayMaster.name} ${bundle.bazi.dayMaster.element.label} (${bundle.bazi.dayMaster.viName})",
                                 style = MaterialTheme.typography.bodySmall,
@@ -354,7 +362,7 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 70) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                            Text("Five Elements · Ngũ Hành", style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
+                            Text(stringResource(R.string.charts_five_elements), style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
                             Text(
                                 text = "Strongest: ${bundle.bazi.strongestElement.label} · Balancing Element (Dụng Thần): ${bundle.bazi.balancingElement.label} (${bundle.bazi.balancingElement.luckyColor})",
                                 style = MaterialTheme.typography.bodySmall,
@@ -383,7 +391,7 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 120) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                            Text("Tử Vi Life Palace & Feng Shui Kua", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                            Text(stringResource(R.string.charts_tuvi_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Spacer(Modifier.height(10.dp))
                             Text(
                                 text = "Main Star (Chính Tinh): ${bundle.bazi.tuViMainStar}",
@@ -431,23 +439,23 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 0) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp), highlighted = true) {
-                            Text("Pythagorean & Chaldean Numerology", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                            Text(stringResource(R.string.charts_num_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Spacer(Modifier.height(12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 NumStatCard("LIFE PATH", "${bundle.numerology.lifePath}", bundle.numerology.lifePathTitle, Modifier.weight(1.3f))
-                                NumStatCard("DESTINY", "${bundle.numerology.destinyNumber}", "Name Expression", Modifier.weight(1f))
+                                NumStatCard("DESTINY", "${bundle.numerology.destinyNumber}", "Expression", Modifier.weight(1f))
                             }
                             Spacer(Modifier.height(10.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                NumStatCard("SOUL URGE", "${bundle.numerology.soulUrge}", "Inner Vowels", Modifier.weight(1f))
-                                NumStatCard("PERSONALITY", "${bundle.numerology.personalityNumber}", "Outer Impression", Modifier.weight(1f))
-                                NumStatCard("CHALDEAN", "${bundle.numerology.chaldeanCompound}/${bundle.numerology.chaldeanRoot}", "Vibration", Modifier.weight(1f))
+                                NumStatCard("SOUL", "${bundle.numerology.soulUrge}", "Inner", Modifier.weight(1f))
+                                NumStatCard("PERSONA", "${bundle.numerology.personalityNumber}", "Outer", Modifier.weight(1f))
+                                NumStatCard("CHALDEAN", "${bundle.numerology.chaldeanCompound}/${bundle.numerology.chaldeanRoot}", "Root", Modifier.weight(1f))
                             }
                         }
                         }
@@ -456,7 +464,7 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 70) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                            Text("Active Personal Cycles", style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
+                            Text(stringResource(R.string.charts_cycles_title), style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
                             Spacer(Modifier.height(12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -521,7 +529,7 @@ fun ChartsScreen(
                     item {
                         StaggeredReveal(delayMillis = 0) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp), highlighted = true) {
-                            Text("Multi-System Combination Strategy", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                            Text(stringResource(R.string.charts_matrix_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 text = "Astral Ink blends 5 active traditions: 3 deterministic identity engines (Astrology + BaZi/Tử Vi + Numerology), 1 behavioral signature studio (Graphology), and 2 situational oracles (Tarot + I Ching).",

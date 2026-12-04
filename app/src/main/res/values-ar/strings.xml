@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">التنجيم، بازي، الأعداد، تحليل التوقيع والأوراكل</string>
+    <string name="nav_today">اليوم</string>
+    <string name="nav_charts">الخرائط</string>
+    <string name="nav_ink">التوقيع</string>
+    <string name="nav_oracle">الأوراكل</string>
+    <string name="nav_bond">التوافق</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">المتابعة عبر Google</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_report">إبلاغ</string>
+    <string name="action_later">لاحقاً</string>
+    <string name="action_dont_ask">عدم السؤال مجدداً</string>
+    <string name="action_undo">تراجع</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_stop">إيقاف</string>
+    <string name="action_listen">استماع</string>
+    <string name="action_open">فتح</string>
+    <string name="action_set">تعيين</string>
+    <string name="action_edit_birth">تعديل الميلاد</string>
+    <string name="action_delete">حذف</string>
+    <string name="label_name">الاسم</string>
+    <string name="label_year">السنة</string>
+    <string name="label_month">الشهر</string>
+    <string name="label_day">اليوم</string>
+    <string name="label_hour">ساعة الميلاد (0–23)</string>
+    <string name="loading_short">جارٍ التحميل…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">للتأمل الذاتي والترفيه فقط — وليس استشارة طبية أو قانونية أو مالية.</string>
+    <string name="ai_privacy_notice">ترسل قراءات الذكاء الاصطناعي ملخص الخريطة أو بيانات التوقيع أو السؤال إلى Gemini عبر Firebase AI Logic، ولا تُحفظ التوقيعات على خوادمنا.</string>
+    <string name="flag_ai_content">الإبلاغ عن محتوى AI</string>
+    <string name="flag_ai_thanks">شكراً لك. تم تسجيل البلاغ للمراجعة.</string>
+    <string name="flag_ai_subtitle">ساعدنا في الحفاظ على تأملات متزنة وآمنة.</string>
+    <string name="flag_reason_inaccurate">غير دقيق أو غير مفيد</string>
+    <string name="flag_reason_inappropriate">لغة غير ملائمة</string>
+    <string name="flag_reason_alarmist">أسلوب مقلق أو قدري</string>
+    <string name="flag_reason_other">مشكلة أمان أخرى</string>
+    <string name="flag_submit">إرسال البلاغ</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">طاقة Astral اليومية</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · الطاقة اليومية</string>
+    <string name="widget_daily_energy_description">درجة الطاقة دون اتصال، ركيزة يوم بازي، اللون الموفق ووقت التركيز.</string>
+    <string name="widget_refresh_desc">تحديث أداة الطاقة اليومية</string>
+    <string name="widget_pin_confirm">أكّد تثبيت أداة طاقة Astral اليومية على الشاشة الرئيسية.</string>
+    <string name="widget_pin_manual">اضغط مطولاً على الشاشة الرئيسية ← الأدوات ← طاقة Astral اليومية.</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">مساحة لاكتشاف الذات</string>
+    <string name="auth_subtitle">التنجيم الغربي وبازي الشرقي وعلم الأعداد وتحليل التوقيع والأوراكل في مكان هادئ واحد.</string>
+    <string name="auth_pill_astro">التنجيم وبازي</string>
+    <string name="auth_pill_ink">استوديو التوقيع</string>
+    <string name="auth_pill_oracle">التاروت والإي تشينغ</string>
+    <string name="auth_privacy_title">الخصوصية والتنبيه</string>
+    <string name="profile_setup_title">إعداد خريطة الميلاد</string>
+    <string name="profile_edit_title">تعديل ملف الميلاد</string>
+    <string name="profile_setup_desc">أدخل تاريخ وساعة ميلادك لمعايرة التنجيم وبازي وعلم الأعداد.</string>
+    <string name="profile_edit_desc">يُستخدم محلياً لحسابات التنجيم وبازي وعلم الأعداد.</string>
+    <string name="profile_explore_demo">استكشف أولاً</string>
+    <string name="err_enter_name">يرجى إدخال الاسم أولاً.</string>
+    <string name="err_invalid_year">يجب أن تكون السنة بين 1900 و2100.</string>
+    <string name="err_invalid_month">يجب أن يكون الشهر بين 1 و12.</string>
+    <string name="err_invalid_day">يجب أن يكون اليوم بين 1 و%1$d.</string>
+    <string name="err_invalid_hour">يجب أن تكون الساعة بين 0 و23.</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">سلسلة %1$d أيام</string>
+    <string name="today_daily_guidance">توجيه اليوم</string>
+    <string name="today_personalize_title">عيّن تاريخ وساعة ميلادك</string>
+    <string name="today_personalize_desc">اضغط لحسابات دقيقة في التنجيم وبازي والأعداد.</string>
+    <string name="today_energy_label">الطاقة</string>
+    <string name="today_bio_intellectual">ذهني</string>
+    <string name="today_bio_emotional">عاطفي</string>
+    <string name="today_bio_physical">جسدي</string>
+    <string name="today_deep_work">التركيز العميق</string>
+    <string name="today_day_pillar">ركيزة اليوم</string>
+    <string name="today_lucky_color">اللون: %1$s</string>
+    <string name="today_listen_briefing">استماع للموجز</string>
+    <string name="today_stop_briefing">إيقاف الصوت</string>
+    <string name="today_active_transit">العبور: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">قراءة ذكاء اصطناعي شاملة</string>
+    <string name="today_synthesis_desc">ادمج التنجيم وبازي والأعداد والتوقيع في قراءة واحدة.</string>
+    <string name="today_synthesis_hint">اطرح سؤالاً حول قرارك…</string>
+    <string name="today_synthesis_cta">دمج الأنظمة الخمسة</string>
+    <string name="today_synthesis_card_title">الموجز الشامل</string>
+    <string name="today_preset_career">زخم المهنة</string>
+    <string name="today_preset_burnout">تجنب الإرهاق</string>
+    <string name="today_preset_decisions">توقيت القرار</string>
+    <string name="today_chat_title">دليل Astral</string>
+    <string name="today_chat_sub">محادثة مرتبطة بخريطتك · ذاكرة 8 أدوار</string>
+    <string name="today_chat_you">أنت</string>
+    <string name="today_chat_guide">الدليل</string>
+    <string name="today_chat_thinking">جارٍ مراجعة خريطتك…</string>
+    <string name="today_chat_hint">اطرح سؤالاً إضافياً…</string>
+    <string name="today_ink_shortcut_title">استوديو التوقيع</string>
+    <string name="today_ink_shortcut_desc">تحليل خطوط التوقيع وتحسينات فنغ شوي.</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">خرائط دقيقة</string>
+    <string name="charts_title">مخطط الأنظمة المتعددة</string>
+    <string name="charts_tab_astro">التنجيم</string>
+    <string name="charts_tab_bazi">بازي وتزو وي</string>
+    <string name="charts_tab_compass">البوصلة</string>
+    <string name="charts_tab_num">الأعداد</string>
+    <string name="charts_tab_matrix">الأنظمة</string>
+    <string name="charts_natal_wheel">عجلة الميلاد</string>
+    <string name="charts_wheel_legend">ذهبي: الشمس · يشم: القمر · وردي: الطالع</string>
+    <string name="charts_sun">الشمس</string>
+    <string name="charts_moon">القمر</string>
+    <string name="charts_rising">الطالع</string>
+    <string name="charts_planets">مواقع الكواكب</string>
+    <string name="charts_elements">توازن العناصر</string>
+    <string name="charts_bazi_title">أركان بازي الأربعة</string>
+    <string name="charts_five_elements">العناصر الخمسة</string>
+    <string name="charts_tuvi_title">تزو وي وفنغ شوي كوا</string>
+    <string name="charts_num_title">ملف علم الأعداد</string>
+    <string name="charts_cycles_title">الدورات الشخصية</string>
+    <string name="charts_matrix_title">استراتيجية الأنظمة الخمسة</string>
+    <string name="compass_title">بوصلة فنغ شوي</string>
+    <string name="compass_desc">أمسك الهاتف مستوياً وأدره ببطء. يشير اليشم إلى اتجاهات كوا المواتية.</string>
+    <string name="compass_no_sensor">لا يوجد مستشعر مغناطيسي. خريطة كوا للاتجاهات الثمانية أدناه.</string>
+    <string name="compass_calibrate">حرّك الهاتف بشكل رقم 8 للمعايرة.</string>
+    <string name="compass_auspicious_title">4 اتجاهات مواتية</string>
+    <string name="compass_facing">الاتجاه %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">تحليل التوقيع بالذكاء الاصطناعي</string>
+    <string name="ink_title">استوديو التوقيع</string>
+    <string name="ink_desc">وقّع بطبيعتك لقياس السرعة والميل ومقترحات فنغ شوي.</string>
+    <string name="ink_canvas_title">لوحة التوقيع</string>
+    <string name="ink_practice_mode">تدريب: %1$s</string>
+    <string name="ink_hide_guide">إخفاء الدليل</string>
+    <string name="ink_hint_draw">ارسم توقيعك هنا</string>
+    <string name="ink_hint_trace">تتبّع المسار الزمردي</string>
+    <string name="ink_strokes">الخطوط</string>
+    <string name="ink_slant">الميل</string>
+    <string name="ink_velocity">السرعة</string>
+    <string name="ink_practice_match">التطابق</string>
+    <string name="ink_analyze_cta">تحليل التوقيع</string>
+    <string name="ink_analyzing">جارٍ تحليل الخطوط…</string>
+    <string name="ink_archetype">القيادة</string>
+    <string name="ink_big_five">سمات الشخصية الخمس</string>
+    <string name="ink_energy_leaks">نقاط تشتت الخط</string>
+    <string name="ink_share_card">مشاركة البطاقة</string>
+    <string name="ink_makeovers">تصاميم التحسين</string>
+    <string name="ink_practice_overlay">دليل التدريب</string>
+    <string name="ink_guide_active">الدليل نشط</string>
+    <string name="ink_recent">التحليلات الأخيرة</string>
+    <string name="ink_empty">لا توجد تحليلات محفوظة بعد.</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">أوراكل القرارات</string>
+    <string name="oracle_title">التاروت والإي تشينغ</string>
+    <string name="oracle_tab_tarot">التاروت</string>
+    <string name="oracle_tab_iching">إي تشينغ</string>
+    <string name="oracle_tab_dreams">الأحلام</string>
+    <string name="oracle_tab_talisman">التميمة</string>
+    <string name="oracle_tab_journal">اليوميات</string>
+    <string name="oracle_dilemma_title">سؤالك</string>
+    <string name="oracle_dilemma_hint">صف القرار الذي تفكر فيه…</string>
+    <string name="oracle_tarot_title">3 بطاقات أركانا كبرى</string>
+    <string name="oracle_draw_cards">سحب 3 بطاقات</string>
+    <string name="oracle_redraw">إعادة السحب</string>
+    <string name="oracle_tap_flip">اضغط على أي بطاقة لقلبها</string>
+    <string name="oracle_interpret_tarot">تفسير السحب</string>
+    <string name="oracle_tarot_card_title">توجيه التاروت</string>
+    <string name="oracle_iching_shake">هزّ الهاتف أو اضغط للرمي</string>
+    <string name="oracle_iching_lines">الخطوط: %1$d / 6</string>
+    <string name="oracle_iching_hint">هزّ الجهاز أو اضغط أدناه</string>
+    <string name="oracle_cast_line">رمي الخط %1$d</string>
+    <string name="oracle_new_cast">رمية جديدة</string>
+    <string name="oracle_instant_cast">رمي 6 خطوط</string>
+    <string name="oracle_interpret_iching">تفسير الشكل السداسي</string>
+    <string name="oracle_iching_card_title">نصيحة إي تشينغ</string>
+    <string name="oracle_dream_title">مفسّر الأحلام</string>
+    <string name="oracle_dream_sub">صوت على الجهاز · يونغ وبازي</string>
+    <string name="oracle_dictate">إملاء صوتي</string>
+    <string name="oracle_dream_hint">تحدث أو اكتب حلمك…</string>
+    <string name="oracle_waking_mood">المزاج</string>
+    <string name="oracle_decode_dream">تفسير الحلم</string>
+    <string name="oracle_dream_card_title">تأمل الحلم</string>
+    <string name="oracle_journal_empty">يومياتك فارغة.</string>
+    <string name="oracle_journal_empty_filter">لا توجد قراءات في هذه الفئة.</string>
+    <string name="oracle_tap_expand">اضغط لقراءة المزيد</string>
+    <string name="talisman_kicker">استوديو الفن BYOK</string>
+    <string name="talisman_title">التميمة الفنية</string>
+    <string name="talisman_intention">النية</string>
+    <string name="talisman_style">الأسلوب</string>
+    <string name="talisman_byok_title">افتح باستخدام مفتاح Gemini الخاص بك</string>
+    <string name="talisman_byok_desc">يعمل مباشرة عبر مفتاحك الشخصي المشفّر ليبقى التطبيق دون إعلانات.</string>
+    <string name="talisman_config_byok">إعداد مفتاح BYOK</string>
+    <string name="talisman_generate">إنشاء التميمة</string>
+    <string name="talisman_generating">جارٍ إنشاء العمل الفني…</string>
+    <string name="talisman_share">مشاركة العمل</string>
+    <string name="talisman_check_key">فحص مفتاح API</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">التوافق الفلكي</string>
+    <string name="bonds_title">روابط متعددة الطبقات</string>
+    <string name="bonds_desc">قارن التوافق في التنجيم وبازي وعلم الأعداد.</string>
+    <string name="bonds_partner_name">اسم الشخص الآخر</string>
+    <string name="bonds_evaluate">تقييم التوافق</string>
+    <string name="bonds_harmony">الانسجام</string>
+    <string name="bonds_share_aura">مشاركة بطاقة الهالة</string>
+    <string name="bonds_playbook_title">دليل العلاقة</string>
+    <string name="bonds_saved">الروابط المحفوظة</string>
+    <string name="bonds_empty">لا توجد روابط محفوظة بعد.</string>
+    <string name="bonds_tap_inspect">اضغط لعرض التفاصيل</string>
+    <string name="settings_account_title">الحساب وخطة AI</string>
+    <string name="settings_signed_in">مسجل الدخول باسم %1$s</string>
+    <string name="settings_manage_ai">خطة AI وEco Lite وBYOK</string>
+    <string name="settings_engagement">التحديثات، المشاركة، التقييم والسجل</string>
+    <string name="settings_add_widget">إضافة أداة الطاقة اليومية</string>
+    <string name="settings_edit_chart">تعديل خريطة الميلاد</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">جارٍ صياغة القراءة…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">متبقي %1$d رصيد AI · يتجدد خلال %2$s</string>
+    <string name="quota_eco_active">وضع Eco Lite نشط لردود أسرع وأخف.</string>
+    <string name="quota_eco_suggest">انتقل إلى Eco Lite لإطالة رصيدك المتبقي.</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">خطة AI</string>
+    <string name="recovery_title">استعادة رصيد AI</string>
+    <string name="recovery_claim_grace">احصل على +3 أرصدة إضافية</string>
+    <string name="recovery_retry_eco">إعادة المحاولة عبر Eco Lite</string>
+    <string name="recovery_local_reflex">استخدام الوضع المحلي (دون اتصال)</string>
+    <string name="recovery_use_byok">استخدام مفتاح Gemini الخاص بك ←</string>
+    <string name="recovery_wait">انتظار (%1$s)</string>
+    <string name="plan_title">خطة AI وBYOK</string>
+    <string name="plan_receipt">استخدام اليوم</string>
+    <string name="plan_eco_title">وضع Eco Lite</string>
+    <string name="plan_eco_desc">مستوى خفيف وسريع لمساحة يومية أكبر.</string>
+    <string name="plan_language">لغة ردود الذكاء الاصطناعي</string>
+    <string name="plan_byok_title">مفتاح BYOK اختياري (مشفر)</string>
+    <string name="plan_byok_label">مفتاح Gemini API الشخصي</string>
+    <string name="plan_test_key">اختبار المفتاح</string>
+    <string name="plan_testing">جارٍ الاختبار…</string>
+    <string name="plan_save_key">حفظ المفتاح</string>
+    <string name="plan_clear_key">مسح المفتاح</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">التحديث v%1$s جاهز</string>
+    <string name="suggest_update_body">يتوفر إصدار أحدث (v%1$s) يتضمن تحسينات وإصلاحات للاستقرار.</string>
+    <string name="suggest_update_cta">تحديث الآن</string>
+    <string name="suggest_update_skip">تخطي v%1$s</string>
+    <string name="suggest_rate_title">هل تستمتع بـ Astral Ink؟</string>
+    <string name="suggest_rate_body">إذا كانت القراءات تمنحك وضوحاً مفيداً، فتقييم سريع على Play Store يساعد الآخرين.</string>
+    <string name="suggest_rate_cta">تقييم التطبيق</string>
+    <string name="suggest_share_title">مشاركة Astral Ink</string>
+    <string name="suggest_share_body">هل تعرف شخصاً مهتماً بالتنجيم أو بازي أو تحليل التوقيع؟ شاركه التطبيق.</string>
+    <string name="suggest_share_cta">مشاركة التطبيق</string>
+    <string name="suggest_min_freq">يظهر نادراً — مرتين كحد أقصى كل 30 يوماً.</string>
+    <string name="inspector_title">التحديثات، المشاركة والسجل</string>
+    <string name="inspector_check_update">تحديث</string>
+    <string name="inspector_scheduler">مجدول الاقتراحات</string>
+    <string name="inspector_sim_update">محاكاة التحديث (v1.1)</string>
+    <string name="inspector_run_check">تشغيل الفحص</string>
+    <string name="inspector_events">سجل الأحداث (%1$d)</string>
+    <string name="inspector_no_events">لا توجد أحداث بعد.</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">داعم</string>
+    <string name="support_banner_title">دون إعلانات ومستقل</string>
+    <string name="support_banner_desc">أعجبك التطبيق؟ ادعم المطور بفنجان قهوة.</string>
+    <string name="support_cta">دعم</string>
+    <string name="support_postop_title">اكتمل %1$s</string>
+    <string name="support_postop_desc">ادعم التطوير المستقل إذا أفادتك هذه القراءة.</string>
+    <string name="support_tip_jar">دعم</string>
+    <string name="support_milestone_title">إنجاز: %1$d قراءة</string>
+    <string name="support_milestone_desc">أتممت %1$d قراءة. فكّر في دعم التطبيق الخالي من الإعلانات.</string>
+    <string name="support_dev_title">دعم التطوير</string>
+    <string name="support_dev_desc">خالٍ من الإعلانات 100% ويحترم خصوصيتك. ادعم عبر PayPal QR أو Ko-fi أو Play Store.</string>
+    <string name="support_dev_thanks">شكراً لدعمك Astral Ink! تم كتم جميع التنبيهات الترويجية.</string>
+    <string name="support_buy_coffee">اشترِ قهوة للمطور</string>
+    <string name="support_auto_title">حافظ على Astral Ink دون إعلانات</string>
+    <string name="support_auto_body">أكملت %1$d جلسة. المساهمات الطوعية تُبقي التطبيق دون إعلانات.</string>
+    <string name="support_auto_cta">عرض خيارات الدعم</string>
+    <string name="support_dialog_title">دعم Astral Ink</string>
+    <string name="support_paypal_scan">امسح بالكاميرا أو PAYPAL</string>
+    <string name="support_paypal_open">فتح PayPal (%1$s)</string>
+    <string name="support_kofi_open">فتح Ko-fi</string>
+    <string name="support_play_open">فتح Play Store</string>
+    <string name="support_activate_badge">لقد دعمت — تفعيل الشارة</string>
+</resources>

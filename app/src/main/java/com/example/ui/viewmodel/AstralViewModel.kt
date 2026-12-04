@@ -742,13 +742,36 @@ class AstralViewModel(
 
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.SYNTHESIS, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _synthesisState.value = AiStreamState.Idle
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "synthesis_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.SYNTHESIS,
+                    reason = "You've reached today's free cloud allowance (${quotaState.value.dailyLimit}/${quotaState.value.dailyLimit}).",
+                    onRetryWithCloud = { runCrossSystemSynthesis(cleanQuestion) },
+                    onRetryEcoLite = { runCrossSystemSynthesis(cleanQuestion, forceEcoLite = true) },
+                    onRunLocalFallback = { runCrossSystemSynthesis(cleanQuestion, forceLocal = true) }
+                )
+                return@launch
+            }
+
             var finalText = ""
             var usedTier: AiTierUsed = if (preferLite) AiTierUsed.ECO_LITE_CLOUD else AiTierUsed.PRIMARY_CLOUD
             var cascaded = false
             var fromCache = false
 
             try {
-                aiService.streamSynthesis(prompt, preferEcoLite = preferLite, byokApiKey = byokKey).collect { update ->
+                aiService.streamSynthesis(
+                    prompt = prompt,
+                    preferEcoLite = preferLite,
+                    byokApiKey = byokKey,
+                    feature = AiFeature.SYNTHESIS
+                ).collect { update ->
                     finalText = update.text
                     usedTier = update.tierUsed
                     cascaded = cascaded || update.cascadedToLite
@@ -756,8 +779,10 @@ class AstralViewModel(
                     _synthesisState.value = AiStreamState.Streaming(update.text, update.tierUsed)
                 }
                 _synthesisState.value = AiStreamState.Success(finalText, usedTier)
-                if (!fromCache) {
-                    quotaManager.recordCloudSuccess(AiFeature.SYNTHESIS, cascaded, usedTier == AiTierUsed.BYOK_DIRECT)
+                if (fromCache) {
+                    quotaManager.refundLease(lease)
+                } else if (cascaded) {
+                    quotaManager.recordCascadeForLease(lease)
                 }
                 repository.saveOracleReading(
                     mode = "SYNTHESIS",
@@ -768,8 +793,10 @@ class AstralViewModel(
                 eventLogger.logEvent(AppEventType.SYNTHESIS_COMPLETED, detail = usedTier.name)
                 scheduleSuggestionEvaluation(AppEventType.SYNTHESIS_COMPLETED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 _synthesisState.value = AiStreamState.Idle
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "synthesis_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
@@ -781,6 +808,7 @@ class AstralViewModel(
                     onRunLocalFallback = { runCrossSystemSynthesis(cleanQuestion, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "Cross-system synthesis failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "synthesis")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
@@ -838,6 +866,24 @@ class AstralViewModel(
             _chatLoading.value = true
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.CHAT, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _chatLoading.value = false
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "chat_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.CHAT,
+                    reason = "Daily free AI chat credits used up.",
+                    onRetryWithCloud = { sendAstralChatMessage(clean) },
+                    onRetryEcoLite = { sendAstralChatMessage(clean, forceEcoLite = true) },
+                    onRunLocalFallback = { sendAstralChatMessage(clean, forceLocal = true) }
+                )
+                return@launch
+            }
+
             var finalText = ""
             var usedTier: AiTierUsed = if (preferLite) AiTierUsed.ECO_LITE_CLOUD else AiTierUsed.PRIMARY_CLOUD
             var cascaded = false
@@ -856,12 +902,16 @@ class AstralViewModel(
                     val assistantMsg = AstralChatMessage(assistantMsgId, false, finalText, usedTier)
                     _chatMessages.value = (historyWithUser + assistantMsg).takeLast(12)
                 }
-                quotaManager.recordCloudSuccess(AiFeature.CHAT, cascaded, usedTier == AiTierUsed.BYOK_DIRECT)
+                if (cascaded) {
+                    quotaManager.recordCascadeForLease(lease)
+                }
                 eventLogger.logEvent(AppEventType.CHAT_TURN_COMPLETED, detail = usedTier.name)
                 refreshTelemetrySnapshot(AppEventType.CHAT_TURN_COMPLETED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "chat_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
                 _quotaRecovery.value = QuotaRecoveryContext(
@@ -872,12 +922,13 @@ class AstralViewModel(
                     onRunLocalFallback = { sendAstralChatMessage(clean, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "Astral chat failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "chat")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
                 val fallback = LocalReflexEngine.generateChatReply(clean, bundle, _aiLanguage.value)
                 _chatMessages.value = (historyWithUser + AstralChatMessage(assistantMsgId, false, fallback, AiTierUsed.LOCAL_REFLEX)).takeLast(12)
-                _snackbarMessage.value = "Cloud unreachable — replied via instant Local Reflex (0 credits)."
+                _snackbarMessage.value = "Cloud unreachable — replied via instant Local Reflex (credit refunded)."
             } finally {
                 _chatLoading.value = false
             }
@@ -953,13 +1004,36 @@ class AstralViewModel(
 
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.DREAM, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _dreamAiState.value = AiStreamState.Idle
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "dream_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.DREAM,
+                    reason = "Daily free AI credits reached. Claim +3 Grace Credits or decode your dream locally for 0 credits.",
+                    onRetryWithCloud = { interpretDream(cleanDream, moodTag) },
+                    onRetryEcoLite = { interpretDream(cleanDream, moodTag, forceEcoLite = true) },
+                    onRunLocalFallback = { interpretDream(cleanDream, moodTag, forceLocal = true) }
+                )
+                return@launch
+            }
+
             var finalText = ""
             var usedTier: AiTierUsed = if (preferLite) AiTierUsed.ECO_LITE_CLOUD else AiTierUsed.PRIMARY_CLOUD
             var cascaded = false
             var fromCache = false
 
             try {
-                aiService.streamSynthesis(prompt, preferEcoLite = preferLite, byokApiKey = byokKey).collect { update ->
+                aiService.streamSynthesis(
+                    prompt = prompt,
+                    preferEcoLite = preferLite,
+                    byokApiKey = byokKey,
+                    feature = AiFeature.DREAM
+                ).collect { update ->
                     finalText = update.text
                     usedTier = update.tierUsed
                     cascaded = cascaded || update.cascadedToLite
@@ -967,8 +1041,10 @@ class AstralViewModel(
                     _dreamAiState.value = AiStreamState.Streaming(update.text, update.tierUsed)
                 }
                 _dreamAiState.value = AiStreamState.Success(finalText, usedTier)
-                if (!fromCache) {
-                    quotaManager.recordCloudSuccess(AiFeature.DREAM, cascaded, usedTier == AiTierUsed.BYOK_DIRECT)
+                if (fromCache) {
+                    quotaManager.refundLease(lease)
+                } else if (cascaded) {
+                    quotaManager.recordCascadeForLease(lease)
                 }
                 repository.saveOracleReading(
                     mode = "DREAM",
@@ -979,8 +1055,10 @@ class AstralViewModel(
                 eventLogger.logEvent(AppEventType.DREAM_COMPLETED, detail = usedTier.name)
                 scheduleSuggestionEvaluation(AppEventType.DREAM_COMPLETED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 _dreamAiState.value = AiStreamState.Idle
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "dream_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
@@ -992,6 +1070,7 @@ class AstralViewModel(
                     onRunLocalFallback = { interpretDream(cleanDream, moodTag, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "Dream AI failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "dream")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
@@ -1058,6 +1137,23 @@ class AstralViewModel(
             _signatureAiState.value = SignatureAiState.Loading
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.VISION, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _signatureAiState.value = SignatureAiState.Idle
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.VISION,
+                    reason = "Daily free AI credits reached. Claim +3 Grace Credits or run instant on-device Graphology Reflex (0 credits).",
+                    onRetryWithCloud = { analyzeSignature(strokes, canvasWidth, canvasHeight) },
+                    onRetryEcoLite = { analyzeSignature(strokes, canvasWidth, canvasHeight, forceEcoLite = true) },
+                    onRunLocalFallback = { analyzeSignature(strokes, canvasWidth, canvasHeight, forceLocal = true) }
+                )
+                return@launch
+            }
             try {
                 val bitmap = SignatureCanvasEngine.renderToVisionBitmap(strokes, canvasWidth, canvasHeight)
                 val result = aiService.analyzeSignature(
@@ -1068,11 +1164,9 @@ class AstralViewModel(
                     byokApiKey = byokKey
                 )
                 _signatureAiState.value = SignatureAiState.Success(result, telemetry)
-                quotaManager.recordCloudSuccess(
-                    feature = AiFeature.VISION,
-                    cascadedToLite = (!preferLite && result.tierUsed == AiTierUsed.ECO_LITE_CLOUD),
-                    byokUsed = (result.tierUsed == AiTierUsed.BYOK_DIRECT)
-                )
+                if (!preferLite && result.tierUsed == AiTierUsed.ECO_LITE_CLOUD) {
+                    quotaManager.recordCascadeForLease(lease)
+                }
                 repository.saveSignatureReading(
                     fengShuiScore = result.fengShuiScore,
                     slantLabel = telemetry.slantLabel,
@@ -1090,8 +1184,10 @@ class AstralViewModel(
                 )
                 scheduleSuggestionEvaluation(AppEventType.SIGNATURE_ANALYZED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 _signatureAiState.value = SignatureAiState.Idle
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
@@ -1103,6 +1199,7 @@ class AstralViewModel(
                     onRunLocalFallback = { analyzeSignature(strokes, canvasWidth, canvasHeight, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "Signature AI failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "signature")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
@@ -1187,13 +1284,36 @@ class AstralViewModel(
 
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.ORACLE, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _tarotAiState.value = AiStreamState.Idle
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "tarot_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.ORACLE,
+                    reason = "Daily free AI credits reached.",
+                    onRetryWithCloud = { interpretTarot(cleanQuestion) },
+                    onRetryEcoLite = { interpretTarot(cleanQuestion, forceEcoLite = true) },
+                    onRunLocalFallback = { interpretTarot(cleanQuestion, forceLocal = true) }
+                )
+                return@launch
+            }
+
             var finalText = ""
             var usedTier: AiTierUsed = if (preferLite) AiTierUsed.ECO_LITE_CLOUD else AiTierUsed.PRIMARY_CLOUD
             var cascaded = false
             var fromCache = false
 
             try {
-                aiService.streamSynthesis(prompt, preferEcoLite = preferLite, byokApiKey = byokKey).collect { update ->
+                aiService.streamSynthesis(
+                    prompt = prompt,
+                    preferEcoLite = preferLite,
+                    byokApiKey = byokKey,
+                    feature = AiFeature.ORACLE
+                ).collect { update ->
                     finalText = update.text
                     usedTier = update.tierUsed
                     cascaded = cascaded || update.cascadedToLite
@@ -1201,16 +1321,20 @@ class AstralViewModel(
                     _tarotAiState.value = AiStreamState.Streaming(update.text, update.tierUsed)
                 }
                 _tarotAiState.value = AiStreamState.Success(finalText, usedTier)
-                if (!fromCache) {
-                    quotaManager.recordCloudSuccess(AiFeature.ORACLE, cascaded, usedTier == AiTierUsed.BYOK_DIRECT)
+                if (fromCache) {
+                    quotaManager.refundLease(lease)
+                } else if (cascaded) {
+                    quotaManager.recordCascadeForLease(lease)
                 }
                 val summary = spread.joinToString(" · ") { "${it.card.name}${if (it.reversed) " (R)" else ""}" }
                 repository.saveOracleReading("TAROT", cleanQuestion, summary, finalText)
                 eventLogger.logEvent(AppEventType.TAROT_COMPLETED, detail = usedTier.name)
                 scheduleSuggestionEvaluation(AppEventType.TAROT_COMPLETED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 _tarotAiState.value = AiStreamState.Idle
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "tarot_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
@@ -1222,6 +1346,7 @@ class AstralViewModel(
                     onRunLocalFallback = { interpretTarot(cleanQuestion, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "Tarot AI failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "tarot")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
@@ -1322,13 +1447,36 @@ class AstralViewModel(
 
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.ORACLE, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _iChingAiState.value = AiStreamState.Idle
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "iching_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.ORACLE,
+                    reason = "Daily free AI credits reached.",
+                    onRetryWithCloud = { interpretIChing(cleanQuestion) },
+                    onRetryEcoLite = { interpretIChing(cleanQuestion, forceEcoLite = true) },
+                    onRunLocalFallback = { interpretIChing(cleanQuestion, forceLocal = true) }
+                )
+                return@launch
+            }
+
             var finalText = ""
             var usedTier: AiTierUsed = if (preferLite) AiTierUsed.ECO_LITE_CLOUD else AiTierUsed.PRIMARY_CLOUD
             var cascaded = false
             var fromCache = false
 
             try {
-                aiService.streamSynthesis(prompt, preferEcoLite = preferLite, byokApiKey = byokKey).collect { update ->
+                aiService.streamSynthesis(
+                    prompt = prompt,
+                    preferEcoLite = preferLite,
+                    byokApiKey = byokKey,
+                    feature = AiFeature.ORACLE
+                ).collect { update ->
                     finalText = update.text
                     usedTier = update.tierUsed
                     cascaded = cascaded || update.cascadedToLite
@@ -1336,8 +1484,10 @@ class AstralViewModel(
                     _iChingAiState.value = AiStreamState.Streaming(update.text, update.tierUsed)
                 }
                 _iChingAiState.value = AiStreamState.Success(finalText, usedTier)
-                if (!fromCache) {
-                    quotaManager.recordCloudSuccess(AiFeature.ORACLE, cascaded, usedTier == AiTierUsed.BYOK_DIRECT)
+                if (fromCache) {
+                    quotaManager.refundLease(lease)
+                } else if (cascaded) {
+                    quotaManager.recordCascadeForLease(lease)
                 }
                 val summary = "#${cast.primaryHexagram.number} ${cast.primaryHexagram.name}" +
                     (cast.relatingHexagram?.let { " → #${it.number} ${it.name}" } ?: "")
@@ -1345,8 +1495,10 @@ class AstralViewModel(
                 eventLogger.logEvent(AppEventType.ICHING_COMPLETED, detail = usedTier.name)
                 scheduleSuggestionEvaluation(AppEventType.ICHING_COMPLETED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 _iChingAiState.value = AiStreamState.Idle
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "iching_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
@@ -1358,6 +1510,7 @@ class AstralViewModel(
                     onRunLocalFallback = { interpretIChing(cleanQuestion, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "I Ching AI failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "iching")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
@@ -1471,13 +1624,36 @@ class AstralViewModel(
 
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
             val byokKey = byokKeyStore.getApiKey()
+            val byokUsed = !byokKey.isNullOrBlank()
+            val lease = if (!aiService.isUsingFunctionsProxy) {
+                quotaManager.tryReserveQuota(AiFeature.ORACLE, byokUsed = byokUsed)
+            } else null
+            if (!aiService.isUsingFunctionsProxy && lease == null) {
+                _bondAiState.value = AiStreamState.Idle
+                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "bond_atomic_limit")
+                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                _quotaRecovery.value = QuotaRecoveryContext(
+                    feature = AiFeature.ORACLE,
+                    reason = "Your deterministic scores are ready above! Claim +3 Grace Credits or generate a Local Playbook (0 credits).",
+                    onRetryWithCloud = { evaluateBond(partnerName, partnerYear, partnerMonth, partnerDay, bondType, true) },
+                    onRetryEcoLite = { evaluateBond(partnerName, partnerYear, partnerMonth, partnerDay, bondType, true, forceEcoLite = true) },
+                    onRunLocalFallback = { evaluateBond(partnerName, partnerYear, partnerMonth, partnerDay, bondType, true, forceLocal = true) }
+                )
+                return@launch
+            }
+
             var finalText = ""
             var usedTier: AiTierUsed = if (preferLite) AiTierUsed.ECO_LITE_CLOUD else AiTierUsed.PRIMARY_CLOUD
             var cascaded = false
             var fromCache = false
 
             try {
-                aiService.streamSynthesis(prompt, preferEcoLite = preferLite, byokApiKey = byokKey).collect { update ->
+                aiService.streamSynthesis(
+                    prompt = prompt,
+                    preferEcoLite = preferLite,
+                    byokApiKey = byokKey,
+                    feature = AiFeature.ORACLE
+                ).collect { update ->
                     finalText = update.text
                     usedTier = update.tierUsed
                     cascaded = cascaded || update.cascadedToLite
@@ -1485,8 +1661,10 @@ class AstralViewModel(
                     _bondAiState.value = AiStreamState.Streaming(update.text, update.tierUsed)
                 }
                 _bondAiState.value = AiStreamState.Success(finalText, usedTier)
-                if (!fromCache) {
-                    quotaManager.recordCloudSuccess(AiFeature.ORACLE, cascaded, usedTier == AiTierUsed.BYOK_DIRECT)
+                if (fromCache) {
+                    quotaManager.refundLease(lease)
+                } else if (cascaded) {
+                    quotaManager.recordCascadeForLease(lease)
                 }
                 repository.saveCompatibility(
                     partnerName = result.partnerName,
@@ -1508,8 +1686,10 @@ class AstralViewModel(
                 )
                 scheduleSuggestionEvaluation(AppEventType.COMPATIBILITY_EVALUATED)
             } catch (e: CancellationException) {
+                quotaManager.refundLease(lease)
                 throw e
             } catch (e: RateLimitOrQuotaException) {
+                quotaManager.refundLease(lease)
                 _bondAiState.value = AiStreamState.Idle
                 eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "bond_429")
                 refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
@@ -1521,6 +1701,7 @@ class AstralViewModel(
                     onRunLocalFallback = { evaluateBond(partnerName, partnerYear, partnerMonth, partnerDay, bondType, true, forceLocal = true) }
                 )
             } catch (e: Exception) {
+                quotaManager.refundLease(lease)
                 Log.e(TAG, "Bond AI synthesis failed", e)
                 eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "bond")
                 refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)

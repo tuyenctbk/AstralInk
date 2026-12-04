@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">Astrología, BaZi, Numerología, Grafología y Oráculo</string>
+    <string name="nav_today">Hoy</string>
+    <string name="nav_charts">Cartas</string>
+    <string name="nav_ink">Firma</string>
+    <string name="nav_oracle">Oráculo</string>
+    <string name="nav_bond">Vínculos</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Continuar con Google</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_report">Reportar</string>
+    <string name="action_later">Más tarde</string>
+    <string name="action_dont_ask">No volver a preguntar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_clear">Limpiar</string>
+    <string name="action_stop">Detener</string>
+    <string name="action_listen">Escuchar</string>
+    <string name="action_open">Abrir</string>
+    <string name="action_set">Fijar</string>
+    <string name="action_edit_birth">Editar nacimiento</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="label_name">Nombre</string>
+    <string name="label_year">Año</string>
+    <string name="label_month">Mes</string>
+    <string name="label_day">Día</string>
+    <string name="label_hour">Hora de nacimiento (0–23)</string>
+    <string name="loading_short">Cargando…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">Solo para autorreflexión y entretenimiento — no es consejo médico, legal ni financiero.</string>
+    <string name="ai_privacy_notice">Las lecturas con IA envían el resumen de tu carta, imagen/métricas de firma o consulta a Gemini vía Firebase AI Logic. No almacenamos firmas en servidores.</string>
+    <string name="flag_ai_content">Reportar respuesta de IA</string>
+    <string name="flag_ai_thanks">Gracias. Marcado para revisión.</string>
+    <string name="flag_ai_subtitle">Ayuda a mantener las reflexiones equilibradas y seguras.</string>
+    <string name="flag_reason_inaccurate">Impreciso o poco útil</string>
+    <string name="flag_reason_inappropriate">Lenguaje inapropiado</string>
+    <string name="flag_reason_alarmist">Tono alarmista o fatalista</string>
+    <string name="flag_reason_other">Otro problema de seguridad</string>
+    <string name="flag_submit">Enviar reporte</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Energía Diaria Astral</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · ENERGÍA DIARIA</string>
+    <string name="widget_daily_energy_description">Puntuación de energía sin conexión, pilar del día BaZi, color favorable y franja de enfoque.</string>
+    <string name="widget_refresh_desc">Actualizar widget de energía diaria</string>
+    <string name="widget_pin_confirm">Confirma fijar Energía Diaria Astral en tu pantalla de inicio.</string>
+    <string name="widget_pin_manual">Mantén pulsada la pantalla de inicio → Widgets → Energía Diaria Astral.</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">SUITE DE AUTOCONOCIMIENTO</string>
+    <string name="auth_subtitle">Astrología Occidental, BaZi Oriental, Numerología, Grafología y Oráculo en un espacio sereno.</string>
+    <string name="auth_pill_astro">Astrología y BaZi</string>
+    <string name="auth_pill_ink">Estudio de Firma</string>
+    <string name="auth_pill_oracle">Tarot e I Ching</string>
+    <string name="auth_privacy_title">Privacidad y Aviso</string>
+    <string name="profile_setup_title">Configurar Carta Natal</string>
+    <string name="profile_edit_title">Editar Perfil Natal</string>
+    <string name="profile_setup_desc">Ingresa tu fecha y hora de nacimiento para calibrar Astrología, BaZi y Numerología.</string>
+    <string name="profile_edit_desc">Usado localmente para cálculos de Astrología, BaZi y Numerología.</string>
+    <string name="profile_explore_demo">Explorar primero</string>
+    <string name="err_enter_name">Ingresa un nombre primero.</string>
+    <string name="err_invalid_year">El año debe estar entre 1900 y 2100.</string>
+    <string name="err_invalid_month">El mes debe estar entre 1 y 12.</string>
+    <string name="err_invalid_day">El día debe estar entre 1 y %1$d.</string>
+    <string name="err_invalid_hour">La hora debe estar entre 0 y 23.</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">Ritual de %1$d días</string>
+    <string name="today_daily_guidance">GUÍA DIARIA</string>
+    <string name="today_personalize_title">Configura tu fecha y hora</string>
+    <string name="today_personalize_desc">Toca para cálculos exactos de Astrología, BaZi y Numerología.</string>
+    <string name="today_energy_label">Energía</string>
+    <string name="today_bio_intellectual">Intelectual</string>
+    <string name="today_bio_emotional">Emocional</string>
+    <string name="today_bio_physical">Físico</string>
+    <string name="today_deep_work">ENFOQUE PROFUNDO</string>
+    <string name="today_day_pillar">PILAR DEL DÍA</string>
+    <string name="today_lucky_color">Color: %1$s</string>
+    <string name="today_listen_briefing">Escuchar resumen</string>
+    <string name="today_stop_briefing">Detener audio</string>
+    <string name="today_active_transit">Tránsito: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">Síntesis IA Multisistema</string>
+    <string name="today_synthesis_desc">Combina Astrología, BaZi, Numerología y Grafología en una lectura.</string>
+    <string name="today_synthesis_hint">Haz una pregunta sobre tu decisión…</string>
+    <string name="today_synthesis_cta">Sintetizar 5 sistemas</string>
+    <string name="today_synthesis_card_title">Resumen Integral</string>
+    <string name="today_preset_career">Impulso profesional</string>
+    <string name="today_preset_burnout">Evitar agotamiento</string>
+    <string name="today_preset_decisions">Momento para decidir</string>
+    <string name="today_chat_title">Guía Astral</string>
+    <string name="today_chat_sub">Chat con tu carta · Memoria de 8 turnos</string>
+    <string name="today_chat_you">TÚ</string>
+    <string name="today_chat_guide">GUÍA</string>
+    <string name="today_chat_thinking">Consultando tu carta…</string>
+    <string name="today_chat_hint">Pregunta algo más…</string>
+    <string name="today_ink_shortcut_title">Estudio de Firma</string>
+    <string name="today_ink_shortcut_desc">Analiza trazos y rediseños Feng Shui.</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">CARTAS DETERMINISTAS</string>
+    <string name="charts_title">Mapa Multisistema</string>
+    <string name="charts_tab_astro">Astrología</string>
+    <string name="charts_tab_bazi">BaZi y Tử Vi</string>
+    <string name="charts_tab_compass">Brújula</string>
+    <string name="charts_tab_num">Numerología</string>
+    <string name="charts_tab_matrix">Sistemas</string>
+    <string name="charts_natal_wheel">Rueda Natal</string>
+    <string name="charts_wheel_legend">Oro: Sol · Jade: Luna · Rosa: Ascendente</string>
+    <string name="charts_sun">SOL</string>
+    <string name="charts_moon">LUNA</string>
+    <string name="charts_rising">ASCENDENTE</string>
+    <string name="charts_planets">Posiciones Planetarias</string>
+    <string name="charts_elements">Balance Elemental</string>
+    <string name="charts_bazi_title">Cuatro Pilares BaZi</string>
+    <string name="charts_five_elements">Cinco Elementos</string>
+    <string name="charts_tuvi_title">Tử Vi y Feng Shui Kua</string>
+    <string name="charts_num_title">Perfil Numerológico</string>
+    <string name="charts_cycles_title">Ciclos Personales</string>
+    <string name="charts_matrix_title">Estrategia de 5 Sistemas</string>
+    <string name="compass_title">Brújula Feng Shui</string>
+    <string name="compass_desc">Sostén el teléfono plano y gira despacio. El jade indica direcciones Kua favorables.</string>
+    <string name="compass_no_sensor">Sin magnetómetro. Tu mapa Kua de 8 direcciones aparece abajo.</string>
+    <string name="compass_calibrate">Mueve el teléfono en forma de 8 para calibrar.</string>
+    <string name="compass_auspicious_title">4 Direcciones Favorables</string>
+    <string name="compass_facing">Mirando al %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">GRAFOLOGÍA CON IA</string>
+    <string name="ink_title">Estudio de Firma</string>
+    <string name="ink_desc">Firma con naturalidad para medir velocidad, inclinación y rediseños Feng Shui.</string>
+    <string name="ink_canvas_title">Lienzo de Firma</string>
+    <string name="ink_practice_mode">Práctica: %1$s</string>
+    <string name="ink_hide_guide">Ocultar guía</string>
+    <string name="ink_hint_draw">Dibuja tu firma aquí</string>
+    <string name="ink_hint_trace">Traza la guía esmeralda</string>
+    <string name="ink_strokes">TRAZOS</string>
+    <string name="ink_slant">INCLINACIÓN</string>
+    <string name="ink_velocity">VELOCIDAD</string>
+    <string name="ink_practice_match">Precisión</string>
+    <string name="ink_analyze_cta">Analizar firma</string>
+    <string name="ink_analyzing">Analizando trazos…</string>
+    <string name="ink_archetype">LIDERAZGO</string>
+    <string name="ink_big_five">PERFIL BIG FIVE</string>
+    <string name="ink_energy_leaks">FUGAS DE TRAZO</string>
+    <string name="ink_share_card">Compartir tarjeta</string>
+    <string name="ink_makeovers">PROPUESTAS DE REDISEÑO</string>
+    <string name="ink_practice_overlay">Practicar guía</string>
+    <string name="ink_guide_active">Guía activa</string>
+    <string name="ink_recent">ANÁLISIS RECIENTES</string>
+    <string name="ink_empty">Aún no hay análisis guardados.</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">ORÁCULO DE DECISIONES</string>
+    <string name="oracle_title">Tarot e I Ching</string>
+    <string name="oracle_tab_tarot">Tarot</string>
+    <string name="oracle_tab_iching">I Ching</string>
+    <string name="oracle_tab_dreams">Sueños</string>
+    <string name="oracle_tab_talisman">Talismán</string>
+    <string name="oracle_tab_journal">Diario</string>
+    <string name="oracle_dilemma_title">Tu pregunta</string>
+    <string name="oracle_dilemma_hint">Describe tu decisión…</string>
+    <string name="oracle_tarot_title">Arcanos Mayores (3 cartas)</string>
+    <string name="oracle_draw_cards">Sacar 3 cartas</string>
+    <string name="oracle_redraw">Volver a sacar</string>
+    <string name="oracle_tap_flip">Toca una carta para voltearla</string>
+    <string name="oracle_interpret_tarot">Interpretar tirada</string>
+    <string name="oracle_tarot_card_title">Guía del Tarot</string>
+    <string name="oracle_iching_shake">Agita o toca para lanzar</string>
+    <string name="oracle_iching_lines">Líneas: %1$d / 6</string>
+    <string name="oracle_iching_hint">Agita o toca abajo para lanzar</string>
+    <string name="oracle_cast_line">Lanzar línea %1$d</string>
+    <string name="oracle_new_cast">Nuevo lanzamiento</string>
+    <string name="oracle_instant_cast">Lanzar 6 líneas</string>
+    <string name="oracle_interpret_iching">Interpretar hexagrama</string>
+    <string name="oracle_iching_card_title">Consejo del I Ching</string>
+    <string name="oracle_dream_title">Decodificador de Sueños</string>
+    <string name="oracle_dream_sub">Voz en el dispositivo · Jung y BaZi</string>
+    <string name="oracle_dictate">Dictar</string>
+    <string name="oracle_dream_hint">Habla o escribe tu sueño…</string>
+    <string name="oracle_waking_mood">ÁNIMO</string>
+    <string name="oracle_decode_dream">Decodificar sueño</string>
+    <string name="oracle_dream_card_title">Reflexión del Sueño</string>
+    <string name="oracle_journal_empty">Tu diario está vacío.</string>
+    <string name="oracle_journal_empty_filter">No hay lecturas en esta categoría.</string>
+    <string name="oracle_tap_expand">Toca para leer más</string>
+    <string name="talisman_kicker">ESTUDIO DE ARTE BYOK</string>
+    <string name="talisman_title">Talismán Visual</string>
+    <string name="talisman_intention">INTENCIÓN</string>
+    <string name="talisman_style">ESTILO</string>
+    <string name="talisman_byok_title">Desbloquea con tu clave Gemini</string>
+    <string name="talisman_byok_desc">Funciona con tu clave cifrada personal para mantener la app sin anuncios.</string>
+    <string name="talisman_config_byok">Configurar clave BYOK</string>
+    <string name="talisman_generate">Generar talismán</string>
+    <string name="talisman_generating">Creando obra…</string>
+    <string name="talisman_share">Compartir obra</string>
+    <string name="talisman_check_key">Revisar clave API</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">SINASTRÍA</string>
+    <string name="bonds_title">Vínculos Multicapa</string>
+    <string name="bonds_desc">Compara compatibilidad en Astrología, BaZi y Numerología.</string>
+    <string name="bonds_partner_name">Nombre de la otra persona</string>
+    <string name="bonds_evaluate">Evaluar vínculo</string>
+    <string name="bonds_harmony">Armonía</string>
+    <string name="bonds_share_aura">Compartir tarjeta Aura</string>
+    <string name="bonds_playbook_title">Guía de Relación</string>
+    <string name="bonds_saved">VÍNCULOS GUARDADOS</string>
+    <string name="bonds_empty">Aún no hay vínculos guardados.</string>
+    <string name="bonds_tap_inspect">Toca para ver la puntuación</string>
+    <string name="settings_account_title">Cuenta y Plan IA</string>
+    <string name="settings_signed_in">Conectado como %1$s</string>
+    <string name="settings_manage_ai">Plan IA, Eco Lite y BYOK</string>
+    <string name="settings_engagement">Actualizaciones, Compartir, Valorar y Registro</string>
+    <string name="settings_add_widget">Añadir widget de Energía Diaria</string>
+    <string name="settings_edit_chart">Editar carta natal</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">Sintetizando lectura…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">%1$d créditos IA restantes · Se reinicia en %2$s</string>
+    <string name="quota_eco_active">Eco Lite activo para respuestas más rápidas y ligeras.</string>
+    <string name="quota_eco_suggest">Cambia a Eco Lite para rendir mejor tus créditos.</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">Plan IA</string>
+    <string name="recovery_title">Recuperación de Créditos IA</string>
+    <string name="recovery_claim_grace">Reclamar +3 créditos extra</string>
+    <string name="recovery_retry_eco">Reintentar con Eco Lite</string>
+    <string name="recovery_local_reflex">Usar modo local (Sin conexión)</string>
+    <string name="recovery_use_byok">Usar tu propia clave Gemini →</string>
+    <string name="recovery_wait">Esperar (%1$s)</string>
+    <string name="plan_title">Plan IA y BYOK</string>
+    <string name="plan_receipt">USO DE HOY</string>
+    <string name="plan_eco_title">Modo Eco Lite</string>
+    <string name="plan_eco_desc">Nivel ligero y rápido para mayor margen diario.</string>
+    <string name="plan_language">IDIOMA DE RESPUESTA IA</string>
+    <string name="plan_byok_title">BYOK OPCIONAL (CIFRADO)</string>
+    <string name="plan_byok_label">Clave API personal de Gemini</string>
+    <string name="plan_test_key">Probar clave</string>
+    <string name="plan_testing">Probando…</string>
+    <string name="plan_save_key">Guardar clave</string>
+    <string name="plan_clear_key">Borrar clave</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">Actualización v%1$s lista</string>
+    <string name="suggest_update_body">Hay una nueva versión (v%1$s) disponible con mejoras y correcciones de estabilidad.</string>
+    <string name="suggest_update_cta">Actualizar ahora</string>
+    <string name="suggest_update_skip">Omitir v%1$s</string>
+    <string name="suggest_rate_title">¿Disfrutas Astral Ink?</string>
+    <string name="suggest_rate_body">Si estas lecturas te aportan claridad, una breve reseña en Play Store ayuda a otros a descubrirnos.</string>
+    <string name="suggest_rate_cta">Valorar app</string>
+    <string name="suggest_share_title">Compartir Astral Ink</string>
+    <string name="suggest_share_body">¿Conoces a alguien curioso por la Astrología, el BaZi o la Grafología? Invítalo a probarla.</string>
+    <string name="suggest_share_cta">Compartir app</string>
+    <string name="suggest_min_freq">Aparece muy poco — máximo 2 veces cada 30 días.</string>
+    <string name="inspector_title">Actualizaciones, Compartir y Registro</string>
+    <string name="inspector_check_update">Actualizar</string>
+    <string name="inspector_scheduler">Programador de avisos</string>
+    <string name="inspector_sim_update">Simular actualización (v1.1)</string>
+    <string name="inspector_run_check">Ejecutar verificación</string>
+    <string name="inspector_events">Registro de eventos (%1$d)</string>
+    <string name="inspector_no_events">Sin eventos todavía.</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">Patrocinador</string>
+    <string name="support_banner_title">Sin anuncios e Independiente</string>
+    <string name="support_banner_desc">¿Te gusta la app? Invita un café al desarrollador.</string>
+    <string name="support_cta">Apoyar</string>
+    <string name="support_postop_title">%1$s completado</string>
+    <string name="support_postop_desc">Apoya el desarrollo independiente si te resultó útil.</string>
+    <string name="support_tip_jar">Propina</string>
+    <string name="support_milestone_title">Hito: %1$d lecturas</string>
+    <string name="support_milestone_desc">Completaste %1$d lecturas. Considera apoyar el desarrollo sin anuncios.</string>
+    <string name="support_dev_title">Apoyar el desarrollo</string>
+    <string name="support_dev_desc">100% sin anuncios y con privacidad primero. Apoya vía PayPal QR, Ko-fi o Play Store.</string>
+    <string name="support_dev_thanks">¡Gracias por apoyar a Astral Ink! Todos los avisos están silenciados.</string>
+    <string name="support_buy_coffee">Invitar un café al desarrollador</string>
+    <string name="support_auto_title">Mantén Astral Ink sin anuncios</string>
+    <string name="support_auto_body">Has completado %1$d sesiones. Las contribuciones voluntarias mantienen la app sin anuncios.</string>
+    <string name="support_auto_cta">Ver opciones de apoyo</string>
+    <string name="support_dialog_title">Apoyar a Astral Ink</string>
+    <string name="support_paypal_scan">ESCANEA CON CÁMARA O PAYPAL</string>
+    <string name="support_paypal_open">Abrir PayPal (%1$s)</string>
+    <string name="support_kofi_open">Abrir Ko-fi</string>
+    <string name="support_play_open">Abrir Play Store</string>
+    <string name="support_activate_badge">Ya apoyé — Activar insignia</string>
+</resources>

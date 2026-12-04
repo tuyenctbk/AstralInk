@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">Астрология, Бацзы, Нумерология, Графология и Оракул</string>
+    <string name="nav_today">Сегодня</string>
+    <string name="nav_charts">Карты</string>
+    <string name="nav_ink">Подпись</string>
+    <string name="nav_oracle">Оракул</string>
+    <string name="nav_bond">Связи</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Продолжить с Google</string>
+    <string name="sign_out">Выйти</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_done">Готово</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_report">Пожаловаться</string>
+    <string name="action_later">Позже</string>
+    <string name="action_dont_ask">Больше не спрашивать</string>
+    <string name="action_undo">Отменить</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_stop">Стоп</string>
+    <string name="action_listen">Слушать</string>
+    <string name="action_open">Открыть</string>
+    <string name="action_set">Задать</string>
+    <string name="action_edit_birth">Дата рождения</string>
+    <string name="action_delete">Удалить</string>
+    <string name="label_name">Имя</string>
+    <string name="label_year">Год</string>
+    <string name="label_month">Мес</string>
+    <string name="label_day">День</string>
+    <string name="label_hour">Час рождения (0–23)</string>
+    <string name="loading_short">Загрузка…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">Только для саморефлексии и развлечения — не является медицинской, юридической или финансовой консультацией.</string>
+    <string name="ai_privacy_notice">ИИ-разборы отправляют сводку карты, образ/метрики подписи или вопрос в Gemini через Firebase AI Logic. Подписи не хранятся на серверах.</string>
+    <string name="flag_ai_content">Пожаловаться на ответ ИИ</string>
+    <string name="flag_ai_thanks">Спасибо. Отправлено на проверку.</string>
+    <string name="flag_ai_subtitle">Помогите сохранять разборы взвешенными и безопасными.</string>
+    <string name="flag_reason_inaccurate">Неточно или бесполезно</string>
+    <string name="flag_reason_inappropriate">Неуместные выражения</string>
+    <string name="flag_reason_alarmist">Тревожный или фаталистичный тон</string>
+    <string name="flag_reason_other">Другая проблема безопасности</string>
+    <string name="flag_submit">Отправить жалобу</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Энергия дня Astral</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · ЭНЕРГИЯ ДНЯ</string>
+    <string name="widget_daily_energy_description">Офлайн-индекс энергии, столп дня Бацзы, удачный цвет и окно фокуса.</string>
+    <string name="widget_refresh_desc">Обновить виджет энергии дня</string>
+    <string name="widget_pin_confirm">Подтвердите закрепление «Энергия дня Astral» на главном экране.</string>
+    <string name="widget_pin_manual">Удерживайте главный экран → Виджеты → Энергия дня Astral.</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">НАБОР ДЛЯ САМОПОЗНАНИЯ</string>
+    <string name="auth_subtitle">Западная астрология, восточное Бацзы, нумерология, графология и оракул в одном спокойном пространстве.</string>
+    <string name="auth_pill_astro">Астрология и Бацзы</string>
+    <string name="auth_pill_ink">Студия подписи</string>
+    <string name="auth_pill_oracle">Таро и И-Цзин</string>
+    <string name="auth_privacy_title">Конфиденциальность</string>
+    <string name="profile_setup_title">Настроить карту рождения</string>
+    <string name="profile_edit_title">Изменить профиль рождения</string>
+    <string name="profile_setup_desc">Введите дату и час рождения для расчёта Астрологии, Бацзы и Нумерологии.</string>
+    <string name="profile_edit_desc">Используется локально для расчётов Астрологии, Бацзы и Нумерологии.</string>
+    <string name="profile_explore_demo">Сначала посмотреть</string>
+    <string name="err_enter_name">Сначала введите имя.</string>
+    <string name="err_invalid_year">Год должен быть от 1900 до 2100.</string>
+    <string name="err_invalid_month">Месяц должен быть от 1 до 12.</string>
+    <string name="err_invalid_day">День должен быть от 1 до %1$d.</string>
+    <string name="err_invalid_hour">Час должен быть от 0 до 23.</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">Ритуал %1$d дн.</string>
+    <string name="today_daily_guidance">ОРИЕНТИР ДНЯ</string>
+    <string name="today_personalize_title">Укажите дату и час рождения</string>
+    <string name="today_personalize_desc">Нажмите для точных расчётов Астрологии, Бацзы и Нумерологии.</string>
+    <string name="today_energy_label">Энергия</string>
+    <string name="today_bio_intellectual">Интеллект</string>
+    <string name="today_bio_emotional">Эмоции</string>
+    <string name="today_bio_physical">Физика</string>
+    <string name="today_deep_work">ГЛУБОКИЙ ФОКУС</string>
+    <string name="today_day_pillar">СТОЛП ДНЯ</string>
+    <string name="today_lucky_color">Цвет: %1$s</string>
+    <string name="today_listen_briefing">Слушать сводку</string>
+    <string name="today_stop_briefing">Остановить</string>
+    <string name="today_active_transit">Транзит: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">Мультисистемный ИИ-синтез</string>
+    <string name="today_synthesis_desc">Объедините Астрологию, Бацзы, Нумерологию и Графологию в одном разборе.</string>
+    <string name="today_synthesis_hint">Задайте вопрос о важном выборе…</string>
+    <string name="today_synthesis_cta">Синтез 5 систем</string>
+    <string name="today_synthesis_card_title">Общая сводка</string>
+    <string name="today_preset_career">Импульс в карьере</string>
+    <string name="today_preset_burnout">Защита от выгорания</string>
+    <string name="today_preset_decisions">Время для решения</string>
+    <string name="today_chat_title">Астральный гид</string>
+    <string name="today_chat_sub">Чат по вашей карте · Память 8 шагов</string>
+    <string name="today_chat_you">ВЫ</string>
+    <string name="today_chat_guide">ГИД</string>
+    <string name="today_chat_thinking">Сверяюсь с картой…</string>
+    <string name="today_chat_hint">Задайте уточнение…</string>
+    <string name="today_ink_shortcut_title">Студия подписи</string>
+    <string name="today_ink_shortcut_desc">Анализ штрихов и рекомендации Фэн-шуй.</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">ТОЧНЫЕ РАСЧЁТЫ</string>
+    <string name="charts_title">Карта 5 систем</string>
+    <string name="charts_tab_astro">Астрология</string>
+    <string name="charts_tab_bazi">Бацзы и Цзы Вэй</string>
+    <string name="charts_tab_compass">Компас</string>
+    <string name="charts_tab_num">Нумерология</string>
+    <string name="charts_tab_matrix">Системы</string>
+    <string name="charts_natal_wheel">Натальный круг</string>
+    <string name="charts_wheel_legend">Золото: Солнце · Нефрит: Луна · Роза: Асцендент</string>
+    <string name="charts_sun">СОЛНЦЕ</string>
+    <string name="charts_moon">ЛУНА</string>
+    <string name="charts_rising">АСЦЕНДЕНТ</string>
+    <string name="charts_planets">Положения планет</string>
+    <string name="charts_elements">Баланс стихий</string>
+    <string name="charts_bazi_title">Четыре столпа Бацзы</string>
+    <string name="charts_five_elements">Пять элементов</string>
+    <string name="charts_tuvi_title">Цзы Вэй и Фэн-шуй Гуа</string>
+    <string name="charts_num_title">Профиль нумерологии</string>
+    <string name="charts_cycles_title">Личные циклы</string>
+    <string name="charts_matrix_title">Стратегия 5 систем</string>
+    <string name="compass_title">Компас Фэн-шуй</string>
+    <string name="compass_desc">Держите телефон ровно и медленно поворачивайтесь. Нефрит отмечает благоприятные направления Гуа.</string>
+    <string name="compass_no_sensor">Магнитометр не найден. Карта 8 направлений Гуа показана ниже.</string>
+    <string name="compass_calibrate">Поводите телефоном восьмёркой для калибровки.</string>
+    <string name="compass_auspicious_title">4 благоприятных направления</string>
+    <string name="compass_facing">Направление %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">ИИ-ГРАФОЛОГИЯ</string>
+    <string name="ink_title">Студия подписи</string>
+    <string name="ink_desc">Распишитесь естественно, чтобы измерить скорость, наклон и получить варианты Фэн-шуй.</string>
+    <string name="ink_canvas_title">Холст подписи</string>
+    <string name="ink_practice_mode">Практика: %1$s</string>
+    <string name="ink_hide_guide">Скрыть шаблон</string>
+    <string name="ink_hint_draw">Нарисуйте свою подпись здесь</string>
+    <string name="ink_hint_trace">Обведите изумрудную линию</string>
+    <string name="ink_strokes">ШТРИХИ</string>
+    <string name="ink_slant">НАКЛОН</string>
+    <string name="ink_velocity">СКОРОСТЬ</string>
+    <string name="ink_practice_match">Точность</string>
+    <string name="ink_analyze_cta">Анализировать подпись</string>
+    <string name="ink_analyzing">Анализ штрихов…</string>
+    <string name="ink_archetype">ЛИДЕРСТВО</string>
+    <string name="ink_big_five">БОЛЬШАЯ ПЯТЁРКА</string>
+    <string name="ink_energy_leaks">УТЕЧКИ ШТРИХОВ</string>
+    <string name="ink_share_card">Поделиться карточкой</string>
+    <string name="ink_makeovers">ВАРИАНТЫ ОБНОВЛЕНИЯ</string>
+    <string name="ink_practice_overlay">Трафарет практики</string>
+    <string name="ink_guide_active">Трафарет активен</string>
+    <string name="ink_recent">НЕДАВНИЕ СКАНЫ</string>
+    <string name="ink_empty">Сохранённых сканов пока нет.</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">ОРАКУЛ РЕШЕНИЙ</string>
+    <string name="oracle_title">Таро и И-Цзин</string>
+    <string name="oracle_tab_tarot">Таро</string>
+    <string name="oracle_tab_iching">И-Цзин</string>
+    <string name="oracle_tab_dreams">Сны</string>
+    <string name="oracle_tab_talisman">Талисман</string>
+    <string name="oracle_tab_journal">Дневник</string>
+    <string name="oracle_dilemma_title">Ваш вопрос</string>
+    <string name="oracle_dilemma_hint">Опишите ваше решение…</string>
+    <string name="oracle_tarot_title">3 карты Старших Арканов</string>
+    <string name="oracle_draw_cards">Вытянуть 3 карты</string>
+    <string name="oracle_redraw">Вытянуть снова</string>
+    <string name="oracle_tap_flip">Нажмите на карту, чтобы открыть</string>
+    <string name="oracle_interpret_tarot">Истолковать расклад</string>
+    <string name="oracle_tarot_card_title">Подсказка Таро</string>
+    <string name="oracle_iching_shake">Встряхните или нажмите</string>
+    <string name="oracle_iching_lines">Черты: %1$d / 6</string>
+    <string name="oracle_iching_hint">Встряхните или нажмите ниже</string>
+    <string name="oracle_cast_line">Бросить черту %1$d</string>
+    <string name="oracle_new_cast">Новый бросок</string>
+    <string name="oracle_instant_cast">Бросить 6 черт</string>
+    <string name="oracle_interpret_iching">Истолковать гексаграмму</string>
+    <string name="oracle_iching_card_title">Совет И-Цзин</string>
+    <string name="oracle_dream_title">Толкователь снов</string>
+    <string name="oracle_dream_sub">Голос на устройстве · Юнг и Бацзы</string>
+    <string name="oracle_dictate">Диктовать</string>
+    <string name="oracle_dream_hint">Расскажите или запишите сон…</string>
+    <string name="oracle_waking_mood">НАСТРОЕНИЕ</string>
+    <string name="oracle_decode_dream">Разобрать сон</string>
+    <string name="oracle_dream_card_title">Осмысление сна</string>
+    <string name="oracle_journal_empty">Ваш дневник пуст.</string>
+    <string name="oracle_journal_empty_filter">В этой категории нет записей.</string>
+    <string name="oracle_tap_expand">Нажмите, чтобы раскрыть</string>
+    <string name="talisman_kicker">АРТ-СТУДИЯ BYOK</string>
+    <string name="talisman_title">Визуальный талисман</string>
+    <string name="talisman_intention">НАМЕРЕНИЕ</string>
+    <string name="talisman_style">СТИЛЬ</string>
+    <string name="talisman_byok_title">Откройте с вашим ключом Gemini</string>
+    <string name="talisman_byok_desc">Работает напрямую через ваш зашифрованный личный ключ, чтобы приложение оставалось без рекламы.</string>
+    <string name="talisman_config_byok">Настроить ключ BYOK</string>
+    <string name="talisman_generate">Создать талисман</string>
+    <string name="talisman_generating">Создание изображения…</string>
+    <string name="talisman_share">Поделиться работой</string>
+    <string name="talisman_check_key">Проверить ключ API</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">СИНАСТРИЯ</string>
+    <string name="bonds_title">Многослойные связи</string>
+    <string name="bonds_desc">Сравните совместимость по Астрологии, Бацзы и Нумерологии.</string>
+    <string name="bonds_partner_name">Имя другого человека</string>
+    <string name="bonds_evaluate">Оценить связь</string>
+    <string name="bonds_harmony">Гармония</string>
+    <string name="bonds_share_aura">Поделиться картой ауры</string>
+    <string name="bonds_playbook_title">Гид по отношениям</string>
+    <string name="bonds_saved">СОХРАНЁННЫЕ СВЯЗИ</string>
+    <string name="bonds_empty">Сохранённых связей пока нет.</string>
+    <string name="bonds_tap_inspect">Нажмите для просмотра баллов</string>
+    <string name="settings_account_title">Аккаунт и ИИ-план</string>
+    <string name="settings_signed_in">Вход выполнен: %1$s</string>
+    <string name="settings_manage_ai">ИИ-план, Eco Lite и BYOK</string>
+    <string name="settings_engagement">Обновления, Поделиться, Оценка и Лог</string>
+    <string name="settings_add_widget">Добавить виджет Энергии дня</string>
+    <string name="settings_edit_chart">Изменить карту рождения</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">Создание разбора…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">Осталось %1$d ИИ-кредитов · Сброс через %2$s</string>
+    <string name="quota_eco_active">Eco Lite активен для более быстрых и лёгких ответов.</string>
+    <string name="quota_eco_suggest">Переключитесь на Eco Lite, чтобы продлить остаток кредитов.</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">ИИ-план</string>
+    <string name="recovery_title">Восстановление ИИ-кредитов</string>
+    <string name="recovery_claim_grace">Получить +3 бонусных кредита</string>
+    <string name="recovery_retry_eco">Повторить с Eco Lite</string>
+    <string name="recovery_local_reflex">Локальный режим (Офлайн)</string>
+    <string name="recovery_use_byok">Использовать свой ключ Gemini →</string>
+    <string name="recovery_wait">Подождать (%1$s)</string>
+    <string name="plan_title">ИИ-план и BYOK</string>
+    <string name="plan_receipt">ИСПОЛЬЗОВАНО СЕГОДНЯ</string>
+    <string name="plan_eco_title">Режим Eco Lite</string>
+    <string name="plan_eco_desc">Лёгкий быстрый уровень для большего дневного запаса.</string>
+    <string name="plan_language">ЯЗЫК ОТВЕТОВ ИИ</string>
+    <string name="plan_byok_title">ОПЦИОНАЛЬНЫЙ BYOK (ШИФРОВАНИЕ)</string>
+    <string name="plan_byok_label">Личный ключ Gemini API</string>
+    <string name="plan_test_key">Проверить ключ</string>
+    <string name="plan_testing">Проверка…</string>
+    <string name="plan_save_key">Сохранить ключ</string>
+    <string name="plan_clear_key">Очистить ключ</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">Доступно обновление v%1$s</string>
+    <string name="suggest_update_body">Вышла новая версия (v%1$s) с улучшениями и исправлениями стабильности.</string>
+    <string name="suggest_update_cta">Обновить сейчас</string>
+    <string name="suggest_update_skip">Пропустить v%1$s</string>
+    <string name="suggest_rate_title">Нравится Astral Ink?</string>
+    <string name="suggest_rate_body">Если разборы помогают обрести ясность, короткий отзыв в Play Store поможет другим найти нас.</string>
+    <string name="suggest_rate_cta">Оценить приложение</string>
+    <string name="suggest_share_title">Поделиться Astral Ink</string>
+    <string name="suggest_share_body">Знаете кого-то, кто интересуется Астрологией, Бацзы или Графологией? Пригласите его.</string>
+    <string name="suggest_share_cta">Поделиться</string>
+    <string name="suggest_min_freq">Показывается редко — максимум 2 раза за 30 дней.</string>
+    <string name="inspector_title">Обновления, Поделиться и Лог</string>
+    <string name="inspector_check_update">Обновить</string>
+    <string name="inspector_scheduler">Планировщик подсказок</string>
+    <string name="inspector_sim_update">Симулировать обновление (v1.1)</string>
+    <string name="inspector_run_check">Запустить проверку</string>
+    <string name="inspector_events">Журнал событий (%1$d)</string>
+    <string name="inspector_no_events">Событий пока нет.</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">Сторонник</string>
+    <string name="support_banner_title">Без рекламы и независимо</string>
+    <string name="support_banner_desc">Нравится приложение? Угостите разработчика кофе.</string>
+    <string name="support_cta">Поддержать</string>
+    <string name="support_postop_title">%1$s готово</string>
+    <string name="support_postop_desc">Поддержите независимую разработку, если это помогло.</string>
+    <string name="support_tip_jar">Поддержать</string>
+    <string name="support_milestone_title">Рубеж: %1$d разборов</string>
+    <string name="support_milestone_desc">Вы выполнили %1$d разборов. Поддержите приложение без рекламы.</string>
+    <string name="support_dev_title">Поддержать разработку</string>
+    <string name="support_dev_desc">100% без рекламы и с заботой о приватности. Поддержите через PayPal QR, Ko-fi или Play Store.</string>
+    <string name="support_dev_thanks">Спасибо за поддержку Astral Ink! Все напоминания отключены.</string>
+    <string name="support_buy_coffee">Угостить разработчика кофе</string>
+    <string name="support_auto_title">Сохраним Astral Ink без рекламы</string>
+    <string name="support_auto_body">Вы завершили %1$d сессий. Добровольная поддержка сохраняет основные функции без рекламы.</string>
+    <string name="support_auto_cta">Способы поддержки</string>
+    <string name="support_dialog_title">Поддержать Astral Ink</string>
+    <string name="support_paypal_scan">СКАНИРУЙТЕ КАМЕРОЙ ИЛИ PAYPAL</string>
+    <string name="support_paypal_open">Открыть PayPal (%1$s)</string>
+    <string name="support_kofi_open">Открыть Ko-fi</string>
+    <string name="support_play_open">Открыть Play Store</string>
+    <string name="support_activate_badge">Я поддержал — Включить значок</string>
+</resources>

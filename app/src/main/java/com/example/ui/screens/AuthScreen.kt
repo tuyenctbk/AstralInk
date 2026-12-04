@@ -140,7 +140,7 @@ fun AuthScreen(
                             border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.45f))
                         ) {
                             Text(
-                                text = "HOLISTIC SELF-DISCOVERY ECOSYSTEM",
+                                text = stringResource(R.string.auth_badge),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = LuminousAmber,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -154,7 +154,7 @@ fun AuthScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Where Western Astrology, Eastern BaZi & Tử Vi, Numerology, Behavioral Graphology, and Contextual Oracle converge into grounded daily clarity.",
+                            text = stringResource(R.string.auth_subtitle),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MutedStarlight
                         )
@@ -168,9 +168,9 @@ fun AuthScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FeaturePill(Icons.Rounded.Public, "Astrology & BaZi")
-                        FeaturePill(Icons.Rounded.Draw, "AI Signature Makeover")
-                        FeaturePill(Icons.Rounded.AutoAwesome, "Tarot & I Ching Oracle")
+                        FeaturePill(Icons.Rounded.Public, stringResource(R.string.auth_pill_astro))
+                        FeaturePill(Icons.Rounded.Draw, stringResource(R.string.auth_pill_ink))
+                        FeaturePill(Icons.Rounded.AutoAwesome, stringResource(R.string.auth_pill_oracle))
                     }
                 }
             }
@@ -184,12 +184,12 @@ fun AuthScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
-                                contentDescription = "Privacy & AI Disclosure",
+                                contentDescription = stringResource(R.string.auth_privacy_title),
                                 tint = ChampagneGold,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Privacy & Reflection Notice",
+                                text = stringResource(R.string.auth_privacy_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = LuminousAmber
                             )

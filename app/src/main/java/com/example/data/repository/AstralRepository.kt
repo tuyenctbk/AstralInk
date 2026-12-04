@@ -2,6 +2,8 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.R
+import com.example.data.ai.AiFeature
+import com.example.data.ai.AiModelConfig
 import com.example.data.firebase.OperationType
 import com.example.data.firebase.handleFirestoreError
 import com.example.data.model.CompatibilityRecord
@@ -26,6 +28,19 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
+
+enum class QuotaMutationType {
+    DEDUCT,
+    REFUND,
+    CLAIM_GRACE,
+    SET_ECO_LITE,
+    RECORD_CASCADE
+}
+
+data class QuotaTransactionResult(
+    val allowed: Boolean,
+    val record: UsageQuotaRecord
+)
 
 class AstralRepository(
     private val db: FirebaseFirestore,
@@ -400,21 +415,7 @@ class AstralRepository(
             val uid = requireUserId()
             val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
             path = docRef.path
-            val payload = mapOf(
-                "userId" to uid,
-                "dateIso" to record.dateIso,
-                "synthesisUsed" to record.synthesisUsed.coerceIn(0, 500),
-                "visionUsed" to record.visionUsed.coerceIn(0, 500),
-                "oracleUsed" to record.oracleUsed.coerceIn(0, 500),
-                "chatUsed" to record.chatUsed.coerceIn(0, 500),
-                "dreamUsed" to record.dreamUsed.coerceIn(0, 500),
-                "bonusGraceCredits" to record.bonusGraceCredits.coerceIn(0, 10),
-                "graceClaimed" to record.graceClaimed,
-                "ecoLiteMode" to record.ecoLiteMode,
-                "fallbackCascadeCount" to record.fallbackCascadeCount.coerceIn(0, 500),
-                "updatedAt" to FieldValue.serverTimestamp()
-            )
-            docRef.set(payload).await()
+            docRef.set(buildUsageQuotaPayload(uid, record)).await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -423,6 +424,132 @@ class AstralRepository(
             Result.failure(e)
         }
     }
+
+    /**
+     * Executes an atomic Firestore read-modify-write transaction on `users/{uid}/usageQuota/daily`.
+     * Prevents race conditions across concurrent requests or multiple devices, handles daily
+     * `dateIso` rollover while preserving `ecoLiteMode`, and strictly matches the 12-field schema
+     * enforced by `firestore.rules`.
+     */
+    suspend fun runAtomicQuotaTransaction(
+        dateIso: String,
+        mutation: QuotaMutationType,
+        feature: AiFeature? = null,
+        cascadedToLite: Boolean = false,
+        ecoLiteEnabled: Boolean = false
+    ): Result<QuotaTransactionResult> {
+        var path = "users/unauthenticated/usageQuota/daily"
+        return try {
+            val uid = requireUserId()
+            val docRef = db.collection("users").document(uid).collection("usageQuota").document("daily")
+            path = docRef.path
+
+            val txResult = db.runTransaction { transaction ->
+                val snap = transaction.get(docRef)
+                val existing = if (snap.exists()) {
+                    snap.toObject(UsageQuotaRecord::class.java)
+                } else null
+
+                val base = if (existing == null || existing.dateIso != dateIso) {
+                    UsageQuotaRecord(
+                        userId = uid,
+                        dateIso = dateIso,
+                        ecoLiteMode = existing?.ecoLiteMode ?: false
+                    )
+                } else {
+                    existing.copy(userId = uid, dateIso = dateIso)
+                }
+
+                when (mutation) {
+                    QuotaMutationType.DEDUCT -> {
+                        val targetFeature = feature ?: AiFeature.SYNTHESIS
+                        val totalUsed = base.synthesisUsed + base.visionUsed + base.oracleUsed +
+                            base.chatUsed + base.dreamUsed
+                        val dailyLimit = AiModelConfig.DAILY_BASE_QUOTA + base.bonusGraceCredits
+                        if (totalUsed >= dailyLimit) {
+                            return@runTransaction QuotaTransactionResult(allowed = false, record = base)
+                        }
+                        val next = applyFeatureDelta(base, targetFeature, delta = 1).let { r ->
+                            if (cascadedToLite) {
+                                r.copy(fallbackCascadeCount = (r.fallbackCascadeCount + 1).coerceAtMost(500))
+                            } else r
+                        }
+                        transaction.set(docRef, buildUsageQuotaPayload(uid, next))
+                        QuotaTransactionResult(allowed = true, record = next)
+                    }
+
+                    QuotaMutationType.REFUND -> {
+                        val targetFeature = feature ?: AiFeature.SYNTHESIS
+                        val next = applyFeatureDelta(base, targetFeature, delta = -1)
+                        transaction.set(docRef, buildUsageQuotaPayload(uid, next))
+                        QuotaTransactionResult(allowed = true, record = next)
+                    }
+
+                    QuotaMutationType.CLAIM_GRACE -> {
+                        if (base.graceClaimed) {
+                            return@runTransaction QuotaTransactionResult(allowed = false, record = base)
+                        }
+                        val next = base.copy(
+                            bonusGraceCredits = (base.bonusGraceCredits + AiModelConfig.GRACE_CREDITS_AMOUNT)
+                                .coerceIn(0, 10),
+                            graceClaimed = true
+                        )
+                        transaction.set(docRef, buildUsageQuotaPayload(uid, next))
+                        QuotaTransactionResult(allowed = true, record = next)
+                    }
+
+                    QuotaMutationType.SET_ECO_LITE -> {
+                        val next = base.copy(ecoLiteMode = ecoLiteEnabled)
+                        transaction.set(docRef, buildUsageQuotaPayload(uid, next))
+                        QuotaTransactionResult(allowed = true, record = next)
+                    }
+
+                    QuotaMutationType.RECORD_CASCADE -> {
+                        val next = base.copy(
+                            fallbackCascadeCount = (base.fallbackCascadeCount + 1).coerceIn(0, 500)
+                        )
+                        transaction.set(docRef, buildUsageQuotaPayload(uid, next))
+                        QuotaTransactionResult(allowed = true, record = next)
+                    }
+                }
+            }.await()
+
+            Result.success(txResult)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
+
+    private fun applyFeatureDelta(
+        record: UsageQuotaRecord,
+        feature: AiFeature,
+        delta: Int
+    ): UsageQuotaRecord = when (feature) {
+        AiFeature.SYNTHESIS -> record.copy(synthesisUsed = (record.synthesisUsed + delta).coerceIn(0, 500))
+        AiFeature.VISION -> record.copy(visionUsed = (record.visionUsed + delta).coerceIn(0, 500))
+        AiFeature.ORACLE -> record.copy(oracleUsed = (record.oracleUsed + delta).coerceIn(0, 500))
+        AiFeature.CHAT -> record.copy(chatUsed = (record.chatUsed + delta).coerceIn(0, 500))
+        AiFeature.DREAM -> record.copy(dreamUsed = (record.dreamUsed + delta).coerceIn(0, 500))
+        AiFeature.TALISMAN -> record
+    }
+
+    private fun buildUsageQuotaPayload(uid: String, record: UsageQuotaRecord): Map<String, Any> = mapOf(
+        "userId" to uid,
+        "dateIso" to record.dateIso,
+        "synthesisUsed" to record.synthesisUsed.coerceIn(0, 500),
+        "visionUsed" to record.visionUsed.coerceIn(0, 500),
+        "oracleUsed" to record.oracleUsed.coerceIn(0, 500),
+        "chatUsed" to record.chatUsed.coerceIn(0, 500),
+        "dreamUsed" to record.dreamUsed.coerceIn(0, 500),
+        "bonusGraceCredits" to record.bonusGraceCredits.coerceIn(0, 10),
+        "graceClaimed" to record.graceClaimed,
+        "ecoLiteMode" to record.ecoLiteMode,
+        "fallbackCascadeCount" to record.fallbackCascadeCount.coerceIn(0, 500),
+        "updatedAt" to FieldValue.serverTimestamp()
+    )
 
     private fun logStreamErrorIfActive(
         error: Throwable,

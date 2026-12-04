@@ -67,6 +67,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -121,15 +123,15 @@ import kotlinx.coroutines.delay
 
 private enum class AstralRoute(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 ) {
-    TODAY("today", "Today", Icons.Rounded.WbTwilight, Icons.Outlined.WbTwilight),
-    CHARTS("charts", "Charts", Icons.Rounded.Public, Icons.Outlined.Public),
-    INK("ink_studio", "Ink", Icons.Rounded.Draw, Icons.Outlined.Draw),
-    ORACLE("oracle", "Oracle", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
-    BONDS("bonds", "Bonds", Icons.Rounded.Favorite, Icons.Outlined.FavoriteBorder)
+    TODAY("today", R.string.nav_today, Icons.Rounded.WbTwilight, Icons.Outlined.WbTwilight),
+    CHARTS("charts", R.string.nav_charts, Icons.Rounded.Public, Icons.Outlined.Public),
+    INK("ink_studio", R.string.nav_ink, Icons.Rounded.Draw, Icons.Outlined.Draw),
+    ORACLE("oracle", R.string.nav_oracle, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
+    BONDS("bonds", R.string.nav_bond, Icons.Rounded.Favorite, Icons.Outlined.FavoriteBorder)
 }
 
 class MainActivity : ComponentActivity() {
@@ -273,12 +275,12 @@ private fun AstralMainShell(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.isRequestPinAppWidgetSupported) {
             val accepted = runCatching { manager.requestPinAppWidget(provider, null, null) }.getOrDefault(false)
             if (accepted) {
-                viewModel.showSnackbarMessage("Confirm pinning Astral Daily Energy on your Home Screen.")
+                viewModel.showSnackbarMessage(context.getString(R.string.widget_pin_confirm))
             } else {
-                viewModel.showSnackbarMessage("Long-press your Home Screen → Widgets → Astral Daily Energy.")
+                viewModel.showSnackbarMessage(context.getString(R.string.widget_pin_manual))
             }
         } else {
-            viewModel.showSnackbarMessage("Long-press your Home Screen → Widgets → Astral Daily Energy.")
+            viewModel.showSnackbarMessage(context.getString(R.string.widget_pin_manual))
         }
     }
 
@@ -357,16 +359,17 @@ private fun AstralMainShell(
                     ) {
                         AstralRoute.entries.forEach { dest ->
                             val selected = currentRoute == dest.route
+                            val destLabel = stringResource(dest.labelRes)
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { navigateTo(dest) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = dest.label
+                                        contentDescription = destLabel
                                     )
                                 },
-                                label = { Text(dest.label, style = MaterialTheme.typography.labelSmall) },
+                                label = { Text(destLabel, style = MaterialTheme.typography.labelSmall) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = LuminousAmber,
                                     selectedTextColor = LuminousAmber,
@@ -393,16 +396,17 @@ private fun AstralMainShell(
                     ) {
                         AstralRoute.entries.forEach { dest ->
                             val selected = currentRoute == dest.route
+                            val destLabel = stringResource(dest.labelRes)
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { navigateTo(dest) },
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = dest.label
+                                        contentDescription = destLabel
                                     )
                                 },
-                                label = { Text(dest.label) },
+                                label = { Text(destLabel) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = LuminousAmber,
                                     selectedTextColor = LuminousAmber,

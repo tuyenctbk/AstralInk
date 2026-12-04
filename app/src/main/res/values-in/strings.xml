@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">Astrologi, BaZi, Numerologi, Grafologi &amp; Orakel</string>
+    <string name="nav_today">Hari Ini</string>
+    <string name="nav_charts">Peta</string>
+    <string name="nav_ink">Tanda Tangan</string>
+    <string name="nav_oracle">Orakel</string>
+    <string name="nav_bond">Kecocokan</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Lanjutkan dengan Google</string>
+    <string name="sign_out">Keluar</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_report">Laporkan</string>
+    <string name="action_later">Nanti</string>
+    <string name="action_dont_ask">Jangan tanya lagi</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="action_clear">Hapus</string>
+    <string name="action_stop">Berhenti</string>
+    <string name="action_listen">Dengar</string>
+    <string name="action_open">Buka</string>
+    <string name="action_set">Atur</string>
+    <string name="action_edit_birth">Ubah Lahir</string>
+    <string name="action_delete">Hapus</string>
+    <string name="label_name">Nama</string>
+    <string name="label_year">Tahun</string>
+    <string name="label_month">Bulan</string>
+    <string name="label_day">Tanggal</string>
+    <string name="label_hour">Jam Lahir (0–23)</string>
+    <string name="loading_short">Memuat…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">Hanya untuk refleksi diri &amp; hiburan — bukan nasihat medis, hukum, atau keuangan.</string>
+    <string name="ai_privacy_notice">Bacaan AI mengirim ringkasan peta, gambar/metrik tanda tangan, atau pertanyaan ke Gemini melalui Firebase AI Logic. Tanda tangan tidak disimpan di server.</string>
+    <string name="flag_ai_content">Laporkan Output AI</string>
+    <string name="flag_ai_thanks">Terima kasih. Ditandai untuk ditinjau.</string>
+    <string name="flag_ai_subtitle">Bantu menjaga refleksi tetap tenang dan aman.</string>
+    <string name="flag_reason_inaccurate">Kurang akurat atau tidak membantu</string>
+    <string name="flag_reason_inappropriate">Bahasa tidak pantas</string>
+    <string name="flag_reason_alarmist">Nada menakutkan atau fatalistis</string>
+    <string name="flag_reason_other">Masalah keamanan lainnya</string>
+    <string name="flag_submit">Kirim Laporan</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Energi Harian Astral</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · ENERGI HARIAN</string>
+    <string name="widget_daily_energy_description">Skor energi offline, pilar hari BaZi, warna keberuntungan, dan jam fokus.</string>
+    <string name="widget_refresh_desc">Segarkan widget energi harian</string>
+    <string name="widget_pin_confirm">Konfirmasi sematkan Energi Harian Astral ke layar utama.</string>
+    <string name="widget_pin_manual">Tekan lama Layar Utama → Widget → Energi Harian Astral.</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">RUANG REFLEKSI DIRI</string>
+    <string name="auth_subtitle">Astrologi Barat, BaZi Timur, Numerologi, Grafologi, dan Orakel dalam satu ruang tenang.</string>
+    <string name="auth_pill_astro">Astrologi &amp; BaZi</string>
+    <string name="auth_pill_ink">Studio Tanda Tangan</string>
+    <string name="auth_pill_oracle">Tarot &amp; I Ching</string>
+    <string name="auth_privacy_title">Privasi &amp; Pemberitahuan</string>
+    <string name="profile_setup_title">Atur Data Kelahiran</string>
+    <string name="profile_edit_title">Edit Profil Kelahiran</string>
+    <string name="profile_setup_desc">Masukkan tanggal dan jam lahir untuk menghitung Astrologi, BaZi, dan Numerologi.</string>
+    <string name="profile_edit_desc">Digunakan lokal di perangkat untuk hitungan Astrologi, BaZi, dan Numerologi.</string>
+    <string name="profile_explore_demo">Jelajahi Dulu</string>
+    <string name="err_enter_name">Masukkan nama terlebih dahulu.</string>
+    <string name="err_invalid_year">Tahun harus antara 1900–2100.</string>
+    <string name="err_invalid_month">Bulan harus antara 1–12.</string>
+    <string name="err_invalid_day">Tanggal harus antara 1–%1$d.</string>
+    <string name="err_invalid_hour">Jam harus antara 0–23.</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">Ritual %1$d Hari</string>
+    <string name="today_daily_guidance">PANDUAN HARIAN</string>
+    <string name="today_personalize_title">Atur Tanggal &amp; Jam Lahir</string>
+    <string name="today_personalize_desc">Ketuk untuk akurasi Astrologi, BaZi &amp; Numerologi.</string>
+    <string name="today_energy_label">Energi</string>
+    <string name="today_bio_intellectual">Intelektual</string>
+    <string name="today_bio_emotional">Emosional</string>
+    <string name="today_bio_physical">Fisik</string>
+    <string name="today_deep_work">JAM FOKUS</string>
+    <string name="today_day_pillar">PILAR HARI</string>
+    <string name="today_lucky_color">Warna: %1$s</string>
+    <string name="today_listen_briefing">Dengar Ringkasan</string>
+    <string name="today_stop_briefing">Hentikan Audio</string>
+    <string name="today_active_transit">Transit: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">Sintesis AI Lintas Sistem</string>
+    <string name="today_synthesis_desc">Gabungkan Astrologi, BaZi, Numerologi &amp; Grafologi dalam satu bacaan.</string>
+    <string name="today_synthesis_hint">Tanyakan dilema keputusan Anda…</string>
+    <string name="today_synthesis_cta">Sintesis 5 Sistem</string>
+    <string name="today_synthesis_card_title">Ringkasan Holistik</string>
+    <string name="today_preset_career">Momentum karier</string>
+    <string name="today_preset_burnout">Cegah kelelahan</string>
+    <string name="today_preset_decisions">Waktu keputusan</string>
+    <string name="today_chat_title">Pemandu Astral</string>
+    <string name="today_chat_sub">Chat sesuai peta · Memori 8 giliran</string>
+    <string name="today_chat_you">ANDA</string>
+    <string name="today_chat_guide">PEMANDU</string>
+    <string name="today_chat_thinking">Membaca peta Anda…</string>
+    <string name="today_chat_hint">Tanya lanjutan…</string>
+    <string name="today_ink_shortcut_title">Studio Tanda Tangan</string>
+    <string name="today_ink_shortcut_desc">Analisis goresan &amp; rekomendasi Feng Shui.</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">PETA DETERMINISTIK</string>
+    <string name="charts_title">Cetak Biru Multi-Sistem</string>
+    <string name="charts_tab_astro">Astrologi</string>
+    <string name="charts_tab_bazi">BaZi &amp; Tử Vi</string>
+    <string name="charts_tab_compass">Kompas</string>
+    <string name="charts_tab_num">Numerologi</string>
+    <string name="charts_tab_matrix">Sistem</string>
+    <string name="charts_natal_wheel">Roda Kelahiran</string>
+    <string name="charts_wheel_legend">Emas: Matahari · Giok: Bulan · Mawar: Ascendant</string>
+    <string name="charts_sun">MATAHARI</string>
+    <string name="charts_moon">BULAN</string>
+    <string name="charts_rising">ASCENDANT</string>
+    <string name="charts_planets">Posisi Planet</string>
+    <string name="charts_elements">Keseimbangan Elemen</string>
+    <string name="charts_bazi_title">Empat Pilar BaZi</string>
+    <string name="charts_five_elements">Lima Elemen</string>
+    <string name="charts_tuvi_title">Tử Vi &amp; Feng Shui Kua</string>
+    <string name="charts_num_title">Profil Numerologi</string>
+    <string name="charts_cycles_title">Siklus Pribadi</string>
+    <string name="charts_matrix_title">Strategi 5 Sistem</string>
+    <string name="compass_title">Kompas Feng Shui</string>
+    <string name="compass_desc">Pegang ponsel datar dan putar perlahan. Giok menandai arah Kua baik.</string>
+    <string name="compass_no_sensor">Magnetometer tidak tersedia. Peta 8 arah Kua Anda ada di bawah.</string>
+    <string name="compass_calibrate">Gerakkan ponsel membentuk angka 8 untuk kalibrasi.</string>
+    <string name="compass_auspicious_title">4 Arah Baik</string>
+    <string name="compass_facing">Menghadap %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">GRAFOLOGI AI</string>
+    <string name="ink_title">Studio Tanda Tangan</string>
+    <string name="ink_desc">Tanda tangani secara alami untuk mengukur kecepatan, kemiringan, dan perbaikan Feng Shui.</string>
+    <string name="ink_canvas_title">Kanvas Tanda Tangan</string>
+    <string name="ink_practice_mode">Latihan: %1$s</string>
+    <string name="ink_hide_guide">Sembunyikan Panduan</string>
+    <string name="ink_hint_draw">Gambar tanda tangan Anda di sini</string>
+    <string name="ink_hint_trace">Ikuti garis panduan zamrud</string>
+    <string name="ink_strokes">GORESAN</string>
+    <string name="ink_slant">KEMIRINGAN</string>
+    <string name="ink_velocity">KECEPATAN</string>
+    <string name="ink_practice_match">Kecocokan</string>
+    <string name="ink_analyze_cta">Analisis Tanda Tangan</string>
+    <string name="ink_analyzing">Menganalisis goresan…</string>
+    <string name="ink_archetype">KEPEMIMPINAN</string>
+    <string name="ink_big_five">PROFIL BIG FIVE</string>
+    <string name="ink_energy_leaks">KEBOCORAN GORESAN</string>
+    <string name="ink_share_card">Bagikan Kartu</string>
+    <string name="ink_makeovers">DESAIN PERBAIKAN</string>
+    <string name="ink_practice_overlay">Panduan Latihan</string>
+    <string name="ink_guide_active">Panduan Aktif</string>
+    <string name="ink_recent">PINDAIAN TERBARU</string>
+    <string name="ink_empty">Belum ada pindaian tersimpan.</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">ORAKEL KEPUTUSAN</string>
+    <string name="oracle_title">Tarot &amp; I Ching</string>
+    <string name="oracle_tab_tarot">Tarot</string>
+    <string name="oracle_tab_iching">I Ching</string>
+    <string name="oracle_tab_dreams">Mimpi</string>
+    <string name="oracle_tab_talisman">Jimat</string>
+    <string name="oracle_tab_journal">Jurnal</string>
+    <string name="oracle_dilemma_title">Pertanyaan Anda</string>
+    <string name="oracle_dilemma_hint">Jelaskan keputusan Anda…</string>
+    <string name="oracle_tarot_title">3 Kartu Major Arcana</string>
+    <string name="oracle_draw_cards">Tarik 3 Kartu</string>
+    <string name="oracle_redraw">Tarik Ulang</string>
+    <string name="oracle_tap_flip">Ketuk kartu untuk membalik</string>
+    <string name="oracle_interpret_tarot">Tafsirkan Kartu</string>
+    <string name="oracle_tarot_card_title">Panduan Tarot</string>
+    <string name="oracle_iching_shake">Goyangkan atau ketuk</string>
+    <string name="oracle_iching_lines">Garis: %1$d / 6</string>
+    <string name="oracle_iching_hint">Goyangkan atau ketuk di bawah</string>
+    <string name="oracle_cast_line">Lempar Garis %1$d</string>
+    <string name="oracle_new_cast">Lempar Baru</string>
+    <string name="oracle_instant_cast">Lempar 6 Garis</string>
+    <string name="oracle_interpret_iching">Tafsirkan Heksagram</string>
+    <string name="oracle_iching_card_title">Nasihat I Ching</string>
+    <string name="oracle_dream_title">Penafsir Mimpi</string>
+    <string name="oracle_dream_sub">Suara di perangkat · Jung &amp; BaZi</string>
+    <string name="oracle_dictate">Dikte</string>
+    <string name="oracle_dream_hint">Ucapkan atau tulis mimpi Anda…</string>
+    <string name="oracle_waking_mood">SUASANA HATI</string>
+    <string name="oracle_decode_dream">Tafsirkan Mimpi</string>
+    <string name="oracle_dream_card_title">Refleksi Mimpi</string>
+    <string name="oracle_journal_empty">Jurnal Anda masih kosong.</string>
+    <string name="oracle_journal_empty_filter">Tidak ada bacaan di kategori ini.</string>
+    <string name="oracle_tap_expand">Ketuk untuk baca selengkapnya</string>
+    <string name="talisman_kicker">STUDIO SENI BYOK</string>
+    <string name="talisman_title">Jimat Visual</string>
+    <string name="talisman_intention">NIAT</string>
+    <string name="talisman_style">GAYA</string>
+    <string name="talisman_byok_title">Buka dengan Kunci Gemini Anda</string>
+    <string name="talisman_byok_desc">Berjalan langsung dengan kunci pribadi terenkripsi agar aplikasi tetap bebas iklan.</string>
+    <string name="talisman_config_byok">Atur Kunci BYOK</string>
+    <string name="talisman_generate">Buat Jimat</string>
+    <string name="talisman_generating">Membuat karya…</string>
+    <string name="talisman_share">Bagikan Karya</string>
+    <string name="talisman_check_key">Periksa Kunci API</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">SINASTRI</string>
+    <string name="bonds_title">Ikatan Multi-Lapis</string>
+    <string name="bonds_desc">Bandingkan kecocokan Astrologi, BaZi, dan Numerologi.</string>
+    <string name="bonds_partner_name">Nama Orang Lain</string>
+    <string name="bonds_evaluate">Evaluasi Ikatan</string>
+    <string name="bonds_harmony">Harmoni</string>
+    <string name="bonds_share_aura">Bagikan Kartu Aura</string>
+    <string name="bonds_playbook_title">Panduan Hubungan</string>
+    <string name="bonds_saved">IKATAN TERSIMPAN</string>
+    <string name="bonds_empty">Belum ada ikatan tersimpan.</string>
+    <string name="bonds_tap_inspect">Ketuk untuk lihat skor</string>
+    <string name="settings_account_title">Akun &amp; Paket AI</string>
+    <string name="settings_signed_in">Masuk sebagai %1$s</string>
+    <string name="settings_manage_ai">Paket AI, Eco Lite &amp; BYOK</string>
+    <string name="settings_engagement">Pembaruan, Bagikan, Nilai &amp; Log</string>
+    <string name="settings_add_widget">Tambah Widget Energi Harian</string>
+    <string name="settings_edit_chart">Edit Peta Lahir</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">Menyusun bacaan…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">%1$d kredit AI tersisa · Reset dalam %2$s</string>
+    <string name="quota_eco_active">Eco Lite aktif untuk balasan lebih cepat dan ringan.</string>
+    <string name="quota_eco_suggest">Beralih ke Eco Lite untuk menghemat kredit tersisa.</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">Paket AI</string>
+    <string name="recovery_title">Pemulihan Kredit AI</string>
+    <string name="recovery_claim_grace">Klaim +3 Kredit Bonus</string>
+    <string name="recovery_retry_eco">Coba Lagi dengan Eco Lite</string>
+    <string name="recovery_local_reflex">Gunakan Mode Lokal (Offline)</string>
+    <string name="recovery_use_byok">Gunakan kunci Gemini sendiri →</string>
+    <string name="recovery_wait">Tunggu (%1$s)</string>
+    <string name="plan_title">Paket AI &amp; BYOK</string>
+    <string name="plan_receipt">PENGGUNAAN HARI INI</string>
+    <string name="plan_eco_title">Mode Eco Lite</string>
+    <string name="plan_eco_desc">Tingkat ringan dan cepat untuk kuota harian lebih lega.</string>
+    <string name="plan_language">BAHASA RESPONS AI</string>
+    <string name="plan_byok_title">BYOK OPSIONAL (TERENKRIPSI)</string>
+    <string name="plan_byok_label">Kunci API Gemini Pribadi</string>
+    <string name="plan_test_key">Uji Kunci</string>
+    <string name="plan_testing">Menguji…</string>
+    <string name="plan_save_key">Simpan Kunci</string>
+    <string name="plan_clear_key">Hapus Kunci</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">Pembaruan v%1$s Siap</string>
+    <string name="suggest_update_body">Versi baru (v%1$s) tersedia dengan penyempurnaan dan perbaikan stabilitas.</string>
+    <string name="suggest_update_cta">Perbarui Sekarang</string>
+    <string name="suggest_update_skip">Lewati v%1$s</string>
+    <string name="suggest_rate_title">Suka dengan Astral Ink?</string>
+    <string name="suggest_rate_body">Jika bacaan ini membantu, ulasan singkat di Play Store sangat berarti bagi kami.</string>
+    <string name="suggest_rate_cta">Beri Nilai</string>
+    <string name="suggest_share_title">Bagikan Astral Ink</string>
+    <string name="suggest_share_body">Kenal seseorang yang tertarik pada Astrologi, BaZi, atau Grafologi? Ajak mereka mencoba.</string>
+    <string name="suggest_share_cta">Bagikan Aplikasi</string>
+    <string name="suggest_min_freq">Jarang muncul — maks. 2 kali per 30 hari.</string>
+    <string name="inspector_title">Pembaruan, Bagikan &amp; Log</string>
+    <string name="inspector_check_update">Perbarui</string>
+    <string name="inspector_scheduler">Penjadwal Saran</string>
+    <string name="inspector_sim_update">Simulasi Pembaruan (v1.1)</string>
+    <string name="inspector_run_check">Jalankan Pemeriksaan</string>
+    <string name="inspector_events">Log Aktivitas (%1$d)</string>
+    <string name="inspector_no_events">Belum ada aktivitas.</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">Pendukung</string>
+    <string name="support_banner_title">Bebas Iklan &amp; Independen</string>
+    <string name="support_banner_desc">Suka aplikasinya? Traktir pengembang secangkir kopi.</string>
+    <string name="support_cta">Dukung</string>
+    <string name="support_postop_title">%1$s selesai</string>
+    <string name="support_postop_desc">Dukung pengembangan independen jika ini membantu.</string>
+    <string name="support_tip_jar">Dukung</string>
+    <string name="support_milestone_title">Pencapaian: %1$d Bacaan</string>
+    <string name="support_milestone_desc">Anda telah menyelesaikan %1$d bacaan. Pertimbangkan mendukung aplikasi bebas iklan.</string>
+    <string name="support_dev_title">Dukung Pengembangan</string>
+    <string name="support_dev_desc">100% bebas iklan &amp; utamakan privasi. Dukung lewat PayPal QR, Ko-fi, atau Play Store.</string>
+    <string name="support_dev_thanks">Terima kasih telah mendukung Astral Ink! Semua pengingat telah dimatikan.</string>
+    <string name="support_buy_coffee">Traktir Kopi untuk Pengembang</string>
+    <string name="support_auto_title">Jaga Astral Ink Bebas Iklan</string>
+    <string name="support_auto_body">Anda telah menyelesaikan %1$d sesi. Dukungan sukarela menjaga fitur inti tetap bebas iklan.</string>
+    <string name="support_auto_cta">Lihat Opsi Dukungan</string>
+    <string name="support_dialog_title">Dukung Astral Ink</string>
+    <string name="support_paypal_scan">PINDAI DENGAN KAMERA ATAU PAYPAL</string>
+    <string name="support_paypal_open">Buka PayPal (%1$s)</string>
+    <string name="support_kofi_open">Buka Ko-fi</string>
+    <string name="support_play_open">Buka Play Store</string>
+    <string name="support_activate_badge">Saya Sudah Mendukung — Aktifkan Lencana</string>
+</resources>

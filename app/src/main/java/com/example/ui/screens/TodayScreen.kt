@@ -61,6 +61,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -130,9 +131,9 @@ fun TodayScreen(
     var focusQuestion by rememberSaveable { mutableStateOf("") }
     var chatInput by rememberSaveable { mutableStateOf("") }
     val presetPrompts = listOf(
-        "Career momentum & blind spots",
-        "Navigating burnout this week",
-        "Decision timing & relationships"
+        stringResource(R.string.today_preset_career),
+        stringResource(R.string.today_preset_burnout),
+        stringResource(R.string.today_preset_decisions)
     )
 
     LazyColumn(
@@ -201,7 +202,7 @@ fun TodayScreen(
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                text = "$ritualStreakDays-Day Ritual",
+                                text = stringResource(R.string.today_ritual_days, ritualStreakDays),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = IvoryInk
                             )
@@ -264,7 +265,7 @@ fun TodayScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "DAILY GUIDANCE",
+                                text = stringResource(R.string.today_daily_guidance),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ChampagneGold
                             )
@@ -382,17 +383,17 @@ fun TodayScreen(
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Personalize Your Birth Date & Hour",
+                                        text = stringResource(R.string.today_personalize_title),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = LuminousAmber
                                     )
                                     Text(
-                                        text = "Tap to enter your real birthday for exact Astrology, BaZi & Numerology.",
+                                        text = stringResource(R.string.today_personalize_desc),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MutedStarlight
                                     )
                                 }
-                                Text("Set →", style = MaterialTheme.typography.labelLarge, color = ChampagneGold)
+                                Text("${stringResource(R.string.action_set)} →", style = MaterialTheme.typography.labelLarge, color = ChampagneGold)
                             }
                         }
                     }
@@ -407,7 +408,7 @@ fun TodayScreen(
                     ) {
                         ScoreRingGauge(
                             score = bundle.dailyEnergy.overallScore,
-                            label = "Energy",
+                            label = stringResource(R.string.today_energy_label),
                             size = 108.dp
                         )
                         Column(modifier = Modifier.weight(1f)) {
@@ -429,9 +430,9 @@ fun TodayScreen(
 
                     // Biorhythm Waves
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        MetricProgressBar("Intellectual Clarity", bundle.dailyEnergy.intellectualBio, AstralViolet)
-                        MetricProgressBar("Emotional Poise", bundle.dailyEnergy.emotionalBio, RoseQuartz)
-                        MetricProgressBar("Physical Stamina", bundle.dailyEnergy.physicalBio, JadeEmerald)
+                        MetricProgressBar(stringResource(R.string.today_bio_intellectual), bundle.dailyEnergy.intellectualBio, AstralViolet)
+                        MetricProgressBar(stringResource(R.string.today_bio_emotional), bundle.dailyEnergy.emotionalBio, RoseQuartz)
+                        MetricProgressBar(stringResource(R.string.today_bio_physical), bundle.dailyEnergy.physicalBio, JadeEmerald)
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -450,7 +451,7 @@ fun TodayScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Rounded.Schedule, null, tint = ChampagneGold, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(5.dp))
-                                    Text("DEEP WORK", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                                    Text(stringResource(R.string.today_deep_work), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(bundle.dailyEnergy.deepWorkWindow, style = MaterialTheme.typography.bodySmall, color = IvoryInk)
@@ -465,7 +466,7 @@ fun TodayScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Rounded.CalendarMonth, null, tint = JadeEmerald, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(5.dp))
-                                    Text("DAY PILLAR", style = MaterialTheme.typography.labelSmall, color = JadeEmerald)
+                                    Text(stringResource(R.string.today_day_pillar), style = MaterialTheme.typography.labelSmall, color = JadeEmerald)
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Text(
@@ -474,7 +475,7 @@ fun TodayScreen(
                                     color = IvoryInk
                                 )
                                 Text(
-                                    text = "Color: ${bundle.dailyEnergy.luckyColor}",
+                                    text = stringResource(R.string.today_lucky_color, bundle.dailyEnergy.luckyColor),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MutedStarlight
                                 )
@@ -530,7 +531,7 @@ fun TodayScreen(
                                 )
                                 Spacer(Modifier.width(8.dp))
                                 Text(
-                                    text = if (isSpeakingBriefing) "Stop Voice Briefing" else "Listen to Daily Briefing (On-Device)",
+                                    text = stringResource(if (isSpeakingBriefing) R.string.today_stop_briefing else R.string.today_listen_briefing),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (isSpeakingBriefing) RoseQuartz else JadeEmerald
                                 )
@@ -549,7 +550,12 @@ fun TodayScreen(
                     ) {
                         Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = AstralViolet, modifier = Modifier.size(18.dp))
                         Text(
-                            text = "Active Transit: ${bundle.astrology.todayTransit.transitBody} ${bundle.astrology.todayTransit.aspectName} ${bundle.astrology.todayTransit.natalBody}",
+                            text = stringResource(
+                                R.string.today_active_transit,
+                                bundle.astrology.todayTransit.transitBody,
+                                bundle.astrology.todayTransit.aspectName,
+                                bundle.astrology.todayTransit.natalBody
+                            ),
                             style = MaterialTheme.typography.titleSmall,
                             color = IvoryInk
                         )
@@ -572,14 +578,14 @@ fun TodayScreen(
                     ) {
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
                         Text(
-                            text = "Cross-System AI Synthesis",
+                            text = stringResource(R.string.today_synthesis_title),
                             style = MaterialTheme.typography.headlineSmall,
                             color = LuminousAmber
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Weave your Western Astrology, BaZi Four Pillars, Tử Vi star, Numerology cycle, and Signature Graphology into one clear consultation.",
+                        text = stringResource(R.string.today_synthesis_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedStarlight
                     )
@@ -588,7 +594,7 @@ fun TodayScreen(
                     OutlinedTextField(
                         value = focusQuestion,
                         onValueChange = { if (it.length <= 300) focusQuestion = it },
-                        placeholder = { Text("Ask a crossroads question (e.g. Should I pivot roles?)") },
+                        placeholder = { Text(stringResource(R.string.today_synthesis_hint)) },
                         minLines = 2,
                         maxLines = 3,
                         modifier = Modifier
@@ -629,13 +635,13 @@ fun TodayScreen(
                     ) {
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Synthesize All 5 Systems", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.today_synthesis_cta), fontWeight = FontWeight.Bold)
                     }
                 }
                 }
 
                 AiResponseCard(
-                    title = "Holistic Cross-System Briefing",
+                    title = stringResource(R.string.today_synthesis_card_title),
                     state = synthesisState,
                     featureSource = "SYNTHESIS",
                     onRetry = { onRunSynthesis(focusQuestion) },
@@ -675,8 +681,8 @@ fun TodayScreen(
                             ) {
                                 Icon(Icons.Rounded.ChatBubbleOutline, contentDescription = null, tint = JadeEmerald, modifier = Modifier.size(19.dp))
                                 Column {
-                                    Text("Ask Your Astral Guide", style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
-                                    Text("Context-aware multi-turn chat · 8-turn memory", style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
+                                    Text(stringResource(R.string.today_chat_title), style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
+                                    Text(stringResource(R.string.today_chat_sub), style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
                                 }
                             }
                             if (chatMessages.isNotEmpty()) {
@@ -687,7 +693,7 @@ fun TodayScreen(
                                         .size(48.dp)
                                         .testTag("clear_chat_button")
                                 ) {
-                                    Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear chat", tint = MutedStarlight, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.action_clear), tint = MutedStarlight, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -699,11 +705,7 @@ fun TodayScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                listOf(
-                                    "How do I balance my Day Master today?",
-                                    "Best career focus this week?",
-                                    "What does today's transit mean for me?"
-                                ).forEach { starter ->
+                                presetPrompts.forEach { starter ->
                                     FilterChip(
                                         selected = false,
                                         onClick = { onSendChatMessage(starter) },
@@ -730,7 +732,7 @@ fun TodayScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    text = if (msg.isUser) "YOU" else "ASTRAL GUIDE",
+                                                    text = stringResource(if (msg.isUser) R.string.today_chat_you else R.string.today_chat_guide),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = if (msg.isUser) LuminousAmber else JadeEmerald
                                                 )
@@ -757,7 +759,7 @@ fun TodayScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 PulsingCosmicLoader(size = 20.dp)
-                                Text("Astral Guide is consulting your chart...", style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
+                                Text(stringResource(R.string.today_chat_thinking), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
                             }
                         }
 
@@ -770,7 +772,7 @@ fun TodayScreen(
                             OutlinedTextField(
                                 value = chatInput,
                                 onValueChange = { if (it.length <= 280) chatInput = it },
-                                placeholder = { Text("Ask a follow-up about your chart...") },
+                                placeholder = { Text(stringResource(R.string.today_chat_hint)) },
                                 singleLine = true,
                                 modifier = Modifier
                                     .weight(1f)
@@ -791,7 +793,7 @@ fun TodayScreen(
                                     .height(52.dp)
                                     .testTag("astral_chat_send_button")
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "Send chat message", modifier = Modifier.size(18.dp))
+                                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -814,15 +816,15 @@ fun TodayScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("AI Signature Studio", style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
+                            Text(stringResource(R.string.today_ink_shortcut_title), style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
                             Text(
-                                "Draw your signature to measure stroke velocity, slant, and unlock 3 Feng Shui makeover blueprints.",
+                                stringResource(R.string.today_ink_shortcut_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
                         }
                         Spacer(Modifier.width(10.dp))
-                        Text("Open →", style = MaterialTheme.typography.labelLarge, color = ChampagneGold)
+                        Text("${stringResource(R.string.action_open)} →", style = MaterialTheme.typography.labelLarge, color = ChampagneGold)
                     }
                 }
             }

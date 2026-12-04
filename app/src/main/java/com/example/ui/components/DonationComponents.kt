@@ -81,11 +81,13 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.analytics.AppEventType
 import com.example.domain.donation.DonationConfig
 import com.example.domain.donation.DonationLauncher
@@ -141,14 +143,14 @@ fun HeaderSupportAction(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Verified,
-                    contentDescription = "Active Supporter badge",
+                    contentDescription = stringResource(R.string.support_active_badge),
                     tint = JadeEmerald,
                     modifier = Modifier
                         .size(15.dp)
                         .scale(heartScale)
                 )
                 Text(
-                    text = "Active Supporter",
+                    text = stringResource(R.string.support_active_badge),
                     style = MaterialTheme.typography.labelSmall,
                     color = IvoryInk,
                     fontWeight = FontWeight.SemiBold
@@ -169,7 +171,7 @@ fun HeaderSupportAction(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Rounded.Coffee,
-                    contentDescription = "Support indie development",
+                    contentDescription = stringResource(R.string.support_dev_title),
                     tint = RoseQuartz,
                     modifier = Modifier
                         .size(19.dp)
@@ -227,12 +229,12 @@ fun HomeDonationBanner(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Calm, Offline-Ready & 100% Ad-Free",
+                        text = stringResource(R.string.support_banner_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = IvoryInk
                     )
                     Text(
-                        text = "Enjoying your cosmic clarity? Buy the indie developer a coffee.",
+                        text = stringResource(R.string.support_banner_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MutedStarlight
                     )
@@ -248,7 +250,7 @@ fun HomeDonationBanner(
                         .heightIn(min = 48.dp)
                         .testTag("home_donation_banner_cta")
                 ) {
-                    Text("Support", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.support_cta), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
                 IconButton(
                     onClick = onDismiss,
@@ -258,7 +260,7 @@ fun HomeDonationBanner(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Dismiss support banner for 14 days",
+                        contentDescription = stringResource(R.string.action_close),
                         tint = MutedStarlight,
                         modifier = Modifier.size(18.dp)
                     )
@@ -308,12 +310,12 @@ fun PostOperationSupportCard(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "$taskLabel completed!",
+                        text = stringResource(R.string.support_postop_title, taskLabel),
                         style = MaterialTheme.typography.labelMedium,
                         color = LuminousAmber
                     )
                     Text(
-                        text = "Buy the dev a coffee if this reading helped your day.",
+                        text = stringResource(R.string.support_postop_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = IvoryInk.copy(alpha = 0.88f)
                     )
@@ -324,7 +326,7 @@ fun PostOperationSupportCard(
                         .heightIn(min = 48.dp)
                         .testTag("post_op_support_cta")
                 ) {
-                    Text("Tip Jar", color = ChampagneGold, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.support_tip_jar), color = ChampagneGold, fontWeight = FontWeight.Bold)
                 }
                 IconButton(
                     onClick = onDismiss,
@@ -334,7 +336,7 @@ fun PostOperationSupportCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Dismiss post-task tip suggestion",
+                        contentDescription = stringResource(R.string.action_close),
                         tint = MutedStarlight,
                         modifier = Modifier.size(16.dp)
                     )
@@ -389,7 +391,7 @@ fun MilestoneCelebrationCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Milestone: $count Readings Completed!",
+                            text = stringResource(R.string.support_milestone_title, count),
                             style = MaterialTheme.typography.titleSmall,
                             color = JadeEmerald
                         )
@@ -400,11 +402,11 @@ fun MilestoneCelebrationCard(
                             .size(48.dp)
                             .testTag("milestone_dismiss_button")
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close milestone", tint = MutedStarlight, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), tint = MutedStarlight, modifier = Modifier.size(18.dp))
                     }
                 }
                 Text(
-                    text = "You've completed $count cosmic insights with Astral Ink. Consider supporting independent, ad-free development.",
+                    text = stringResource(R.string.support_milestone_desc, count),
                     style = MaterialTheme.typography.bodySmall,
                     color = IvoryInk.copy(alpha = 0.9f)
                 )
@@ -419,13 +421,13 @@ fun MilestoneCelebrationCard(
                     ) {
                         Icon(Icons.Rounded.Coffee, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Support Development", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.support_dev_title), fontWeight = FontWeight.Bold)
                     }
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("Keep Exploring", color = MutedStarlight)
+                        Text(stringResource(R.string.action_later), color = MutedStarlight)
                     }
                 }
             }
@@ -463,7 +465,7 @@ fun SettingsSupportDevelopmentCard(
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
-                    text = "Support Development",
+                    text = stringResource(R.string.support_dev_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = LuminousAmber
                 )
@@ -477,7 +479,7 @@ fun SettingsSupportDevelopmentCard(
                 )
             ) {
                 Text(
-                    text = if (isActiveSupporter) "Active Supporter" else "Ad-Free & Indie",
+                    text = if (isActiveSupporter) stringResource(R.string.support_active_badge) else stringResource(R.string.support_banner_title),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isActiveSupporter) JadeEmerald else ChampagneGold,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -488,9 +490,9 @@ fun SettingsSupportDevelopmentCard(
         Spacer(Modifier.height(6.dp))
         Text(
             text = if (isActiveSupporter) {
-                "Thank you for backing Astral Ink${if (supporterChannel.isNotBlank()) " via $supporterChannel" else ""}! All promotional banners and reminder popups are permanently muted."
+                stringResource(R.string.support_dev_thanks)
             } else {
-                "Astral Ink is 100% ad-free, respects your privacy, and avoids paywalls for core readings. If it brings clarity to your days, you can tip via PayPal QR, Ko-fi, or Google Play."
+                stringResource(R.string.support_dev_desc)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MutedStarlight
@@ -507,7 +509,7 @@ fun SettingsSupportDevelopmentCard(
             Icon(Icons.Rounded.Coffee, null, tint = RoseQuartz, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(
-                text = if (isActiveSupporter) "View Supporter Channels & QR" else "Buy the Developer a Coffee",
+                text = if (isActiveSupporter) stringResource(R.string.support_auto_cta) else stringResource(R.string.support_buy_coffee),
                 color = IvoryInk
             )
         }
@@ -546,7 +548,7 @@ fun DonationAutoPromptDialog(
                     )
                 }
                 Text(
-                    text = "Keep Astral Ink Indie & Ad-Free",
+                    text = stringResource(R.string.support_auto_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = IvoryInk
                 )
@@ -555,14 +557,9 @@ fun DonationAutoPromptDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "You've completed $totalOperations insightful sessions in Astral Ink. Because we never run ads or sell chart data, voluntary community tips help keep core astrology, BaZi, and AI features sustainable.",
+                    text = stringResource(R.string.support_auto_body, totalOperations),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MutedStarlight
-                )
-                Text(
-                    text = "This nudge won't return for at least 30 days if dismissed.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ChampagneGold.copy(alpha = 0.85f)
                 )
             }
         },
@@ -580,7 +577,7 @@ fun DonationAutoPromptDialog(
                         .heightIn(min = 48.dp)
                         .testTag("donation_auto_prompt_accept")
                 ) {
-                    Text("View PayPal QR, Ko-fi & Play Options", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.support_auto_cta), fontWeight = FontWeight.Bold)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -593,7 +590,7 @@ fun DonationAutoPromptDialog(
                             .heightIn(min = 48.dp)
                             .testTag("donation_auto_prompt_opt_out")
                     ) {
-                        Text("Don't ask again", style = MaterialTheme.typography.labelMedium, color = MutedStarlight)
+                        Text(stringResource(R.string.action_dont_ask), style = MaterialTheme.typography.labelMedium, color = MutedStarlight)
                     }
                     TextButton(
                         onClick = onDismissLater,
@@ -601,7 +598,7 @@ fun DonationAutoPromptDialog(
                             .heightIn(min = 48.dp)
                             .testTag("donation_auto_prompt_later")
                     ) {
-                        Text("Maybe Later", style = MaterialTheme.typography.labelLarge, color = LuminousAmber)
+                        Text(stringResource(R.string.action_later), style = MaterialTheme.typography.labelLarge, color = LuminousAmber)
                     }
                 }
             }
@@ -670,7 +667,7 @@ fun DonationDialog(
                         modifier = Modifier.size(22.dp)
                     )
                     Text(
-                        text = if (isActiveSupporter) "Active Supporter" else "Support Astral Ink",
+                        text = if (isActiveSupporter) stringResource(R.string.support_active_badge) else stringResource(R.string.support_dialog_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = LuminousAmber
                     )
@@ -679,7 +676,7 @@ fun DonationDialog(
                     onClick = onDismiss,
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close support dialog", tint = MutedStarlight)
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), tint = MutedStarlight)
                 }
             }
         },
@@ -705,7 +702,7 @@ fun DonationDialog(
                         ) {
                             Icon(Icons.Rounded.CheckCircle, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
                             Text(
-                                text = "Supporter badge active${if (supporterChannel.isNotBlank()) " ($supporterChannel)" else ""}. Promotional prompts are disabled.",
+                                text = stringResource(R.string.support_dev_thanks),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = IvoryInk
                             )
@@ -823,7 +820,7 @@ fun DonationDialog(
                                 ) {
                                     Icon(Icons.Rounded.QrCode2, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
                                     Text(
-                                        text = "SCAN WITH CAMERA OR PAYPAL APP",
+                                        text = stringResource(R.string.support_paypal_scan),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = ChampagneGold
                                     )
@@ -916,7 +913,7 @@ fun DonationDialog(
                                     Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        text = "Open PayPal (${selectedPreset.label})",
+                                        text = stringResource(R.string.support_paypal_open, selectedPreset.label),
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -997,7 +994,7 @@ fun DonationDialog(
                                 ) {
                                     Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Buy a Coffee on Ko-fi", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.support_kofi_open), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1043,7 +1040,7 @@ fun DonationDialog(
                                 ) {
                                     Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Open Google Play Listing", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.support_play_open), fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1090,7 +1087,7 @@ fun DonationDialog(
                     ) {
                         Icon(Icons.Rounded.Verified, null, tint = JadeEmerald, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("I Supported — Activate Supporter Badge", color = JadeEmerald)
+                        Text(stringResource(R.string.support_activate_badge), color = JadeEmerald)
                     }
                 }
             }
@@ -1100,7 +1097,7 @@ fun DonationDialog(
                 onClick = onDismiss,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Done", color = ChampagneGold)
+                Text(stringResource(R.string.action_done), color = ChampagneGold)
             }
         }
     )

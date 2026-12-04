@@ -127,10 +127,10 @@ fun BondsScreen(
     ) {
         item {
             Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
-                Text("SYNASTRY & TEAM DYNAMICS", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
-                Text("Multi-Layer Bonds", style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
+                Text(stringResource(R.string.bonds_kicker), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                Text(stringResource(R.string.bonds_title), style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
                 Text(
-                    text = "Cross-check Western Astrology, Eastern BaZi elements, and Numerology for partners, co-founders, friends, or family.",
+                    text = stringResource(R.string.bonds_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedStarlight
                 )
@@ -143,7 +143,7 @@ fun BondsScreen(
                 OutlinedTextField(
                     value = partnerName,
                     onValueChange = { if (it.length <= 80) partnerName = it },
-                    label = { Text("Other Person's Name") },
+                    label = { Text(stringResource(R.string.bonds_partner_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("bond_partner_name_input")
                 )
@@ -152,7 +152,7 @@ fun BondsScreen(
                     OutlinedTextField(
                         value = yearStr,
                         onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
-                        label = { Text("Birth Year") },
+                        label = { Text(stringResource(R.string.label_year)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("bond_year_input")
@@ -160,7 +160,7 @@ fun BondsScreen(
                     OutlinedTextField(
                         value = monthStr,
                         onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
-                        label = { Text("Mon") },
+                        label = { Text(stringResource(R.string.label_month)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bond_month_input")
@@ -168,7 +168,7 @@ fun BondsScreen(
                     OutlinedTextField(
                         value = dayStr,
                         onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
-                        label = { Text("Day") },
+                        label = { Text(stringResource(R.string.label_day)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bond_day_input")
@@ -202,10 +202,10 @@ fun BondsScreen(
                         val m = monthStr.toIntOrNull()
                         val d = dayStr.toIntOrNull()
                         when {
-                            partnerName.isBlank() -> validationError = "Enter their name first."
-                            y == null || y !in 1900..2100 -> validationError = "Birth year must be 1900–2100."
-                            m == null || m !in 1..12 -> validationError = "Month must be 1–12."
-                            d == null || d !in 1..maxDaysInMonth(y, m) -> validationError = "Day must be 1–${maxDaysInMonth(y, m)} for month $m."
+                            partnerName.isBlank() -> validationError = context.getString(R.string.err_enter_name)
+                            y == null || y !in 1900..2100 -> validationError = context.getString(R.string.err_invalid_year)
+                            m == null || m !in 1..12 -> validationError = context.getString(R.string.err_invalid_month)
+                            d == null || d !in 1..maxDaysInMonth(y, m) -> validationError = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
                             else -> {
                                 validationError = null
                                 onEvaluateBond(partnerName.trim(), y, m, d, selectedBond, true)
@@ -224,7 +224,7 @@ fun BondsScreen(
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Evaluate & Synthesize Bond", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.bonds_evaluate), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -240,7 +240,7 @@ fun BondsScreen(
                     ) {
                         ScoreRingGauge(
                             score = activeBond.overallScore,
-                            label = "Harmony",
+                            label = stringResource(R.string.bonds_harmony),
                             size = 104.dp,
                             accentColor = RoseQuartz
                         )
@@ -257,9 +257,9 @@ fun BondsScreen(
 
                     Spacer(Modifier.height(14.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MetricProgressBar("Western Astrology Synastry", activeBond.astrologyScore, AstralViolet)
-                        MetricProgressBar("Eastern BaZi & Zodiac", activeBond.baziScore, JadeEmerald)
-                        MetricProgressBar("Numerology Synergy", activeBond.numerologyScore, ChampagneGold)
+                        MetricProgressBar(stringResource(R.string.charts_tab_astro), activeBond.astrologyScore, AstralViolet)
+                        MetricProgressBar(stringResource(R.string.charts_tab_bazi), activeBond.baziScore, JadeEmerald)
+                        MetricProgressBar(stringResource(R.string.charts_tab_num), activeBond.numerologyScore, ChampagneGold)
                     }
 
                     Spacer(Modifier.height(12.dp))
@@ -288,7 +288,7 @@ fun BondsScreen(
                     ) {
                         Icon(Icons.Rounded.Share, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Share 1080×1350 Aura Card")
+                        Text(stringResource(R.string.bonds_share_aura))
                     }
                 }
             }
@@ -296,7 +296,7 @@ fun BondsScreen(
             item {
                 Box(modifier = Modifier.widthIn(max = 620.dp)) {
                     AiResponseCard(
-                        title = "Relationship & Communication Playbook",
+                        title = stringResource(R.string.bonds_playbook_title),
                         state = bondAiState,
                         featureSource = "COMPATIBILITY",
                         onRetry = {
@@ -311,7 +311,7 @@ fun BondsScreen(
                                 context = context,
                                 modeTitle = "${activeBond.bondType.label} Playbook",
                                 drawnSummary = "$userName × ${activeBond.partnerName} · ${activeBond.overallScore}% ${activeBond.resonanceTitle}",
-                                question = "Multi-Layer Relationship Harmony",
+                                question = context.getString(R.string.bonds_playbook_title),
                                 excerpt = text
                             )
                             onCardShared()
@@ -321,7 +321,7 @@ fun BondsScreen(
                         Spacer(Modifier.height(10.dp))
                         PostOperationSupportCard(
                             visible = showPostOpSupportCard,
-                            taskLabel = "Compatibility Playbook",
+                            taskLabel = stringResource(R.string.bonds_playbook_title),
                             onSupportClick = onOpenDonationDialog,
                             onDismiss = onDismissPostOpSupport
                         )
@@ -333,16 +333,16 @@ fun BondsScreen(
         // Saved Compatibility Bonds
         item {
             Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
-                Text("SAVED COMPATIBILITY PROFILES", style = MaterialTheme.typography.labelMedium, color = MutedStarlight)
+                Text(stringResource(R.string.bonds_saved), style = MaterialTheme.typography.labelMedium, color = MutedStarlight)
                 Spacer(Modifier.height(8.dp))
                 when (historyState) {
-                    DataUiState.Loading -> Text("Loading saved bonds...", style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
+                    DataUiState.Loading -> Text(stringResource(R.string.loading_short), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
                     is DataUiState.Error -> Text(historyState.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     is DataUiState.Success -> {
                         if (historyState.data.isEmpty()) {
                             CelestialCard {
                                 Text(
-                                    text = "No saved bonds yet. Compare your chart with a partner or co-founder above.",
+                                    text = stringResource(R.string.bonds_empty),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedStarlight
                                 )
@@ -384,7 +384,7 @@ fun BondsScreen(
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Rounded.DeleteOutline,
-                                                            contentDescription = "Delete saved bond",
+                                                            contentDescription = stringResource(R.string.action_delete),
                                                             tint = MutedStarlight,
                                                             modifier = Modifier.size(20.dp)
                                                         )
@@ -392,13 +392,13 @@ fun BondsScreen(
                                                 }
                                             }
                                             Text(
-                                                text = "${bond.bondType} · ${bond.resonanceTitle} · Astro ${bond.astrologyScore}% · BaZi ${bond.baziScore}% · Num ${bond.numerologyScore}%",
+                                                text = "${bond.bondType} · ${bond.resonanceTitle} · ${bond.astrologyScore}% / ${bond.baziScore}% / ${bond.numerologyScore}%",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MutedStarlight
                                             )
                                             Spacer(Modifier.height(4.dp))
                                             Text(
-                                                text = "Tap to inspect scorecard & share Aura Card",
+                                                text = stringResource(R.string.bonds_tap_inspect),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = ChampagneGold.copy(alpha = 0.85f)
                                             )
@@ -422,19 +422,19 @@ fun BondsScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Shield, null, tint = ChampagneGold, modifier = Modifier.size(18.dp))
-                        Text("Account, AI Plan & BYOK", style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
+                        Text(stringResource(R.string.settings_account_title), style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
                     }
                     QuotaStatusPill(quota = quota, onClick = onOpenAiPlan)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Signed in as ${userEmail ?: userName}",
+                    text = stringResource(R.string.settings_signed_in, userEmail ?: userName),
                     style = MaterialTheme.typography.bodySmall,
                     color = IvoryInk
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Today's Value Receipt: ${quota.valueReceiptSummary()} · Resets in ${quota.resetCountdownLabel()}",
+                    text = "${quota.valueReceiptSummary()} · ${quota.resetCountdownLabel()}",
                     style = MaterialTheme.typography.labelSmall,
                     color = JadeEmerald
                 )
@@ -446,7 +446,7 @@ fun BondsScreen(
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Manage AI Plan, Eco Lite & Optional BYOK", color = LuminousAmber)
+                    Text(stringResource(R.string.settings_manage_ai), color = LuminousAmber)
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
@@ -456,7 +456,7 @@ fun BondsScreen(
                 ) {
                     Icon(Icons.Rounded.Analytics, null, tint = JadeEmerald, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Updates, Share, Rate & Event Log", color = IvoryInk)
+                    Text(stringResource(R.string.settings_engagement), color = IvoryInk)
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -482,7 +482,7 @@ fun BondsScreen(
                 ) {
                     Icon(Icons.Rounded.Widgets, null, tint = ChampagneGold, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Add Daily Energy Home Widget (Offline)", color = LuminousAmber)
+                    Text(stringResource(R.string.settings_add_widget), color = LuminousAmber)
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(
@@ -495,7 +495,7 @@ fun BondsScreen(
                     ) {
                         Icon(Icons.Rounded.Edit, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Edit Birth Chart")
+                        Text(stringResource(R.string.settings_edit_chart))
                     }
                     OutlinedButton(
                         onClick = onSignOut,

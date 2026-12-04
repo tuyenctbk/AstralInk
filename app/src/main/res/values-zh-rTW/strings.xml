@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">占星、八字、生命靈數、筆跡與易經塔羅</string>
+    <string name="nav_today">今日</string>
+    <string name="nav_charts">命盤</string>
+    <string name="nav_ink">簽名</string>
+    <string name="nav_oracle">神諭</string>
+    <string name="nav_bond">合盤</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">使用 Google 繼續</string>
+    <string name="sign_out">登出</string>
+    <string name="action_close">關閉</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_done">完成</string>
+    <string name="action_save">儲存</string>
+    <string name="action_retry">重試</string>
+    <string name="action_share">分享</string>
+    <string name="action_report">檢舉</string>
+    <string name="action_later">稍後</string>
+    <string name="action_dont_ask">不再詢問</string>
+    <string name="action_undo">復原</string>
+    <string name="action_clear">清除</string>
+    <string name="action_stop">停止</string>
+    <string name="action_listen">收聽</string>
+    <string name="action_open">開啟</string>
+    <string name="action_set">設定</string>
+    <string name="action_edit_birth">修改生辰</string>
+    <string name="action_delete">刪除</string>
+    <string name="label_name">姓名</string>
+    <string name="label_year">年</string>
+    <string name="label_month">月</string>
+    <string name="label_day">日</string>
+    <string name="label_hour">出生時辰 (0–23)</string>
+    <string name="loading_short">載入中…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">僅供自我反思與娛樂參考，非醫療、法律或財務建議。</string>
+    <string name="ai_privacy_notice">AI 解讀會透過 Firebase AI Logic 將命盤摘要、簽名影像/指標或問題傳送至 Gemini，伺服器不會儲存任何簽名。</string>
+    <string name="flag_ai_content">回報 AI 內容</string>
+    <string name="flag_ai_thanks">感謝回報，已記錄審核。</string>
+    <string name="flag_ai_subtitle">協助我們維持理性且安全的解讀體驗。</string>
+    <string name="flag_reason_inaccurate">不準確或幫助有限</string>
+    <string name="flag_reason_inappropriate">用語不當</string>
+    <string name="flag_reason_alarmist">語氣危言聳聽或宿命論</string>
+    <string name="flag_reason_other">其他安全疑慮</string>
+    <string name="flag_submit">提交回報</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Astral 每日能量</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · 每日能量</string>
+    <string name="widget_daily_energy_description">離線每日能量分數、八字日柱、幸運色與專注時段。</string>
+    <string name="widget_refresh_desc">重新整理每日能量小工具</string>
+    <string name="widget_pin_confirm">確認將 Astral 每日能量固定到主畫面。</string>
+    <string name="widget_pin_manual">長按主畫面 → 小工具 → Astral 每日能量。</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">自我探索套件</string>
+    <string name="auth_subtitle">西方占星、東方八字、生命靈數、簽名筆跡與易經塔羅，齊聚一處靜謐空間。</string>
+    <string name="auth_pill_astro">占星與八字</string>
+    <string name="auth_pill_ink">簽名工坊</string>
+    <string name="auth_pill_oracle">塔羅與易經</string>
+    <string name="auth_privacy_title">隱私與說明</string>
+    <string name="profile_setup_title">設定出生星盤</string>
+    <string name="profile_edit_title">編輯出生檔案</string>
+    <string name="profile_setup_desc">輸入出生日期與時辰以校準占星、八字與生命靈數。</string>
+    <string name="profile_edit_desc">僅於本機用於占星、八字與生命靈數排盤。</string>
+    <string name="profile_explore_demo">先體驗範例</string>
+    <string name="err_enter_name">請先輸入姓名。</string>
+    <string name="err_invalid_year">年份須在 1900–2100 之間。</string>
+    <string name="err_invalid_month">月份須在 1–12 之間。</string>
+    <string name="err_invalid_day">日期須在 1–%1$d 之間。</string>
+    <string name="err_invalid_hour">小時須在 0–23 之間。</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">連續 %1$d 天儀式</string>
+    <string name="today_daily_guidance">今日指引</string>
+    <string name="today_personalize_title">設定您的出生日期與時辰</string>
+    <string name="today_personalize_desc">點選即可精準排盤占星、八字與靈數。</string>
+    <string name="today_energy_label">能量</string>
+    <string name="today_bio_intellectual">智力</string>
+    <string name="today_bio_emotional">情緒</string>
+    <string name="today_bio_physical">體力</string>
+    <string name="today_deep_work">深度專注</string>
+    <string name="today_day_pillar">今日日柱</string>
+    <string name="today_lucky_color">幸運色：%1$s</string>
+    <string name="today_listen_briefing">收聽簡報</string>
+    <string name="today_stop_briefing">停止播報</string>
+    <string name="today_active_transit">行運：%1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">多體系 AI 綜合解讀</string>
+    <string name="today_synthesis_desc">結合占星、八字、靈數與簽名筆跡，一次完整解析。</string>
+    <string name="today_synthesis_hint">輸入你正面臨的抉擇…</string>
+    <string name="today_synthesis_cta">綜合 5 大體系</string>
+    <string name="today_synthesis_card_title">全局簡報</string>
+    <string name="today_preset_career">事業動能</string>
+    <string name="today_preset_burnout">預防倦怠</string>
+    <string name="today_preset_decisions">決策時機</string>
+    <string name="today_chat_title">星象嚮導</string>
+    <string name="today_chat_sub">結合命盤對話 · 8 輪記憶</string>
+    <string name="today_chat_you">你</string>
+    <string name="today_chat_guide">嚮導</string>
+    <string name="today_chat_thinking">正在查閱命盤…</string>
+    <string name="today_chat_hint">繼續提問…</string>
+    <string name="today_ink_shortcut_title">簽名工坊</string>
+    <string name="today_ink_shortcut_desc">分析筆畫走勢與風水簽名優化。</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">精準排盤</string>
+    <string name="charts_title">多體系人生藍圖</string>
+    <string name="charts_tab_astro">占星</string>
+    <string name="charts_tab_bazi">八字與紫微</string>
+    <string name="charts_tab_compass">羅盤</string>
+    <string name="charts_tab_num">生命靈數</string>
+    <string name="charts_tab_matrix">體系</string>
+    <string name="charts_natal_wheel">本命星盤</string>
+    <string name="charts_wheel_legend">金：太陽 · 玉：月亮 · 粉：上升</string>
+    <string name="charts_sun">太陽</string>
+    <string name="charts_moon">月亮</string>
+    <string name="charts_rising">上升</string>
+    <string name="charts_planets">行星落點</string>
+    <string name="charts_elements">四元素平衡</string>
+    <string name="charts_bazi_title">四柱八字</string>
+    <string name="charts_five_elements">五行分佈</string>
+    <string name="charts_tuvi_title">紫微斗數與風水命卦</string>
+    <string name="charts_num_title">生命靈數檔案</string>
+    <string name="charts_cycles_title">個人流年週期</string>
+    <string name="charts_matrix_title">5 體系協同策略</string>
+    <string name="compass_title">風水羅盤</string>
+    <string name="compass_desc">平放手機並緩慢旋轉，翡翠色標示本命吉方。</string>
+    <string name="compass_no_sensor">未偵測到磁力計，下方顯示您的八方命卦圖。</string>
+    <string name="compass_calibrate">以 8 字形晃動手機進行校準。</string>
+    <string name="compass_auspicious_title">四大吉方</string>
+    <string name="compass_facing">朝向 %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">AI 筆跡學</string>
+    <string name="ink_title">簽名工坊</string>
+    <string name="ink_desc">自然簽名即可測算筆速、傾角與風水優化建議。</string>
+    <string name="ink_canvas_title">簽名畫板</string>
+    <string name="ink_practice_mode">臨摹：%1$s</string>
+    <string name="ink_hide_guide">隱藏字帖</string>
+    <string name="ink_hint_draw">在此手寫您的簽名</string>
+    <string name="ink_hint_trace">沿翡翠色參考線臨摹</string>
+    <string name="ink_strokes">筆畫數</string>
+    <string name="ink_slant">傾角</string>
+    <string name="ink_velocity">筆速</string>
+    <string name="ink_practice_match">契合度</string>
+    <string name="ink_analyze_cta">分析簽名</string>
+    <string name="ink_analyzing">正在分析筆畫…</string>
+    <string name="ink_archetype">領導氣質</string>
+    <string name="ink_big_five">大五人格</string>
+    <string name="ink_energy_leaks">筆勢耗散點</string>
+    <string name="ink_share_card">分享卡片</string>
+    <string name="ink_makeovers">優化設計方案</string>
+    <string name="ink_practice_overlay">臨摹引導</string>
+    <string name="ink_guide_active">引導已開啟</string>
+    <string name="ink_recent">最近紀錄</string>
+    <string name="ink_empty">尚無已儲存的分析紀錄。</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">決策神諭</string>
+    <string name="oracle_title">塔羅與易經</string>
+    <string name="oracle_tab_tarot">塔羅</string>
+    <string name="oracle_tab_iching">易經</string>
+    <string name="oracle_tab_dreams">解夢</string>
+    <string name="oracle_tab_talisman">靈符</string>
+    <string name="oracle_tab_journal">日誌</string>
+    <string name="oracle_dilemma_title">你的問題</string>
+    <string name="oracle_dilemma_hint">描述你正在權衡的決定…</string>
+    <string name="oracle_tarot_title">三張大阿卡納牌陣</string>
+    <string name="oracle_draw_cards">抽取 3 張牌</string>
+    <string name="oracle_redraw">重新抽牌</string>
+    <string name="oracle_tap_flip">輕觸任意牌面翻開</string>
+    <string name="oracle_interpret_tarot">解讀牌陣</string>
+    <string name="oracle_tarot_card_title">塔羅啟示</string>
+    <string name="oracle_iching_shake">搖一搖或輕觸起卦</string>
+    <string name="oracle_iching_lines">爻數：%1$d / 6</string>
+    <string name="oracle_iching_hint">搖動手機或點擊下方起卦</string>
+    <string name="oracle_cast_line">起第 %1$d 爻</string>
+    <string name="oracle_new_cast">重新起卦</string>
+    <string name="oracle_instant_cast">一鍵六爻</string>
+    <string name="oracle_interpret_iching">解讀卦象</string>
+    <string name="oracle_iching_card_title">易經建言</string>
+    <string name="oracle_dream_title">夢境解析</string>
+    <string name="oracle_dream_sub">本機語音 · 榮格與八字</string>
+    <string name="oracle_dictate">語音輸入</string>
+    <string name="oracle_dream_hint">說出或寫下你的夢境…</string>
+    <string name="oracle_waking_mood">醒後情緒</string>
+    <string name="oracle_decode_dream">解析夢境</string>
+    <string name="oracle_dream_card_title">夢境啟示</string>
+    <string name="oracle_journal_empty">你的日誌還是空的。</string>
+    <string name="oracle_journal_empty_filter">此分類下尚無紀錄。</string>
+    <string name="oracle_tap_expand">點選展開全文</string>
+    <string name="talisman_kicker">BYOK 藝術工坊</string>
+    <string name="talisman_title">專屬視覺靈符</string>
+    <string name="talisman_intention">心願主題</string>
+    <string name="talisman_style">藝術風格</string>
+    <string name="talisman_byok_title">使用個人 Gemini 金鑰解鎖</string>
+    <string name="talisman_byok_desc">直接透過本機加密的個人金鑰執行，讓應用程式維持無廣告。</string>
+    <string name="talisman_config_byok">設定 BYOK 金鑰</string>
+    <string name="talisman_generate">產生靈符</string>
+    <string name="talisman_generating">正在繪製作品…</string>
+    <string name="talisman_share">分享作品</string>
+    <string name="talisman_check_key">檢查 API 金鑰</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">關係合盤</string>
+    <string name="bonds_title">多層關係契合</string>
+    <string name="bonds_desc">綜合對比占星、八字與生命靈數的關係契合度。</string>
+    <string name="bonds_partner_name">對方姓名</string>
+    <string name="bonds_evaluate">評估契合度</string>
+    <string name="bonds_harmony">和諧度</string>
+    <string name="bonds_share_aura">分享光環卡</string>
+    <string name="bonds_playbook_title">相處指南</string>
+    <string name="bonds_saved">已儲存合盤</string>
+    <string name="bonds_empty">尚無儲存的合盤紀錄。</string>
+    <string name="bonds_tap_inspect">點選查看詳情與卡片</string>
+    <string name="settings_account_title">帳戶與 AI 方案</string>
+    <string name="settings_signed_in">已登入：%1$s</string>
+    <string name="settings_manage_ai">AI 方案、Eco Lite 與 BYOK</string>
+    <string name="settings_engagement">更新、分享、評分與日誌</string>
+    <string name="settings_add_widget">新增每日能量小工具</string>
+    <string name="settings_edit_chart">修改出生星盤</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">正在產生解讀…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">剩餘 %1$d 次 AI 額度 · %2$s 後重置</string>
+    <string name="quota_eco_active">已開啟 Eco Lite，回應更快速輕量。</string>
+    <string name="quota_eco_suggest">切換 Eco Lite 可延長剩餘額度使用。</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">AI 方案</string>
+    <string name="recovery_title">AI 額度恢復</string>
+    <string name="recovery_claim_grace">領取 +3 次贈額</string>
+    <string name="recovery_retry_eco">用 Eco Lite 重試</string>
+    <string name="recovery_local_reflex">使用本機解讀（離線）</string>
+    <string name="recovery_use_byok">使用個人 Gemini 金鑰 →</string>
+    <string name="recovery_wait">等待 (%1$s)</string>
+    <string name="plan_title">AI 方案與 BYOK</string>
+    <string name="plan_receipt">今日用量</string>
+    <string name="plan_eco_title">Eco Lite 模式</string>
+    <string name="plan_eco_desc">更輕量迅速的層級，提供更高日常餘量。</string>
+    <string name="plan_language">AI 回覆語言</string>
+    <string name="plan_byok_title">選用 BYOK（本機加密）</string>
+    <string name="plan_byok_label">個人 Gemini API 金鑰</string>
+    <string name="plan_test_key">測試金鑰</string>
+    <string name="plan_testing">測試中…</string>
+    <string name="plan_save_key">儲存金鑰</string>
+    <string name="plan_clear_key">清除金鑰</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">新版本 v%1$s 已就緒</string>
+    <string name="suggest_update_body">新版本 (v%1$s) 已發布，包含體驗優化與穩定性修正。</string>
+    <string name="suggest_update_cta">立即更新</string>
+    <string name="suggest_update_skip">略過 v%1$s</string>
+    <string name="suggest_rate_title">喜歡 Astral Ink 嗎？</string>
+    <string name="suggest_rate_body">如果這些解讀帶給你清晰的啟發，歡迎在 Play 商店留下一則簡短評價。</string>
+    <string name="suggest_rate_cta">前往評分</string>
+    <string name="suggest_share_title">分享 Astral Ink</string>
+    <string name="suggest_share_body">身邊有對占星、八字或筆跡學有興趣的朋友嗎？邀請他們一起體驗。</string>
+    <string name="suggest_share_cta">分享應用程式</string>
+    <string name="suggest_min_freq">極低頻率提示 — 每 30 天最多 2 次。</string>
+    <string name="inspector_title">更新、分享與日誌</string>
+    <string name="inspector_check_update">檢查更新</string>
+    <string name="inspector_scheduler">彈窗排程器</string>
+    <string name="inspector_sim_update">模擬更新 (v1.1)</string>
+    <string name="inspector_run_check">執行排程檢測</string>
+    <string name="inspector_events">事件日誌 (%1$d)</string>
+    <string name="inspector_no_events">尚無事件紀錄。</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">支持者</string>
+    <string name="support_banner_title">無廣告 · 獨立開發</string>
+    <string name="support_banner_desc">喜歡這款應用嗎？請開發者喝杯咖啡。</string>
+    <string name="support_cta">支持</string>
+    <string name="support_postop_title">%1$s 已完成</string>
+    <string name="support_postop_desc">如果對你有幫助，歡迎支持獨立開發。</string>
+    <string name="support_tip_jar">贊助</string>
+    <string name="support_milestone_title">里程碑：已完成 %1$d 次解讀</string>
+    <string name="support_milestone_desc">你已完成 %1$d 次解讀，歡迎支持無廣告獨立開發。</string>
+    <string name="support_dev_title">支持開發</string>
+    <string name="support_dev_desc">100% 無廣告且重視隱私。可透過 PayPal QR、Ko-fi 或 Play 商店支持。</string>
+    <string name="support_dev_thanks">感謝支持 Astral Ink！所有提示橫幅已永久靜音。</string>
+    <string name="support_buy_coffee">請開發者喝杯咖啡</string>
+    <string name="support_auto_title">讓 Astral Ink 維持無廣告</string>
+    <string name="support_auto_body">你已完成 %1$d 次體驗。自願支持可協助我們持續提供無廣告的核心功能。</string>
+    <string name="support_auto_cta">查看支持方式</string>
+    <string name="support_dialog_title">支持 Astral Ink</string>
+    <string name="support_paypal_scan">使用相機或 PAYPAL 掃碼</string>
+    <string name="support_paypal_open">開啟 PayPal (%1$s)</string>
+    <string name="support_kofi_open">開啟 Ko-fi</string>
+    <string name="support_play_open">開啟 Play 商店</string>
+    <string name="support_activate_badge">我已支持 — 啟用徽章</string>
+</resources>

@@ -779,7 +779,7 @@ fun AiResponseCard(
                             color = LuminousAmber
                         )
                         Text(
-                            text = "Synthesizing across your active systems...",
+                            text = stringResource(R.string.ai_synthesizing),
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStarlight
                         )
@@ -873,13 +873,13 @@ fun AiResponseCard(
                         ) {
                             Icon(
                                 imageVector = if (isSpeakingThis) Icons.Rounded.StopCircle else Icons.Rounded.VolumeUp,
-                                contentDescription = if (isSpeakingThis) "Stop reading aloud" else "Listen to reading",
+                                contentDescription = stringResource(if (isSpeakingThis) R.string.action_stop else R.string.action_listen),
                                 tint = if (isSpeakingThis) RoseQuartz else JadeEmerald,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (isSpeakingThis) "Stop" else "Listen",
+                                text = stringResource(if (isSpeakingThis) R.string.action_stop else R.string.action_listen),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isSpeakingThis) RoseQuartz else JadeEmerald
                             )
@@ -892,13 +892,13 @@ fun AiResponseCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Share,
-                                contentDescription = "Share reflection card",
+                                contentDescription = stringResource(R.string.action_share),
                                 tint = ChampagneGold,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Share",
+                                text = stringResource(R.string.action_share),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ChampagneGold
                             )
@@ -916,7 +916,7 @@ fun AiResponseCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Report",
+                            text = stringResource(R.string.action_report),
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedStarlight
                         )
@@ -959,7 +959,7 @@ fun AiResponseCard(
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Retry Synthesis")
+                    Text(stringResource(R.string.action_retry))
                 }
             }
         }
@@ -972,12 +972,12 @@ fun AiFlagDialog(
     onSubmit: (String) -> Unit
 ) {
     val reasons = listOf(
-        "Unhelpful or inaccurate reading",
-        "Inappropriate or insensitive language",
-        "Alarmist or overly fatalistic tone",
-        "Other safety concern"
+        stringResource(R.string.flag_reason_inaccurate),
+        stringResource(R.string.flag_reason_inappropriate),
+        stringResource(R.string.flag_reason_alarmist),
+        stringResource(R.string.flag_reason_other)
     )
-    var selected by remember { mutableStateOf(reasons.first()) }
+    var selected by remember(reasons) { mutableStateOf(reasons.first()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -990,7 +990,7 @@ fun AiFlagDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Help us keep AI reflections grounded, respectful, and safe.",
+                    text = stringResource(R.string.flag_ai_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedStarlight
                 )
@@ -1018,12 +1018,12 @@ fun AiFlagDialog(
                 onClick = { onSubmit(selected) },
                 modifier = Modifier.testTag("confirm_flag_ai_button")
             ) {
-                Text("Submit Report")
+                Text(stringResource(R.string.flag_submit))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -1043,11 +1043,17 @@ fun BirthProfileDialog(
     var hourStr by remember(profile) { mutableStateOf(profile.birthHour.toString()) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
+    val errName = stringResource(R.string.err_enter_name)
+    val errYear = stringResource(R.string.err_invalid_year)
+    val errMonth = stringResource(R.string.err_invalid_month)
+    val errHour = stringResource(R.string.err_invalid_hour)
+    val errDayTemplate = stringResource(R.string.err_invalid_day, 31)
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (isFirstRun) "Set Your Birth Blueprint" else "Edit Birth Chart Profile",
+                text = stringResource(if (isFirstRun) R.string.profile_setup_title else R.string.profile_edit_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = LuminousAmber
             )
@@ -1055,18 +1061,14 @@ fun BirthProfileDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = if (isFirstRun) {
-                        "Welcome to Astral Ink! Enter your real birth date & hour so your Western Natal Wheel, Solar-Term BaZi Four Pillars, Tử Vi star, and Numerology are calibrated accurately."
-                    } else {
-                        "Used locally for Western Astrology, Solar-Term BaZi, Tử Vi, and Numerology calculations."
-                    },
+                    text = stringResource(if (isFirstRun) R.string.profile_setup_desc else R.string.profile_edit_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedStarlight
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { if (it.length <= 80) name = it },
-                    label = { Text("Full Name (for Numerology)") },
+                    label = { Text(stringResource(R.string.label_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("profile_name_input")
                 )
@@ -1074,7 +1076,7 @@ fun BirthProfileDialog(
                     OutlinedTextField(
                         value = yearStr,
                         onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
-                        label = { Text("Year") },
+                        label = { Text(stringResource(R.string.label_year)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("profile_year_input")
@@ -1082,7 +1084,7 @@ fun BirthProfileDialog(
                     OutlinedTextField(
                         value = monthStr,
                         onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
-                        label = { Text("Mon") },
+                        label = { Text(stringResource(R.string.label_month)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profile_month_input")
@@ -1090,7 +1092,7 @@ fun BirthProfileDialog(
                     OutlinedTextField(
                         value = dayStr,
                         onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
-                        label = { Text("Day") },
+                        label = { Text(stringResource(R.string.label_day)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profile_day_input")
@@ -1099,7 +1101,7 @@ fun BirthProfileDialog(
                 OutlinedTextField(
                     value = hourStr,
                     onValueChange = { if (it.length <= 2) hourStr = it.filter(Char::isDigit) },
-                    label = { Text("Birth Hour (0–23, for Rising & BaZi Hour)") },
+                    label = { Text(stringResource(R.string.label_hour)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("profile_hour_input")
@@ -1122,23 +1124,23 @@ fun BirthProfileDialog(
                     val d = dayStr.toIntOrNull()
                     val h = hourStr.toIntOrNull()
                     when {
-                        name.isBlank() -> errorMsg = "Please enter your name."
-                        y == null || y !in 1900..2100 -> errorMsg = "Year must be between 1900 and 2100."
-                        m == null || m !in 1..12 -> errorMsg = "Month must be 1–12."
-                        d == null || d !in 1..maxDaysInMonth(y, m) -> errorMsg = "Day must be 1–${maxDaysInMonth(y, m)} for month $m."
-                        h == null || h !in 0..23 -> errorMsg = "Hour must be 0–23."
+                        name.isBlank() -> errorMsg = errName
+                        y == null || y !in 1900..2100 -> errorMsg = errYear
+                        m == null || m !in 1..12 -> errorMsg = errMonth
+                        d == null || d !in 1..maxDaysInMonth(y, m) -> errorMsg = errDayTemplate.replace("31", maxDaysInMonth(y, m).toString())
+                        h == null || h !in 0..23 -> errorMsg = errHour
                         else -> onSave(name.trim(), y, m, d, h)
                     }
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = ChampagneGold),
                 modifier = Modifier.testTag("save_profile_button")
             ) {
-                Text("Save Chart")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(if (isFirstRun) "Explore Demo First" else "Cancel")
+                Text(stringResource(if (isFirstRun) R.string.profile_explore_demo else R.string.action_cancel))
             }
         }
     )

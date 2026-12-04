@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">ज्योतिष, बाज़ी, अंकशास्त्र, हस्ताक्षर और ओरेकल</string>
+    <string name="nav_today">आज</string>
+    <string name="nav_charts">कुंडली</string>
+    <string name="nav_ink">हस्ताक्षर</string>
+    <string name="nav_oracle">ओरेकल</string>
+    <string name="nav_bond">संबंध</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Google से जारी रखें</string>
+    <string name="sign_out">साइन आउट</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_done">पूर्ण</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_retry">पुनः प्रयास</string>
+    <string name="action_share">साझा करें</string>
+    <string name="action_report">रिपोर्ट करें</string>
+    <string name="action_later">बाद में</string>
+    <string name="action_dont_ask">फिर न पूछें</string>
+    <string name="action_undo">पूर्ववत</string>
+    <string name="action_clear">साफ़ करें</string>
+    <string name="action_stop">रोकें</string>
+    <string name="action_listen">सुनें</string>
+    <string name="action_open">खोलें</string>
+    <string name="action_set">सेट करें</string>
+    <string name="action_edit_birth">जन्म विवरण</string>
+    <string name="action_delete">हटाएं</string>
+    <string name="label_name">नाम</string>
+    <string name="label_year">वर्ष</string>
+    <string name="label_month">माह</string>
+    <string name="label_day">दिन</string>
+    <string name="label_hour">जन्म समय (0–23)</string>
+    <string name="loading_short">लोड हो रहा है…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">केवल आत्म-चिंतन और मनोरंजन के लिए — चिकित्सा, कानूनी या वित्तीय सलाह नहीं।</string>
+    <string name="ai_privacy_notice">AI रीडिंग आपका चार्ट सारांश, हस्ताक्षर छवि/माप या प्रश्न Firebase AI Logic द्वारा Gemini को भेजती है। सर्वर पर कोई हस्ताक्षर संग्रहित नहीं होता।</string>
+    <string name="flag_ai_content">AI उत्तर रिपोर्ट करें</string>
+    <string name="flag_ai_thanks">धन्यवाद। समीक्षा के लिए दर्ज किया गया।</string>
+    <string name="flag_ai_subtitle">संतुलित और सुरक्षित मार्गदर्शन बनाए रखने में मदद करें।</string>
+    <string name="flag_reason_inaccurate">असटीक या अनुपयोगी</string>
+    <string name="flag_reason_inappropriate">अनुचित भाषा</string>
+    <string name="flag_reason_alarmist">डरावना या निराशावादी लहजा</string>
+    <string name="flag_reason_other">अन्य सुरक्षा चिंता</string>
+    <string name="flag_submit">रिपोर्ट भेजें</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Astral दैनिक ऊर्जा</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · दैनिक ऊर्जा</string>
+    <string name="widget_daily_energy_description">ऑफ़लाइन दैनिक ऊर्जा स्कोर, बाज़ी दिवस स्तंभ, शुभ रंग और फोकस समय।</string>
+    <string name="widget_refresh_desc">दैनिक ऊर्जा विजेट ताज़ा करें</string>
+    <string name="widget_pin_confirm">होम स्क्रीन पर Astral दैनिक ऊर्जा पिन करने की पुष्टि करें।</string>
+    <string name="widget_pin_manual">होम स्क्रीन दबाए रखें → विजेट → Astral दैनिक ऊर्जा।</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">आत्म-खोज सूट</string>
+    <string name="auth_subtitle">पश्चिमी ज्योतिष, पूर्वी बाज़ी, अंकशास्त्र, हस्ताक्षर विज्ञान और ओरेकल एक शांत स्थान में।</string>
+    <string name="auth_pill_astro">ज्योतिष और बाज़ी</string>
+    <string name="auth_pill_ink">हस्ताक्षर स्टूडियो</string>
+    <string name="auth_pill_oracle">टैरो और आई चिंग</string>
+    <string name="auth_privacy_title">गोपनीयता और सूचना</string>
+    <string name="profile_setup_title">जन्म विवरण सेट करें</string>
+    <string name="profile_edit_title">जन्म प्रोफ़ाइल संपादित करें</string>
+    <string name="profile_setup_desc">ज्योतिष, बाज़ी और अंकशास्त्र के लिए जन्म तिथि व समय दर्ज करें।</string>
+    <string name="profile_edit_desc">ज्योतिष, बाज़ी और अंकशास्त्र गणना के लिए डिवाइस पर उपयोग होता है।</string>
+    <string name="profile_explore_demo">पहले देखें</string>
+    <string name="err_enter_name">कृपया पहले नाम दर्ज करें।</string>
+    <string name="err_invalid_year">वर्ष 1900–2100 के बीच होना चाहिए।</string>
+    <string name="err_invalid_month">माह 1–12 के बीच होना चाहिए।</string>
+    <string name="err_invalid_day">दिन 1–%1$d के बीच होना चाहिए।</string>
+    <string name="err_invalid_hour">घंटा 0–23 के बीच होना चाहिए।</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">%1$d-दिन का अभ्यास</string>
+    <string name="today_daily_guidance">दैनिक मार्गदर्शन</string>
+    <string name="today_personalize_title">जन्म तिथि और समय सेट करें</string>
+    <string name="today_personalize_desc">सटीक ज्योतिष, बाज़ी और अंकशास्त्र के लिए टैप करें।</string>
+    <string name="today_energy_label">ऊर्जा</string>
+    <string name="today_bio_intellectual">बौद्धिक</string>
+    <string name="today_bio_emotional">भावनात्मक</string>
+    <string name="today_bio_physical">शारीरिक</string>
+    <string name="today_deep_work">गहन फोकस</string>
+    <string name="today_day_pillar">दिवस स्तंभ</string>
+    <string name="today_lucky_color">रंग: %1$s</string>
+    <string name="today_listen_briefing">सारांश सुनें</string>
+    <string name="today_stop_briefing">सुनना रोकें</string>
+    <string name="today_active_transit">गोचर: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">बहु-प्रणाली AI संश्लेषण</string>
+    <string name="today_synthesis_desc">ज्योतिष, बाज़ी, अंकशास्त्र और हस्ताक्षर को एक रीडिंग में जोड़ें।</string>
+    <string name="today_synthesis_hint">अपना निर्णय प्रश्न पूछें…</string>
+    <string name="today_synthesis_cta">5 प्रणालियां जोड़ें</string>
+    <string name="today_synthesis_card_title">समग्र सारांश</string>
+    <string name="today_preset_career">करियर गति</string>
+    <string name="today_preset_burnout">थकान से बचाव</string>
+    <string name="today_preset_decisions">निर्णय का समय</string>
+    <string name="today_chat_title">एस्ट्रल गाइड</string>
+    <string name="today_chat_sub">चार्ट आधारित चैट · 8-टर्न स्मृति</string>
+    <string name="today_chat_you">आप</string>
+    <string name="today_chat_guide">गाइड</string>
+    <string name="today_chat_thinking">आपका चार्ट देखा जा रहा है…</string>
+    <string name="today_chat_hint">आगे का प्रश्न पूछें…</string>
+    <string name="today_ink_shortcut_title">हस्ताक्षर स्टूडियो</string>
+    <string name="today_ink_shortcut_desc">स्ट्रोक और फेंग शुई सुधार विश्लेषण करें।</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">सटीक चार्ट</string>
+    <string name="charts_title">बहु-प्रणाली खाका</string>
+    <string name="charts_tab_astro">ज्योतिष</string>
+    <string name="charts_tab_bazi">बाज़ी और ज़ी वेई</string>
+    <string name="charts_tab_compass">कंपास</string>
+    <string name="charts_tab_num">अंकशास्त्र</string>
+    <string name="charts_tab_matrix">प्रणालियां</string>
+    <string name="charts_natal_wheel">जन्म चक्र</string>
+    <string name="charts_wheel_legend">स्वर्ण: सूर्य · जेड: चंद्र · गुलाबी: लग्न</string>
+    <string name="charts_sun">सूर्य</string>
+    <string name="charts_moon">चंद्र</string>
+    <string name="charts_rising">लग्न</string>
+    <string name="charts_planets">ग्रह स्थितियां</string>
+    <string name="charts_elements">तत्व संतुलन</string>
+    <string name="charts_bazi_title">बाज़ी चार स्तंभ</string>
+    <string name="charts_five_elements">पंच तत्व</string>
+    <string name="charts_tuvi_title">ज़ी वेई और फेंग शुई कुआ</string>
+    <string name="charts_num_title">अंकशास्त्र प्रोफ़ाइल</string>
+    <string name="charts_cycles_title">व्यक्तिगत चक्र</string>
+    <string name="charts_matrix_title">5-प्रणाली रणनीति</string>
+    <string name="compass_title">फेंग शुई कंपास</string>
+    <string name="compass_desc">फ़ोन सीधा रखें और धीरे घुमाएं। जेड रंग शुभ कुआ दिशाएं दिखाता है।</string>
+    <string name="compass_no_sensor">मैग्नेटोमीटर नहीं मिला। आपका 8-दिशा कुआ मानचित्र नीचे है।</string>
+    <string name="compass_calibrate">कैलिब्रेट करने के लिए फ़ोन को 8 के आकार में घुमाएं।</string>
+    <string name="compass_auspicious_title">4 शुभ दिशाएं</string>
+    <string name="compass_facing">दिशा %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">AI हस्ताक्षर विज्ञान</string>
+    <string name="ink_title">हस्ताक्षर स्टूडियो</string>
+    <string name="ink_desc">गति, झुकाव और फेंग शुई सुधार मापने के लिए स्वाभाविक हस्ताक्षर करें।</string>
+    <string name="ink_canvas_title">हस्ताक्षर कैनवास</string>
+    <string name="ink_practice_mode">अभ्यास: %1$s</string>
+    <string name="ink_hide_guide">गाइड छिपाएं</string>
+    <string name="ink_hint_draw">यहाँ अपना हस्ताक्षर बनाएं</string>
+    <string name="ink_hint_trace">हरे गाइड पर ट्रेस करें</string>
+    <string name="ink_strokes">स्ट्रोक</string>
+    <string name="ink_slant">झुकाव</string>
+    <string name="ink_velocity">गति</string>
+    <string name="ink_practice_match">अभ्यास मिलान</string>
+    <string name="ink_analyze_cta">हस्ताक्षर विश्लेषण</string>
+    <string name="ink_analyzing">स्ट्रोक विश्लेषित हो रहे हैं…</string>
+    <string name="ink_archetype">नेतृत्व शैली</string>
+    <string name="ink_big_five">बिग फाइव प्रोफ़ाइल</string>
+    <string name="ink_energy_leaks">ऊर्जा रिसाव</string>
+    <string name="ink_share_card">कार्ड साझा करें</string>
+    <string name="ink_makeovers">सुधार डिज़ाइन</string>
+    <string name="ink_practice_overlay">अभ्यास गाइड</string>
+    <string name="ink_guide_active">गाइड सक्रिय</string>
+    <string name="ink_recent">हाल के स्कैन</string>
+    <string name="ink_empty">अभी कोई सहेजा गया स्कैन नहीं।</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">निर्णय ओरेकल</string>
+    <string name="oracle_title">टैरो और आई चिंग</string>
+    <string name="oracle_tab_tarot">टैरो</string>
+    <string name="oracle_tab_iching">आई चिंग</string>
+    <string name="oracle_tab_dreams">स्वप्न</string>
+    <string name="oracle_tab_talisman">ताबीज़</string>
+    <string name="oracle_tab_journal">जर्नल</string>
+    <string name="oracle_dilemma_title">आपका प्रश्न</string>
+    <string name="oracle_dilemma_hint">अपना निर्णय लिखें…</string>
+    <string name="oracle_tarot_title">3-कार्ड मेजर आर्काना</string>
+    <string name="oracle_draw_cards">3 कार्ड निकालें</string>
+    <string name="oracle_redraw">फिर से निकालें</string>
+    <string name="oracle_tap_flip">पलटने के लिए कार्ड टैप करें</string>
+    <string name="oracle_interpret_tarot">रीडिंग समझें</string>
+    <string name="oracle_tarot_card_title">टैरो मार्गदर्शन</string>
+    <string name="oracle_iching_shake">हिलाएं या टैप करें</string>
+    <string name="oracle_iching_lines">रेखाएं: %1$d / 6</string>
+    <string name="oracle_iching_hint">नीचे टैप करें या फ़ोन हिलाएं</string>
+    <string name="oracle_cast_line">रेखा %1$d डालें</string>
+    <string name="oracle_new_cast">नया कास्ट</string>
+    <string name="oracle_instant_cast">6-रेखा कास्ट</string>
+    <string name="oracle_interpret_iching">हेक्साग्राम समझें</string>
+    <string name="oracle_iching_card_title">आई चिंग परामर्श</string>
+    <string name="oracle_dream_title">स्वप्न विश्लेषण</string>
+    <string name="oracle_dream_sub">ऑन-डिवाइस वॉइस · युंग और बाज़ी</string>
+    <string name="oracle_dictate">बोलकर लिखें</string>
+    <string name="oracle_dream_hint">अपना सपना बोलें या लिखें…</string>
+    <string name="oracle_waking_mood">मनोदशा</string>
+    <string name="oracle_decode_dream">स्वप्न समझें</string>
+    <string name="oracle_dream_card_title">स्वप्न चिंतन</string>
+    <string name="oracle_journal_empty">आपका जर्नल खाली है।</string>
+    <string name="oracle_journal_empty_filter">इस श्रेणी में कोई रीडिंग नहीं।</string>
+    <string name="oracle_tap_expand">अधिक पढ़ने के लिए टैप करें</string>
+    <string name="talisman_kicker">BYOK आर्ट स्टूडियो</string>
+    <string name="talisman_title">विजुअल ताबीज़</string>
+    <string name="talisman_intention">संकल्प</string>
+    <string name="talisman_style">शैली</string>
+    <string name="talisman_byok_title">अपनी Gemini कुंजी से अनलॉक करें</string>
+    <string name="talisman_byok_desc">आपकी एन्क्रिप्टेड निजी कुंजी पर सीधे चलता है ताकि ऐप विज्ञापन-मुक्त रहे।</string>
+    <string name="talisman_config_byok">BYOK कुंजी सेट करें</string>
+    <string name="talisman_generate">ताबीज़ बनाएं</string>
+    <string name="talisman_generating">कलाकृति बन रही है…</string>
+    <string name="talisman_share">कलाकृति साझा करें</string>
+    <string name="talisman_check_key">API कुंजी जांचें</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">संबंध मिलान</string>
+    <string name="bonds_title">बहु-स्तरीय संबंध</string>
+    <string name="bonds_desc">ज्योतिष, बाज़ी और अंकशास्त्र में अनुकूलता की तुलना करें।</string>
+    <string name="bonds_partner_name">दूसरे व्यक्ति का नाम</string>
+    <string name="bonds_evaluate">अनुकूलता जांचें</string>
+    <string name="bonds_harmony">सामंजस्य</string>
+    <string name="bonds_share_aura">ऑरा कार्ड साझा करें</string>
+    <string name="bonds_playbook_title">संबंध मार्गदर्शिका</string>
+    <string name="bonds_saved">सहेजे गए संबंध</string>
+    <string name="bonds_empty">अभी कोई सहेजा गया संबंध नहीं।</string>
+    <string name="bonds_tap_inspect">स्कोरकार्ड देखने के लिए टैप करें</string>
+    <string name="settings_account_title">खाता और AI योजना</string>
+    <string name="settings_signed_in">%1$s के रूप में साइन इन</string>
+    <string name="settings_manage_ai">AI योजना, Eco Lite और BYOK</string>
+    <string name="settings_engagement">अपडेट, साझा, रेटिंग और लॉग</string>
+    <string name="settings_add_widget">दैनिक ऊर्जा विजेट जोड़ें</string>
+    <string name="settings_edit_chart">जन्म कुंडली संपादित करें</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">रीडिंग तैयार हो रही है…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">%1$d AI क्रेडिट शेष · %2$s में रीसेट</string>
+    <string name="quota_eco_active">तेज़ और हल्के उत्तरों के लिए Eco Lite सक्रिय।</string>
+    <string name="quota_eco_suggest">शेष क्रेडिट बचाने के लिए Eco Lite चुनें।</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">AI योजना</string>
+    <string name="recovery_title">AI क्रेडिट पुनर्प्राप्ति</string>
+    <string name="recovery_claim_grace">+3 बोनस क्रेडिट प्राप्त करें</string>
+    <string name="recovery_retry_eco">Eco Lite से पुनः प्रयास</string>
+    <string name="recovery_local_reflex">लोकल मोड उपयोग करें (ऑफ़लाइन)</string>
+    <string name="recovery_use_byok">अपनी Gemini कुंजी उपयोग करें →</string>
+    <string name="recovery_wait">प्रतीक्षा (%1$s)</string>
+    <string name="plan_title">AI योजना और BYOK</string>
+    <string name="plan_receipt">आज का उपयोग</string>
+    <string name="plan_eco_title">Eco Lite मोड</string>
+    <string name="plan_eco_desc">अधिक दैनिक सीमा के लिए तेज़ व हल्का स्तर।</string>
+    <string name="plan_language">AI उत्तर भाषा</string>
+    <string name="plan_byok_title">वैकल्पिक BYOK (एन्क्रिप्टेड)</string>
+    <string name="plan_byok_label">निजी Gemini API कुंजी</string>
+    <string name="plan_test_key">कुंजी जांचें</string>
+    <string name="plan_testing">जांच जारी…</string>
+    <string name="plan_save_key">कुंजी सहेजें</string>
+    <string name="plan_clear_key">कुंजी हटाएं</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">अपडेट v%1$s तैयार है</string>
+    <string name="suggest_update_body">सुधार और स्थिरता के साथ नया संस्करण (v%1$s) उपलब्ध है।</string>
+    <string name="suggest_update_cta">अभी अपडेट करें</string>
+    <string name="suggest_update_skip">v%1$s छोड़ें</string>
+    <string name="suggest_rate_title">Astral Ink पसंद आ रहा है?</string>
+    <string name="suggest_rate_body">यदि ये रीडिंग स्पष्टता देती हैं, तो Play Store समीक्षा दूसरों की मदद करेगी।</string>
+    <string name="suggest_rate_cta">ऐप रेट करें</string>
+    <string name="suggest_share_title">Astral Ink साझा करें</string>
+    <string name="suggest_share_body">क्या कोई ज्योतिष, बाज़ी या हस्ताक्षर विज्ञान में रुचि रखता है? उन्हें आमंत्रित करें।</string>
+    <string name="suggest_share_cta">ऐप साझा करें</string>
+    <string name="suggest_min_freq">बहुत कम दिखाया जाता है — 30 दिनों में अधिकतम 2 बार।</string>
+    <string name="inspector_title">अपडेट, साझा और लॉग</string>
+    <string name="inspector_check_update">अपडेट</string>
+    <string name="inspector_scheduler">सुझाव शेड्यूलर</string>
+    <string name="inspector_sim_update">अपडेट सिम्युलेट करें (v1.1)</string>
+    <string name="inspector_run_check">शेड्यूलर जांचें</string>
+    <string name="inspector_events">इवेंट लॉग (%1$d)</string>
+    <string name="inspector_no_events">अभी कोई इवेंट नहीं।</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">समर्थक</string>
+    <string name="support_banner_title">विज्ञापन-मुक्त और स्वतंत्र</string>
+    <string name="support_banner_desc">ऐप पसंद आया? डेवलपर को एक कॉफ़ी भेंट करें।</string>
+    <string name="support_cta">समर्थन</string>
+    <string name="support_postop_title">%1$s पूर्ण</string>
+    <string name="support_postop_desc">यदि यह उपयोगी रहा, तो स्वतंत्र विकास का समर्थन करें।</string>
+    <string name="support_tip_jar">योगदान</string>
+    <string name="support_milestone_title">उपलब्धि: %1$d रीडिंग</string>
+    <string name="support_milestone_desc">आपने %1$d रीडिंग पूरी की हैं। विज्ञापन-मुक्त विकास का समर्थन करें।</string>
+    <string name="support_dev_title">विकास का समर्थन करें</string>
+    <string name="support_dev_desc">100% विज्ञापन-मुक्त और गोपनीयता-प्रथम। PayPal QR, Ko-fi या Play Store से समर्थन करें।</string>
+    <string name="support_dev_thanks">Astral Ink का समर्थन करने के लिए धन्यवाद! सभी अनुस्मारक बंद कर दिए गए हैं।</string>
+    <string name="support_buy_coffee">डेवलपर को कॉफ़ी भेंट करें</string>
+    <string name="support_auto_title">Astral Ink को विज्ञापन-मुक्त रखें</string>
+    <string name="support_auto_body">आपने %1$d सत्र पूरे किए हैं। स्वैच्छिक योगदान ऐप को विज्ञापन-मुक्त रखता है।</string>
+    <string name="support_auto_cta">समर्थन विकल्प देखें</string>
+    <string name="support_dialog_title">Astral Ink का समर्थन करें</string>
+    <string name="support_paypal_scan">कैमरा या PAYPAL से स्कैन करें</string>
+    <string name="support_paypal_open">PayPal खोलें (%1$s)</string>
+    <string name="support_kofi_open">Ko-fi खोलें</string>
+    <string name="support_play_open">Play Store खोलें</string>
+    <string name="support_activate_badge">मैंने समर्थन किया — बैज सक्रिय करें</string>
+</resources>

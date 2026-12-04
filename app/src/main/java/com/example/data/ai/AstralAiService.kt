@@ -111,7 +111,17 @@ internal object SignatureJsonHelper {
     }
 }
 
-class AstralAiService {
+class AstralAiService(
+    proxyEndpointUrl: String? = null
+) {
+
+    private val proxyClient: FirebaseFunctionsProxyClient? = proxyEndpointUrl
+        ?.trim()
+        ?.takeIf { ProxyEndpointValidator.isAllowedFirebaseFunctionsUrl(it) }
+        ?.let { FirebaseFunctionsProxyClient(it) }
+
+    val isUsingFunctionsProxy: Boolean
+        get() = proxyClient != null
 
     private val systemPrompt =
         "You are Astral Ink, an insightful, warm, grounded self-discovery consultant combining " +
@@ -225,6 +235,29 @@ class AstralAiService {
                 return parseSignatureJson(SignatureJsonHelper.normalizeJsonObject(json), AiTierUsed.BYOK_DIRECT)
             }
 
+            // Optional Firebase Functions App Check proxy (when deployed URL is configured)
+            val activeProxy = proxyClient
+            if (activeProxy != null) {
+                val requestedModel = if (preferEcoLite) AiModelConfig.ECONOMY_LITE_MODEL else AiModelConfig.PRIMARY_REASONING_MODEL
+                val jsonPrompt = "$promptText\nReturn ONLY valid JSON with keys: fengShuiScore (int), leadershipStyle (string), emotionalOpenness (string), opennessScore (int), conscientiousnessScore (int), extraversionScore (int), agreeablenessScore (int), stabilityScore (int), summary (string), energyLeaks (array of strings), makeovers (array of 3 objects with title, fengShuiRationale, strokeInstruction, targetSlantDeg, addUnderlineAnchor, liftFinaleTail)."
+                val response = activeProxy.generate(
+                    ProxyGenerationRequest(
+                        feature = AiFeature.VISION,
+                        model = requestedModel,
+                        prompt = jsonPrompt,
+                        responseMimeType = "application/json",
+                        maxOutputTokens = 4096,
+                        inlineImageBitmap = scaledBitmap
+                    )
+                )
+                val tier = if (response.modelUsed == AiModelConfig.ECONOMY_LITE_MODEL) {
+                    AiTierUsed.ECO_LITE_CLOUD
+                } else {
+                    AiTierUsed.PRIMARY_CLOUD
+                }
+                return parseSignatureJson(SignatureJsonHelper.normalizeJsonObject(response.text), tier)
+            }
+
             val multimodalPrompt = content {
                 image(scaledBitmap)
                 text(promptText)
@@ -305,7 +338,8 @@ class AstralAiService {
     fun streamSynthesis(
         prompt: String,
         preferEcoLite: Boolean = false,
-        byokApiKey: String? = null
+        byokApiKey: String? = null,
+        feature: AiFeature = AiFeature.SYNTHESIS
     ): Flow<StreamedAiUpdate> = flow {
         val fingerprint = sha256("narrative|$prompt")
         val cached = getFreshCache(fingerprint)
@@ -320,6 +354,35 @@ class AstralAiService {
             val reply = callByokTextRest(byokApiKey, modelName, prompt)
             putCache(fingerprint, reply)
             emit(StreamedAiUpdate(text = reply, tierUsed = AiTierUsed.BYOK_DIRECT))
+            return@flow
+        }
+
+        // Optional Firebase Functions App Check proxy (when deployed URL is configured)
+        val activeProxy = proxyClient
+        if (activeProxy != null) {
+            val modelName = if (preferEcoLite) AiModelConfig.ECONOMY_LITE_MODEL else AiModelConfig.PRIMARY_REASONING_MODEL
+            val response = activeProxy.generate(
+                ProxyGenerationRequest(
+                    feature = feature,
+                    model = modelName,
+                    prompt = prompt,
+                    systemInstruction = systemPrompt,
+                    responseMimeType = "text/plain"
+                )
+            )
+            val tier = if (response.modelUsed == AiModelConfig.ECONOMY_LITE_MODEL) {
+                AiTierUsed.ECO_LITE_CLOUD
+            } else {
+                AiTierUsed.PRIMARY_CLOUD
+            }
+            putCache(fingerprint, response.text)
+            emit(
+                StreamedAiUpdate(
+                    text = response.text,
+                    tierUsed = tier,
+                    cascadedToLite = response.cascadedToLite
+                )
+            )
             return@flow
         }
 
@@ -427,6 +490,33 @@ class AstralAiService {
             val modelName = if (preferEcoLite) AiModelConfig.ECONOMY_LITE_MODEL else AiModelConfig.PRIMARY_REASONING_MODEL
             val reply = callByokTextRest(byokApiKey, modelName, compactPrompt)
             emit(StreamedAiUpdate(text = reply, tierUsed = AiTierUsed.BYOK_DIRECT))
+            return@flow
+        }
+
+        val activeProxy = proxyClient
+        if (activeProxy != null) {
+            val modelName = if (preferEcoLite) AiModelConfig.ECONOMY_LITE_MODEL else AiModelConfig.PRIMARY_REASONING_MODEL
+            val response = activeProxy.generate(
+                ProxyGenerationRequest(
+                    feature = AiFeature.CHAT,
+                    model = modelName,
+                    prompt = compactPrompt,
+                    systemInstruction = systemPrompt,
+                    responseMimeType = "text/plain"
+                )
+            )
+            val tier = if (response.modelUsed == AiModelConfig.ECONOMY_LITE_MODEL) {
+                AiTierUsed.ECO_LITE_CLOUD
+            } else {
+                AiTierUsed.PRIMARY_CLOUD
+            }
+            emit(
+                StreamedAiUpdate(
+                    text = response.text,
+                    tierUsed = tier,
+                    cascadedToLite = response.cascadedToLite
+                )
+            )
             return@flow
         }
 

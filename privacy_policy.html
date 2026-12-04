@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — Astral Ink</title>
+    <style>
+        :root {
+            --bg: #0b1021;
+            --card: #141c33;
+            --text: #eef1f7;
+            --muted: #a9b4cc;
+            --accent: #e5c37a;
+            --border: rgba(229, 195, 122, 0.25);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px 16px 48px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px 28px;
+        }
+        h1 {
+            margin-top: 0;
+            color: var(--accent);
+            font-size: 1.9rem;
+            letter-spacing: 0.01em;
+        }
+        h2 {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin-top: 28px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+        }
+        p, li { color: var(--text); font-size: 0.98rem; }
+        .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+        ul { padding-left: 20px; }
+        a { color: var(--accent); }
+        .notice {
+            background: rgba(229, 195, 122, 0.08);
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 18px 0;
+            color: var(--text);
+        }
+        footer {
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <h1>Privacy Policy for Astral Ink</h1>
+    <p class="meta">
+        <strong>Application:</strong> Astral Ink (<code>com.soloprono.astralink</code>)<br>
+        <strong>Effective Date:</strong> December 3, 2026<br>
+        <strong>Developer Contact:</strong> <a href="mailto:tuyenctbk@gmail.com">tuyenctbk@gmail.com</a>
+    </p>
+
+    <div class="notice">
+        <strong>Summary:</strong> Astral Ink is 100% ad-free, does not sell personal data, and never stores raw handwritten signatures on developer servers. All deterministic Astrology, BaZi, Tử Vi, and Numerology calculations run locally on your device.
+    </div>
+
+    <h2>1. Information We Collect and Process</h2>
+    <ul>
+        <li><strong>Google Sign-In &amp; Account Information:</strong> When you sign in with Google via Android Credential Manager and Firebase Authentication, we receive your Firebase User ID, display name, and email address strictly to authenticate your session and sync your personal records across devices.</li>
+        <li><strong>User-Entered Profile &amp; Journal Data:</strong> Birth date, birth hour, display name, saved compatibility profiles, signature metric summaries (excluding raw signature bitmaps), and AI reading journal entries are stored in your private Firebase Cloud Firestore account scoped strictly to your authenticated user ID.</li>
+        <li><strong>AI Prompts &amp; Signature Analysis:</strong> When you explicitly invoke an AI feature (Holistic Synthesis, Astral Guide chat, Signature Graphology, Tarot/I Ching/Dream interpretation, Compatibility Playbook, or Visual Talisman), the relevant chart summary, prompt text, or temporary signature canvas image is transmitted securely to Google Gemini via Firebase AI Logic (protected by Firebase App Check) or directly using your optional personal Gemini API key (BYOK). Raw signature images are processed transiently for analysis and are not stored on our servers.</li>
+        <li><strong>Optional BYOK API Key (On-Device Only):</strong> If you choose to configure your own Gemini API key, it is encrypted locally on your device using Android Keystore (AES-256-GCM) and is never uploaded to Firestore or shared with the developer.</li>
+        <li><strong>Local Usage Quotas &amp; App Event Logs:</strong> Daily AI quota counters sync with your private Firestore usage ledger and are mirrored locally in device preferences for offline responsiveness. Non-identifying app interaction events (such as completed readings or prompt dismissals) are stored locally on your device to power non-intrusive update, share, and rating prompt cooldowns and are never sold or sent to advertising networks.</li>
+    </ul>
+
+    <h2>2. Device Permissions &amp; Sensors</h2>
+    <ul>
+        <li><strong>Internet &amp; Network State:</strong> Required for Google Sign-In, Firestore synchronization, and cloud AI requests.</li>
+        <li><strong>Microphone (<code>RECORD_AUDIO</code>, Optional):</strong> Requested only when you tap voice dictation inside the Dream Decoder. Speech recognition uses Android's on-device/system <code>SpeechRecognizer</code>; Astral Ink does not record or upload raw audio files to developer servers.</li>
+        <li><strong>Device Sensors (Magnetometer &amp; Accelerometer):</strong> Used strictly locally on-device for the Feng Shui Kua Compass and I Ching shake-to-cast feature. Sensor readings never leave your device.</li>
+        <li><strong>No Broad Storage Permissions:</strong> Astral Ink does not request broad external storage permissions. Share cards are exported via Android's standard share sheet (<code>FileProvider</code>).</li>
+    </ul>
+
+    <h2>3. Third-Party Services &amp; External Links</h2>
+    <p>Astral Ink uses trusted Google infrastructure to provide authentication, encrypted cloud sync, and generative AI:</p>
+    <ul>
+        <li><strong>Google Firebase (Authentication, Cloud Firestore, Firebase App Check, Firebase AI Logic / Cloud Functions):</strong> Used to authenticate users, protect API endpoints, sync user-owned data, and run Gemini AI requests. See <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase Privacy and Security</a>.</li>
+        <li><strong>Google Gemini API:</strong> Processes user-initiated AI prompts in accordance with <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.</li>
+        <li><strong>Voluntary Support Links (PayPal, Ko-fi, Google Play):</strong> Tapping optional donation or store links opens external apps or web pages governed by their respective privacy policies. Astral Ink does not process or store payment card details.</li>
+    </ul>
+
+    <h2>4. Advertising &amp; Data Sharing</h2>
+    <p>Astral Ink displays <strong>no third-party ads</strong> and contains <strong>no advertising SDKs or cross-app tracking brokers</strong>. We do not sell, rent, or trade your personal information to third parties.</p>
+
+    <h2>5. Data Security &amp; Retention</h2>
+    <p>All data transmitted between the app and Firebase services is encrypted in transit via HTTPS/TLS. Firestore security rules enforce strict per-user access controls so only your authenticated account can read or write your records. Your data is retained while your account remains active or until you delete individual records or request account deletion.</p>
+
+    <h2>6. Your Rights &amp; Data Deletion</h2>
+    <p>You can delete saved compatibility bonds, journal records, or your local encrypted BYOK key directly within the app, and you may sign out at any time. To request permanent deletion of your Firebase Authentication account and all associated Cloud Firestore data, email <a href="mailto:tuyenctbk@gmail.com">tuyenctbk@gmail.com</a> from your registered email address with the subject line <em>"Astral Ink Account Deletion Request"</em>. Verified requests are completed within 30 days.</p>
+
+    <h2>7. Children's Privacy</h2>
+    <p>Astral Ink is not directed to children under the age of 13 (or the minimum digital consent age in your jurisdiction). We do not knowingly collect personal information from children. If you believe a child has provided personal data, please contact us so we can promptly delete it.</p>
+
+    <h2>8. Self-Reflection &amp; Entertainment Disclaimer</h2>
+    <p>All Astrology, BaZi, Tử Vi, Numerology, Graphology, Tarot, I Ching, Dream, and AI-generated content in Astral Ink is provided strictly for personal reflection, journaling, and entertainment purposes. It does not constitute medical, psychological, legal, or financial advice.</p>
+
+    <h2>9. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy periodically to reflect app improvements or legal requirements. Any updates will be published on this page with a revised effective date.</p>
+
+    <h2>10. Contact Us</h2>
+    <p>If you have questions about this Privacy Policy or your data, contact the developer at <a href="mailto:tuyenctbk@gmail.com">tuyenctbk@gmail.com</a>.</p>
+
+    <footer>
+        &copy; 2026 Astral Ink (com.soloprono.astralink). All rights reserved.
+    </footer>
+</main>
+</body>
+</html>

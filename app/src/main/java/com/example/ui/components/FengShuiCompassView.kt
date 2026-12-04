@@ -59,8 +59,10 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.engine.BaZiChart
 import com.example.domain.engine.CompassDirection
 import com.example.domain.engine.FengShuiCompassEngine
@@ -226,7 +228,7 @@ fun FengShuiCompassSection(
                         color = ChampagneGold
                     )
                     Text(
-                        text = "Feng Shui Direction Compass",
+                        text = stringResource(R.string.compass_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = LuminousAmber
                     )
@@ -237,7 +239,7 @@ fun FengShuiCompassSection(
                     border = BorderStroke(1.dp, statusAccent.copy(alpha = 0.65f))
                 ) {
                     Text(
-                        text = if (hasSensorHardware) "${reading.azimuthDeg.roundToInt()}° ${reading.currentSector.direction.code}" else "Guide",
+                        text = if (hasSensorHardware) "${reading.azimuthDeg.roundToInt()}° ${reading.currentSector.direction.code}" else "Kua ${bazi.kuaNumber}",
                         style = MaterialTheme.typography.labelLarge,
                         color = statusAccent,
                         fontWeight = FontWeight.Bold,
@@ -250,7 +252,7 @@ fun FengShuiCompassSection(
 
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Hold phone flat and turn slowly. Jade sectors mark your auspicious Kua directions; the gold star marks your ${bazi.balancingElement.label} (${bazi.balancingElement.viLabel}) Dụng Thần sector.",
+                text = stringResource(R.string.compass_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedStarlight
             )
@@ -268,9 +270,9 @@ fun FengShuiCompassSection(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(Icons.Rounded.SensorsOff, contentDescription = "No compass sensor", tint = RoseQuartz, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.SensorsOff, contentDescription = null, tint = RoseQuartz, modifier = Modifier.size(20.dp))
                         Text(
-                            text = "No hardware magnetometer detected on this device. Your personalized 8-direction Kua map is still shown below for desk & room planning.",
+                            text = stringResource(R.string.compass_no_sensor),
                             style = MaterialTheme.typography.bodySmall,
                             color = IvoryInk
                         )
@@ -279,7 +281,7 @@ fun FengShuiCompassSection(
             } else if (sensorAccuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Tip: Move your phone in a gentle figure-8 motion to calibrate the magnetic compass.",
+                    text = stringResource(R.string.compass_calibrate),
                     style = MaterialTheme.typography.labelSmall,
                     color = LuminousAmber
                 )
@@ -438,7 +440,7 @@ fun FengShuiCompassSection(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Facing ${reading.currentSector.direction.label} (${reading.currentSector.direction.viLabel}) · ${reading.currentSector.direction.trigram}",
+                            text = stringResource(R.string.compass_facing, reading.currentSector.direction.label, reading.currentSector.direction.trigram),
                             style = MaterialTheme.typography.titleSmall,
                             color = IvoryInk
                         )
@@ -455,12 +457,12 @@ fun FengShuiCompassSection(
                     )
                     if (hasSensorHardware && reading.currentSector.direction != reading.bestWealthDirection.direction) {
                         val turnHint = if (reading.deltaToBestDeg >= 0f) {
-                            "Turn right ${reading.deltaToBestDeg.roundToInt()}°"
+                            "+${reading.deltaToBestDeg.roundToInt()}°"
                         } else {
-                            "Turn left ${(-reading.deltaToBestDeg).roundToInt()}°"
+                            "-${(-reading.deltaToBestDeg).roundToInt()}°"
                         }
                         Text(
-                            text = "Wealth & Career peak (${reading.bestWealthDirection.direction.label}): $turnHint",
+                            text = "${reading.bestWealthDirection.direction.label}: $turnHint",
                             style = MaterialTheme.typography.labelSmall,
                             color = LuminousAmber
                         )
@@ -472,7 +474,7 @@ fun FengShuiCompassSection(
         // Complete 4 Auspicious Kua Directions Card
         CelestialCard {
             Text(
-                text = "Your 4 Auspicious Kua Directions",
+                text = stringResource(R.string.compass_auspicious_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = LuminousAmber
             )

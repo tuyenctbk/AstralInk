@@ -145,10 +145,10 @@ fun InkStudioScreen(
             item {
                 StaggeredReveal {
                     Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
-                        Text("AI GRAPHOLOGY & MAKEOVER STUDIO", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
-                        Text("Signature Ink Studio", style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
+                        Text(stringResource(R.string.ink_kicker), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                        Text(stringResource(R.string.ink_title), style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
                         Text(
-                            text = "Sign naturally below. We measure stroke velocity, baseline slant, and closing trajectory—then Gemini 3.8 Flash synthesizes Big Five psychology & 3 Feng Shui makeovers.",
+                            text = stringResource(R.string.ink_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStarlight
                         )
@@ -168,14 +168,14 @@ fun InkStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(Icons.Rounded.Draw, null, tint = ChampagneGold, modifier = Modifier.size(18.dp))
                                 Text(
-                                    text = if (practiceGuide != null) "Practice Mode: ${practiceGuide!!.title}" else "Signature Canvas",
+                                    text = if (practiceGuide != null) stringResource(R.string.ink_practice_mode, practiceGuide!!.title) else stringResource(R.string.ink_canvas_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = LuminousAmber
                                 )
                             }
                             if (practiceGuide != null) {
                                 TextButton(onClick = { practiceGuide = null }) {
-                                    Text("Hide Guide", style = MaterialTheme.typography.labelSmall, color = JadeEmerald)
+                                    Text(stringResource(R.string.ink_hide_guide), style = MaterialTheme.typography.labelSmall, color = JadeEmerald)
                                 }
                             }
                         }
@@ -318,7 +318,7 @@ fun InkStudioScreen(
 
                             if (allStrokes.isEmpty()) {
                                 Text(
-                                    text = if (practiceGuide != null) "Trace along the glowing emerald ascent guide" else "Draw your signature here with your finger",
+                                    text = stringResource(if (practiceGuide != null) R.string.ink_hint_trace else R.string.ink_hint_draw),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedStarlight.copy(alpha = 0.75f),
                                     modifier = Modifier.align(Alignment.Center)
@@ -332,9 +332,9 @@ fun InkStudioScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            TelemetryChip("STROKES", "${liveTelemetry.strokeCount}", Modifier.weight(0.8f))
-                            TelemetryChip("SLANT", liveTelemetry.slantLabel.substringBefore(" "), Modifier.weight(1f))
-                            TelemetryChip("VELOCITY", "${liveTelemetry.averageVelocityPxPerSec.toInt()} px/s", Modifier.weight(1.1f))
+                            TelemetryChip(stringResource(R.string.ink_strokes), "${liveTelemetry.strokeCount}", Modifier.weight(0.8f))
+                            TelemetryChip(stringResource(R.string.ink_slant), liveTelemetry.slantLabel.substringBefore(" "), Modifier.weight(1f))
+                            TelemetryChip(stringResource(R.string.ink_velocity), "${liveTelemetry.averageVelocityPxPerSec.toInt()} px/s", Modifier.weight(1.1f))
                         }
 
                         val activeGuide = practiceGuide
@@ -363,10 +363,10 @@ fun InkStudioScreen(
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                     MetricProgressBar(
-                                        label = "Live Practice Match",
+                                        label = stringResource(R.string.ink_practice_match),
                                         score = match.matchPercent,
                                         barColor = if (match.matchPercent >= 80) JadeEmerald else LuminousAmber,
-                                        trailingText = if (liveTelemetry.strokeCount == 0) "Ready" else "${match.matchPercent}%"
+                                        trailingText = if (liveTelemetry.strokeCount == 0) "—" else "${match.matchPercent}%"
                                     )
                                     Spacer(Modifier.height(4.dp))
                                     Text(
@@ -392,9 +392,9 @@ fun InkStudioScreen(
                                 enabled = strokes.isNotEmpty(),
                                 modifier = Modifier.weight(0.9f).testTag("signature_undo_button")
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo stroke", modifier = Modifier.size(16.dp))
+                                Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.action_undo), modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Undo")
+                                Text(stringResource(R.string.action_undo))
                             }
                             OutlinedButton(
                                 onClick = {
@@ -405,9 +405,9 @@ fun InkStudioScreen(
                                 enabled = strokes.isNotEmpty(),
                                 modifier = Modifier.weight(0.9f).testTag("signature_clear_button")
                             ) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Clear canvas", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.action_clear), modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Clear")
+                                Text(stringResource(R.string.action_clear))
                             }
                         }
 
@@ -432,11 +432,11 @@ fun InkStudioScreen(
                             if (signatureAiState is SignatureAiState.Loading) {
                                 PulsingCosmicLoader(size = 24.dp)
                                 Spacer(Modifier.width(10.dp))
-                                Text("Analyzing Strokes & Feng Shui...", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.ink_analyzing), fontWeight = FontWeight.Bold)
                             } else {
                                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Analyze Signature & Generate Makeovers", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.ink_analyze_cta), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -480,7 +480,7 @@ fun InkStudioScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("LEADERSHIP ARCHETYPE", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                                            Text(stringResource(R.string.ink_archetype), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                                             AiTierBadge(tier = res.tierUsed)
                                         }
                                         Spacer(Modifier.height(3.dp))
@@ -494,7 +494,7 @@ fun InkStudioScreen(
                                 Text(res.summary, style = MaterialTheme.typography.bodyLarge, color = IvoryInk)
 
                                 Spacer(Modifier.height(16.dp))
-                                Text("BIG FIVE BEHAVIORAL PROFILE", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                                Text(stringResource(R.string.ink_big_five), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                                 Spacer(Modifier.height(8.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     MetricProgressBar("Openness", res.opennessScore, AstralViolet)
@@ -505,7 +505,7 @@ fun InkStudioScreen(
                                 }
 
                                 Spacer(Modifier.height(16.dp))
-                                Text("DETECTED STROKE & ENERGY LEAKS", style = MaterialTheme.typography.labelSmall, color = RoseQuartz)
+                                Text(stringResource(R.string.ink_energy_leaks), style = MaterialTheme.typography.labelSmall, color = RoseQuartz)
                                 Spacer(Modifier.height(6.dp))
                                 res.energyLeaks.forEach { leak ->
                                     Text("• $leak", style = MaterialTheme.typography.bodyMedium, color = IvoryInk.copy(alpha = 0.9f))
@@ -534,7 +534,7 @@ fun InkStudioScreen(
                                     ) {
                                         Icon(Icons.Rounded.Share, null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Share Scorecard")
+                                        Text(stringResource(R.string.ink_share_card))
                                     }
                                     TextButton(
                                         onClick = { showFlagDialog = true },
@@ -542,7 +542,7 @@ fun InkStudioScreen(
                                     ) {
                                         Icon(Icons.Outlined.Flag, contentDescription = stringResource(R.string.flag_ai_content), tint = MutedStarlight, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Report", style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
+                                        Text(stringResource(R.string.action_report), style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
                                     }
                                 }
                                 Spacer(Modifier.height(6.dp))
@@ -559,7 +559,7 @@ fun InkStudioScreen(
                         Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             PostOperationSupportCard(
                                 visible = showPostOpSupportCard,
-                                taskLabel = "Signature Analysis",
+                                taskLabel = stringResource(R.string.ink_title),
                                 onSupportClick = onOpenDonationDialog,
                                 onDismiss = onDismissPostOpSupport
                             )
@@ -572,7 +572,7 @@ fun InkStudioScreen(
                                 modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text("3 AI SIGNATURE MAKEOVER BLUEPRINTS", style = MaterialTheme.typography.labelMedium, color = LuminousAmber)
+                                Text(stringResource(R.string.ink_makeovers), style = MaterialTheme.typography.labelMedium, color = LuminousAmber)
                                 res.makeovers.forEachIndexed { idx, bp ->
                                     val isActive = practiceGuide == bp
                                     CelestialCard(highlighted = isActive) {
@@ -582,12 +582,12 @@ fun InkStudioScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text("${idx + 1}. ${bp.title}", style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
-                                            Text("+${"%.0f".format(bp.targetSlantDeg)}° slant", style = MaterialTheme.typography.labelSmall, color = JadeEmerald)
+                                            Text("+${"%.0f".format(bp.targetSlantDeg)}°", style = MaterialTheme.typography.labelSmall, color = JadeEmerald)
                                         }
                                         Spacer(Modifier.height(4.dp))
                                         Text(bp.fengShuiRationale, style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
                                         Spacer(Modifier.height(6.dp))
-                                        Text("Stroke Tweak: ${bp.strokeInstruction}", style = MaterialTheme.typography.bodyMedium, color = IvoryInk)
+                                        Text(bp.strokeInstruction, style = MaterialTheme.typography.bodyMedium, color = IvoryInk)
                                         Spacer(Modifier.height(10.dp))
                                         OutlinedButton(
                                             onClick = {
@@ -600,7 +600,7 @@ fun InkStudioScreen(
                                         ) {
                                             Icon(Icons.Rounded.Visibility, null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
-                                            Text(if (isActive) "Tracing Guide Active Above" else "Practice Overlay on Canvas")
+                                            Text(stringResource(if (isActive) R.string.ink_guide_active else R.string.ink_practice_overlay))
                                         }
                                     }
                                 }
@@ -614,16 +614,16 @@ fun InkStudioScreen(
             item {
                 Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
                     Spacer(Modifier.height(6.dp))
-                    Text("RECENT SIGNATURE SCANS", style = MaterialTheme.typography.labelMedium, color = MutedStarlight)
+                    Text(stringResource(R.string.ink_recent), style = MaterialTheme.typography.labelMedium, color = MutedStarlight)
                     Spacer(Modifier.height(8.dp))
                     when (historyState) {
-                        DataUiState.Loading -> Text("Loading history...", style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
+                        DataUiState.Loading -> Text(stringResource(R.string.loading_short), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
                         is DataUiState.Error -> Text(historyState.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         is DataUiState.Success -> {
                             if (historyState.data.isEmpty()) {
                                 CelestialCard {
                                     Text(
-                                        text = "No saved signature scans yet. Sign above to create your first graphology scorecard.",
+                                        text = stringResource(R.string.ink_empty),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MutedStarlight
                                     )

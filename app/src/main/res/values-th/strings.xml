@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">โหราศาสตร์ ปาจื่อ เลขศาสตร์ ลายเซ็น และอี้จิง</string>
+    <string name="nav_today">วันนี้</string>
+    <string name="nav_charts">ดวงชะตา</string>
+    <string name="nav_ink">ลายเซ็น</string>
+    <string name="nav_oracle">พยากรณ์</string>
+    <string name="nav_bond">ความสัมพันธ์</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">ดำเนินการต่อด้วย Google</string>
+    <string name="sign_out">ออกจากระบบ</string>
+    <string name="action_close">ปิด</string>
+    <string name="action_cancel">ยกเลิก</string>
+    <string name="action_done">เสร็จสิ้น</string>
+    <string name="action_save">บันทึก</string>
+    <string name="action_retry">ลองใหม่</string>
+    <string name="action_share">แชร์</string>
+    <string name="action_report">รายงาน</string>
+    <string name="action_later">ภายหลัง</string>
+    <string name="action_dont_ask">ไม่ต้องถามอีก</string>
+    <string name="action_undo">ย้อนกลับ</string>
+    <string name="action_clear">ล้าง</string>
+    <string name="action_stop">หยุด</string>
+    <string name="action_listen">ฟัง</string>
+    <string name="action_open">เปิด</string>
+    <string name="action_set">ตั้งค่า</string>
+    <string name="action_edit_birth">แก้วันเกิด</string>
+    <string name="action_delete">ลบ</string>
+    <string name="label_name">ชื่อ</string>
+    <string name="label_year">ปี (ค.ศ.)</string>
+    <string name="label_month">เดือน</string>
+    <string name="label_day">วัน</string>
+    <string name="label_hour">เวลาเกิด (0–23)</string>
+    <string name="loading_short">กำลังโหลด…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">เพื่อการทบทวนตนเองและความบันเทิงเท่านั้น ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการเงิน</string>
+    <string name="ai_privacy_notice">การวิเคราะห์ AI จะส่งสรุปดวง ภาพ/ค่าลายเซ็น หรือคำถามไปยัง Gemini ผ่าน Firebase AI Logic โดยไม่เก็บลายเซ็นบนเซิร์ฟเวอร์</string>
+    <string name="flag_ai_content">รายงานผลลัพธ์ AI</string>
+    <string name="flag_ai_thanks">ขอบคุณ บันทึกเพื่อตรวจสอบแล้ว</string>
+    <string name="flag_ai_subtitle">ช่วยกันรักษาคำแนะนำให้สมดุลและปลอดภัย</string>
+    <string name="flag_reason_inaccurate">ไม่แม่นยำหรือไม่มีประโยชน์</string>
+    <string name="flag_reason_inappropriate">ภาษาไม่เหมาะสม</string>
+    <string name="flag_reason_alarmist">น้ำเสียงทำให้วิตกหรือตัดสินตายตัว</string>
+    <string name="flag_reason_other">ข้อกังวลด้านความปลอดภัยอื่น</string>
+    <string name="flag_submit">ส่งรายงาน</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">พลังงานรายวัน Astral</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · พลังงานรายวัน</string>
+    <string name="widget_daily_energy_description">คะแนนพลังงานออฟไลน์ เสาวันปาจื่อ สีมงคล และช่วงเวลาโฟกัส</string>
+    <string name="widget_refresh_desc">รีเฟรชวิดเจ็ตพลังงานรายวัน</string>
+    <string name="widget_pin_confirm">ยืนยันการปักหมุด พลังงานรายวัน Astral บนหน้าจอหลัก</string>
+    <string name="widget_pin_manual">กดค้างที่หน้าจอหลัก → วิดเจ็ต → พลังงานรายวัน Astral</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">ชุดเครื่องมือค้นพบตนเอง</string>
+    <string name="auth_subtitle">โหราศาสตร์ตะวันตก ปาจื่อตะวันออก เลขศาสตร์ ลายเซ็น และอี้จิง ในพื้นที่อันสงบ</string>
+    <string name="auth_pill_astro">โหราศาสตร์ &amp; ปาจื่อ</string>
+    <string name="auth_pill_ink">สตูดิโอลายเซ็น</string>
+    <string name="auth_pill_oracle">ทาโรต์ &amp; อี้จิง</string>
+    <string name="auth_privacy_title">ความเป็นส่วนตัวและคำชี้แจง</string>
+    <string name="profile_setup_title">ตั้งค่าดวงชะตาเกิด</string>
+    <string name="profile_edit_title">แก้ไขข้อมูลวันเกิด</string>
+    <string name="profile_setup_desc">กรอกวันและเวลาเกิดเพื่อคำนวณโหราศาสตร์ ปาจื่อ และเลขศาสตร์</string>
+    <string name="profile_edit_desc">คำนวณบนอุปกรณ์สำหรับโหราศาสตร์ ปาจื่อ และเลขศาสตร์</string>
+    <string name="profile_explore_demo">ลองสำรวจก่อน</string>
+    <string name="err_enter_name">กรุณากรอกชื่อก่อน</string>
+    <string name="err_invalid_year">ปีต้องอยู่ระหว่าง 1900–2100</string>
+    <string name="err_invalid_month">เดือนต้องอยู่ระหว่าง 1–12</string>
+    <string name="err_invalid_day">วันต้องอยู่ระหว่าง 1–%1$d</string>
+    <string name="err_invalid_hour">ชั่วโมงต้องอยู่ระหว่าง 0–23</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">ต่อเนื่อง %1$d วัน</string>
+    <string name="today_daily_guidance">แนวทางวันนี้</string>
+    <string name="today_personalize_title">ตั้งค่าวันและเวลาเกิดของคุณ</string>
+    <string name="today_personalize_desc">แตะเพื่อคำนวณโหราศาสตร์ ปาจื่อ และเลขศาสตร์อย่างแม่นยำ</string>
+    <string name="today_energy_label">พลังงาน</string>
+    <string name="today_bio_intellectual">สติปัญญา</string>
+    <string name="today_bio_emotional">อารมณ์</string>
+    <string name="today_bio_physical">ร่างกาย</string>
+    <string name="today_deep_work">ช่วงโฟกัสลึก</string>
+    <string name="today_day_pillar">เสาวัน</string>
+    <string name="today_lucky_color">สีมงคล: %1$s</string>
+    <string name="today_listen_briefing">ฟังสรุป</string>
+    <string name="today_stop_briefing">หยุดฟัง</string>
+    <string name="today_active_transit">ดาวจร: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">สังเคราะห์ AI หลายระบบ</string>
+    <string name="today_synthesis_desc">รวมโหราศาสตร์ ปาจื่อ เลขศาสตร์ และลายเซ็นในคำอ่านเดียว</string>
+    <string name="today_synthesis_hint">ถามเรื่องการตัดสินใจของคุณ…</string>
+    <string name="today_synthesis_cta">สังเคราะห์ 5 ระบบ</string>
+    <string name="today_synthesis_card_title">บทสรุปองค์รวม</string>
+    <string name="today_preset_career">ทิศทางอาชีพ</string>
+    <string name="today_preset_burnout">ป้องกันภาวะหมดไฟ</string>
+    <string name="today_preset_decisions">จังหวะการตัดสินใจ</string>
+    <string name="today_chat_title">ผู้ช่วย Astral</string>
+    <string name="today_chat_sub">แชทตามดวงชะตา · จำบทสนทนา 8 รอบ</string>
+    <string name="today_chat_you">คุณ</string>
+    <string name="today_chat_guide">ผู้ช่วย</string>
+    <string name="today_chat_thinking">กำลังตรวจสอบดวงชะตา…</string>
+    <string name="today_chat_hint">ถามคำถามต่อ…</string>
+    <string name="today_ink_shortcut_title">สตูดิโอลายเซ็น</string>
+    <string name="today_ink_shortcut_desc">วิเคราะห์เส้นลายเซ็นและปรับตามฮวงจุ้ย</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">แผนภูมิคำนวณแม่นยำ</string>
+    <string name="charts_title">ผังชะตาหลายระบบ</string>
+    <string name="charts_tab_astro">โหราศาสตร์</string>
+    <string name="charts_tab_bazi">ปาจื่อ &amp; จื่อเวย</string>
+    <string name="charts_tab_compass">เข็มทิศ</string>
+    <string name="charts_tab_num">เลขศาสตร์</string>
+    <string name="charts_tab_matrix">ระบบ</string>
+    <string name="charts_natal_wheel">วงล้อดวงเกิด</string>
+    <string name="charts_wheel_legend">ทอง: อาทิตย์ · หยก: จันทร์ · ชมพู: ลัคนา</string>
+    <string name="charts_sun">อาทิตย์</string>
+    <string name="charts_moon">จันทร์</string>
+    <string name="charts_rising">ลัคนา</string>
+    <string name="charts_planets">ตำแหน่งดาวเคราะห์</string>
+    <string name="charts_elements">สมดุลธาตุ</string>
+    <string name="charts_bazi_title">สี่เสาปาจื่อ</string>
+    <string name="charts_five_elements">เบญจธาตุ</string>
+    <string name="charts_tuvi_title">จื่อเวย &amp; ฮวงจุ้ยรหัสชีวิต</string>
+    <string name="charts_num_title">ข้อมูลเลขศาสตร์</string>
+    <string name="charts_cycles_title">รอบชีวิตส่วนตัว</string>
+    <string name="charts_matrix_title">กลยุทธ์ 5 ระบบ</string>
+    <string name="compass_title">เข็มทิศฮวงจุ้ย</string>
+    <string name="compass_desc">ถือโทรศัพท์แนวราบแล้วหมุนช้าๆ สีหยกแสดงทิศมงคลประจำตัว</string>
+    <string name="compass_no_sensor">ไม่พบเซ็นเซอร์แม่เหล็ก แผนที่ 8 ทิศของคุณอยู่ด้านล่าง</string>
+    <string name="compass_calibrate">ขยับโทรศัพท์เป็นรูปเลข 8 เพื่อปรับเทียบ</string>
+    <string name="compass_auspicious_title">4 ทิศมงคล</string>
+    <string name="compass_facing">หันหน้าไปทาง %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">วิเคราะห์ลายเซ็น AI</string>
+    <string name="ink_title">สตูดิโอลายเซ็น</string>
+    <string name="ink_desc">เซ็นชื่อตามธรรมชาติเพื่อวัดความเร็ว ความเอียง และแนวทางปรับฮวงจุ้ย</string>
+    <string name="ink_canvas_title">กระดานเซ็นชื่อ</string>
+    <string name="ink_practice_mode">ฝึกเขียน: %1$s</string>
+    <string name="ink_hide_guide">ซ่อนเส้นนำ</string>
+    <string name="ink_hint_draw">วาดลายเซ็นของคุณที่นี่</string>
+    <string name="ink_hint_trace">ลากตามเส้นนำสีมรกต</string>
+    <string name="ink_strokes">จำนวนเส้น</string>
+    <string name="ink_slant">ความเอียง</string>
+    <string name="ink_velocity">ความเร็ว</string>
+    <string name="ink_practice_match">ความใกล้เคียง</string>
+    <string name="ink_analyze_cta">วิเคราะห์ลายเซ็น</string>
+    <string name="ink_analyzing">กำลังวิเคราะห์ลายเส้น…</string>
+    <string name="ink_archetype">ภาวะผู้นำ</string>
+    <string name="ink_big_five">บุคลิกภาพ BIG FIVE</string>
+    <string name="ink_energy_leaks">จุดพลังรั่วไหล</string>
+    <string name="ink_share_card">แชร์การ์ด</string>
+    <string name="ink_makeovers">แบบปรับลายเซ็น</string>
+    <string name="ink_practice_overlay">ฝึกตามแบบ</string>
+    <string name="ink_guide_active">เปิดเส้นนำอยู่</string>
+    <string name="ink_recent">ประวัติล่าสุด</string>
+    <string name="ink_empty">ยังไม่มีประวัติที่บันทึก</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">พยากรณ์การตัดสินใจ</string>
+    <string name="oracle_title">ทาโรต์ &amp; อี้จิง</string>
+    <string name="oracle_tab_tarot">ทาโรต์</string>
+    <string name="oracle_tab_iching">อี้จิง</string>
+    <string name="oracle_tab_dreams">ทำนายฝัน</string>
+    <string name="oracle_tab_talisman">ยันต์ศิลป์</string>
+    <string name="oracle_tab_journal">บันทึก</string>
+    <string name="oracle_dilemma_title">คำถามของคุณ</string>
+    <string name="oracle_dilemma_hint">อธิบายเรื่องที่ต้องตัดสินใจ…</string>
+    <string name="oracle_tarot_title">ทาโรต์ชุดใหญ่ 3 ใบ</string>
+    <string name="oracle_draw_cards">จับไพ่ 3 ใบ</string>
+    <string name="oracle_redraw">จับใหม่</string>
+    <string name="oracle_tap_flip">แตะไพ่เพื่อเปิดดู</string>
+    <string name="oracle_interpret_tarot">ตีความหน้าไพ่</string>
+    <string name="oracle_tarot_card_title">คำแนะนำทาโรต์</string>
+    <string name="oracle_iching_shake">เขย่าหรือแตะเพื่อเสี่ยงทาย</string>
+    <string name="oracle_iching_lines">เส้น: %1$d / 6</string>
+    <string name="oracle_iching_hint">เขย่าเครื่องหรือแตะด้านล่าง</string>
+    <string name="oracle_cast_line">เสี่ยงเส้นที่ %1$d</string>
+    <string name="oracle_new_cast">เสี่ยงใหม่</string>
+    <string name="oracle_instant_cast">เสี่ยงครบ 6 เส้น</string>
+    <string name="oracle_interpret_iching">ตีความฉักลักษณ์</string>
+    <string name="oracle_iching_card_title">คำแนะนำอี้จิง</string>
+    <string name="oracle_dream_title">ถอดรหัสความฝัน</string>
+    <string name="oracle_dream_sub">เสียงบนอุปกรณ์ · จุง &amp; ปาจื่อ</string>
+    <string name="oracle_dictate">พูดบันทึก</string>
+    <string name="oracle_dream_hint">พูดหรือพิมพ์ความฝันของคุณ…</string>
+    <string name="oracle_waking_mood">อารมณ์</string>
+    <string name="oracle_decode_dream">ถอดรหัสความฝัน</string>
+    <string name="oracle_dream_card_title">มุมมองความฝัน</string>
+    <string name="oracle_journal_empty">บันทึกของคุณยังว่างอยู่</string>
+    <string name="oracle_journal_empty_filter">ไม่พบรายการในหมวดนี้</string>
+    <string name="oracle_tap_expand">แตะเพื่ออ่านต่อ</string>
+    <string name="talisman_kicker">สตูดิโอศิลปะ BYOK</string>
+    <string name="talisman_title">ยันต์ศิลป์เฉพาะตัว</string>
+    <string name="talisman_intention">เจตนา</string>
+    <string name="talisman_style">สไตล์</string>
+    <string name="talisman_byok_title">ปลดล็อกด้วยคีย์ Gemini ของคุณ</string>
+    <string name="talisman_byok_desc">ทำงานตรงผ่านคีย์ส่วนตัวที่เข้ารหัส เพื่อให้แอปปลอดโฆษณา</string>
+    <string name="talisman_config_byok">ตั้งค่าคีย์ BYOK</string>
+    <string name="talisman_generate">สร้างยันต์ศิลป์</string>
+    <string name="talisman_generating">กำลังสร้างภาพศิลปะ…</string>
+    <string name="talisman_share">แชร์ภาพ</string>
+    <string name="talisman_check_key">ตรวจคีย์ API</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">ความสมพงษ์</string>
+    <string name="bonds_title">ความสัมพันธ์หลายมิติ</string>
+    <string name="bonds_desc">เปรียบเทียบความเข้ากันได้ด้วยโหราศาสตร์ ปาจื่อ และเลขศาสตร์</string>
+    <string name="bonds_partner_name">ชื่อของอีกฝ่าย</string>
+    <string name="bonds_evaluate">ประเมินความสมพงษ์</string>
+    <string name="bonds_harmony">ความกลมเกลียว</string>
+    <string name="bonds_share_aura">แชร์การ์ดออร่า</string>
+    <string name="bonds_playbook_title">คู่มือความสัมพันธ์</string>
+    <string name="bonds_saved">โปรไฟล์ที่บันทึกไว้</string>
+    <string name="bonds_empty">ยังไม่มีความสัมพันธ์ที่บันทึก</string>
+    <string name="bonds_tap_inspect">แตะเพื่อดูคะแนน</string>
+    <string name="settings_account_title">บัญชี &amp; แผน AI</string>
+    <string name="settings_signed_in">เข้าสู่ระบบในชื่อ %1$s</string>
+    <string name="settings_manage_ai">แผน AI, Eco Lite &amp; BYOK</string>
+    <string name="settings_engagement">อัปเดต, แชร์, ให้คะแนน &amp; บันทึก</string>
+    <string name="settings_add_widget">เพิ่มวิดเจ็ตพลังงานรายวัน</string>
+    <string name="settings_edit_chart">แก้ไขดวงเกิด</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">กำลังสังเคราะห์คำอ่าน…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">เหลือสิทธิ์ AI %1$d ครั้ง · รีเซ็ตใน %2$s</string>
+    <string name="quota_eco_active">เปิด Eco Lite เพื่อคำตอบที่เร็วและเบากว่า</string>
+    <string name="quota_eco_suggest">สลับเป็น Eco Lite เพื่อยืดจำนวนสิทธิ์ที่เหลือ</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">แผน AI</string>
+    <string name="recovery_title">กู้คืนเครดิต AI</string>
+    <string name="recovery_claim_grace">รับเพิ่ม +3 สิทธิ์พิเศษ</string>
+    <string name="recovery_retry_eco">ลองใหม่ด้วย Eco Lite</string>
+    <string name="recovery_local_reflex">ใช้โหมดบนเครื่อง (ออฟไลน์)</string>
+    <string name="recovery_use_byok">ใช้คีย์ Gemini ของคุณเอง →</string>
+    <string name="recovery_wait">รอ (%1$s)</string>
+    <string name="plan_title">แผน AI &amp; BYOK</string>
+    <string name="plan_receipt">การใช้งานวันนี้</string>
+    <string name="plan_eco_title">โหมด Eco Lite</string>
+    <string name="plan_eco_desc">ระดับเบาและเร็วขึ้น เพื่อโควตาประจำวันที่ยาวนานกว่า</string>
+    <string name="plan_language">ภาษาคำตอบ AI</string>
+    <string name="plan_byok_title">BYOK ทางเลือก (เข้ารหัส)</string>
+    <string name="plan_byok_label">คีย์ API Gemini ส่วนตัว</string>
+    <string name="plan_test_key">ทดสอบคีย์</string>
+    <string name="plan_testing">กำลังทดสอบ…</string>
+    <string name="plan_save_key">บันทึกคีย์</string>
+    <string name="plan_clear_key">ล้างคีย์</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">พร้อมอัปเดต v%1$s</string>
+    <string name="suggest_update_body">มีเวอร์ชันใหม่ (v%1$s) พร้อมการปรับปรุงและความเสถียร</string>
+    <string name="suggest_update_cta">อัปเดตเลย</string>
+    <string name="suggest_update_skip">ข้าม v%1$s</string>
+    <string name="suggest_rate_title">ชื่นชอบ Astral Ink ไหม?</string>
+    <string name="suggest_rate_body">หากคำอ่านช่วยให้คุณเห็นภาพชัดขึ้น รีวิวสั้นๆ บน Play Store จะช่วยผู้อื่นค้นพบเรา</string>
+    <string name="suggest_rate_cta">ให้คะแนนแอป</string>
+    <string name="suggest_share_title">แชร์ Astral Ink</string>
+    <string name="suggest_share_body">รู้จักคนที่สนใจโหราศาสตร์ ปาจื่อ หรือลายเซ็นไหม? ชวนพวกเขามาลองใช้งาน</string>
+    <string name="suggest_share_cta">แชร์แอป</string>
+    <string name="suggest_min_freq">แสดงน้อยมาก — ไม่เกิน 2 ครั้งใน 30 วัน</string>
+    <string name="inspector_title">อัปเดต, แชร์ &amp; บันทึก</string>
+    <string name="inspector_check_update">อัปเดต</string>
+    <string name="inspector_scheduler">ตัวจัดเวลาการแนะนำ</string>
+    <string name="inspector_sim_update">จำลองอัปเดต (v1.1)</string>
+    <string name="inspector_run_check">ตรวจสอบตัวจัดเวลา</string>
+    <string name="inspector_events">บันทึกเหตุการณ์ (%1$d)</string>
+    <string name="inspector_no_events">ยังไม่มีเหตุการณ์</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">ผู้สนับสนุน</string>
+    <string name="support_banner_title">ไร้โฆษณา &amp; พัฒนาอิสระ</string>
+    <string name="support_banner_desc">ชอบแอปนี้ไหม? เลี้ยงกาแฟนักพัฒนาสักแก้ว</string>
+    <string name="support_cta">สนับสนุน</string>
+    <string name="support_postop_title">%1$s เสร็จสมบูรณ์</string>
+    <string name="support_postop_desc">ร่วมสนับสนุนนักพัฒนาอิสระหากสิ่งนี้ช่วยคุณได้</string>
+    <string name="support_tip_jar">สนับสนุน</string>
+    <string name="support_milestone_title">ความสำเร็จ: %1$d คำอ่าน</string>
+    <string name="support_milestone_desc">คุณใช้งานครบ %1$d คำอ่านแล้ว ร่วมสนับสนุนแอปปลอดโฆษณาได้ตามสะดวก</string>
+    <string name="support_dev_title">สนับสนุนการพัฒนา</string>
+    <string name="support_dev_desc">ปลอดโฆษณา 100% และเคารพความเป็นส่วนตัว สนับสนุนผ่าน PayPal QR, Ko-fi หรือ Play Store</string>
+    <string name="support_dev_thanks">ขอบคุณที่สนับสนุน Astral Ink! ปิดข้อความแจ้งเตือนทั้งหมดแล้ว</string>
+    <string name="support_buy_coffee">เลี้ยงกาแฟนักพัฒนา</string>
+    <string name="support_auto_title">ช่วยให้ Astral Ink ไร้โฆษณาต่อไป</string>
+    <string name="support_auto_body">คุณใช้งานครบ %1$d ครั้งแล้ว การสนับสนุนโดยสมัครใจช่วยให้ฟีเจอร์หลักปลอดโฆษณา</string>
+    <string name="support_auto_cta">ดูช่องทางสนับสนุน</string>
+    <string name="support_dialog_title">สนับสนุน Astral Ink</string>
+    <string name="support_paypal_scan">สแกนด้วยกล้องหรือ PAYPAL</string>
+    <string name="support_paypal_open">เปิด PayPal (%1$s)</string>
+    <string name="support_kofi_open">เปิด Ko-fi</string>
+    <string name="support_play_open">เปิด Play Store</string>
+    <string name="support_activate_badge">ฉันสนับสนุนแล้ว — เปิดใช้เหรียญตรา</string>
+</resources>

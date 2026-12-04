@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">占星術・四柱推命・数秘術・筆跡診断＆オラクル</string>
+    <string name="nav_today">今日</string>
+    <string name="nav_charts">命式</string>
+    <string name="nav_ink">筆跡</string>
+    <string name="nav_oracle">占い</string>
+    <string name="nav_bond">相性</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Googleで続行</string>
+    <string name="sign_out">サインアウト</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_done">完了</string>
+    <string name="action_save">保存</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_share">共有</string>
+    <string name="action_report">報告</string>
+    <string name="action_later">後で</string>
+    <string name="action_dont_ask">今後表示しない</string>
+    <string name="action_undo">戻す</string>
+    <string name="action_clear">消去</string>
+    <string name="action_stop">停止</string>
+    <string name="action_listen">聞く</string>
+    <string name="action_open">開く</string>
+    <string name="action_set">設定</string>
+    <string name="action_edit_birth">生年月日を編集</string>
+    <string name="action_delete">削除</string>
+    <string name="label_name">名前</string>
+    <string name="label_year">年</string>
+    <string name="label_month">月</string>
+    <string name="label_day">日</string>
+    <string name="label_hour">出生時刻 (0–23)</string>
+    <string name="loading_short">読み込み中…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">自己省察および娯楽目的のみであり、医療・法律・金融の助言ではありません。</string>
+    <string name="ai_privacy_notice">AI鑑定は命式の要約、筆跡画像・指標、または質問をFirebase AI Logic経由でGeminiに送信します。署名はサーバーに保存されません。</string>
+    <string name="flag_ai_content">AI出力を報告</string>
+    <string name="flag_ai_thanks">ありがとうございます。確認のため報告しました。</string>
+    <string name="flag_ai_subtitle">落ち着いた安全な鑑定内容の維持にご協力ください。</string>
+    <string name="flag_reason_inaccurate">不正確または役に立たない</string>
+    <string name="flag_reason_inappropriate">不適切な表現</string>
+    <string name="flag_reason_alarmist">不安を煽る・宿命論的な表現</string>
+    <string name="flag_reason_other">その他の安全上の懸念</string>
+    <string name="flag_submit">報告を送信</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Astral 今日のエネルギー</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · 今日のエネルギー</string>
+    <string name="widget_daily_energy_description">オフライン対応のエネルギー指数、日柱、ラッキーカラー、集中時間帯を表示します。</string>
+    <string name="widget_refresh_desc">エネルギーウィジェットを更新</string>
+    <string name="widget_pin_confirm">ホーム画面に「Astral 今日のエネルギー」を追加してください。</string>
+    <string name="widget_pin_manual">ホーム画面を長押し → ウィジェット → Astral 今日のエネルギー。</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">自己発見スイート</string>
+    <string name="auth_subtitle">西洋占星術、四柱推命、数秘術、筆跡診断、オラクルを穏やかな空間に集約。</string>
+    <string name="auth_pill_astro">占星術＆四柱推命</string>
+    <string name="auth_pill_ink">筆跡スタジオ</string>
+    <string name="auth_pill_oracle">タロット＆易経</string>
+    <string name="auth_privacy_title">プライバシーとご案内</string>
+    <string name="profile_setup_title">出生データの設定</string>
+    <string name="profile_edit_title">出生プロフィール編集</string>
+    <string name="profile_setup_desc">生年月日と出生時刻を入力して、占星術・四柱推命・数秘術を計算します。</string>
+    <string name="profile_edit_desc">占星術・四柱推命・数秘術の計算に端末内で使用されます。</string>
+    <string name="profile_explore_demo">まず体験する</string>
+    <string name="err_enter_name">最初に名前を入力してください。</string>
+    <string name="err_invalid_year">年は1900〜2100の範囲で入力してください。</string>
+    <string name="err_invalid_month">月は1〜12の範囲で入力してください。</string>
+    <string name="err_invalid_day">日は1〜%1$dの範囲で入力してください。</string>
+    <string name="err_invalid_hour">時刻は0〜23の範囲で入力してください。</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">%1$d日連続リチュアル</string>
+    <string name="today_daily_guidance">今日のガイダンス</string>
+    <string name="today_personalize_title">生年月日と出生時刻を設定</string>
+    <string name="today_personalize_desc">タップして正確な占星術・四柱推命・数秘術を算出。</string>
+    <string name="today_energy_label">エネルギー</string>
+    <string name="today_bio_intellectual">知性</string>
+    <string name="today_bio_emotional">感情</string>
+    <string name="today_bio_physical">身体</string>
+    <string name="today_deep_work">集中タイム</string>
+    <string name="today_day_pillar">日柱</string>
+    <string name="today_lucky_color">ラッキーカラー: %1$s</string>
+    <string name="today_listen_briefing">音声で聞く</string>
+    <string name="today_stop_briefing">音声を停止</string>
+    <string name="today_active_transit">トランジット: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">多系統AI統合リーディング</string>
+    <string name="today_synthesis_desc">占星術・四柱推命・数秘術・筆跡をひとつの鑑定に統合します。</string>
+    <string name="today_synthesis_hint">迷っている選択を入力…</string>
+    <string name="today_synthesis_cta">5系統を統合鑑定</string>
+    <string name="today_synthesis_card_title">総合ブリーフィング</string>
+    <string name="today_preset_career">キャリアの転機</string>
+    <string name="today_preset_burnout">燃え尽き予防</string>
+    <string name="today_preset_decisions">決断のタイミング</string>
+    <string name="today_chat_title">アストラルガイド</string>
+    <string name="today_chat_sub">命式連動チャット · 8ターン記憶</string>
+    <string name="today_chat_you">あなた</string>
+    <string name="today_chat_guide">ガイド</string>
+    <string name="today_chat_thinking">命式を読み解いています…</string>
+    <string name="today_chat_hint">追加の質問を入力…</string>
+    <string name="today_ink_shortcut_title">筆跡スタジオ</string>
+    <string name="today_ink_shortcut_desc">筆跡の解析と風水サイン改善案を作成。</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">確定チャート計算</string>
+    <string name="charts_title">多系統ブループリント</string>
+    <string name="charts_tab_astro">占星術</string>
+    <string name="charts_tab_bazi">四柱推命＆紫微</string>
+    <string name="charts_tab_compass">羅盤</string>
+    <string name="charts_tab_num">数秘術</string>
+    <string name="charts_tab_matrix">統合</string>
+    <string name="charts_natal_wheel">ネイタルチャート</string>
+    <string name="charts_wheel_legend">金: 太陽 · 翡翠: 月 · 桃: アセンダント</string>
+    <string name="charts_sun">太陽</string>
+    <string name="charts_moon">月</string>
+    <string name="charts_rising">上昇宮</string>
+    <string name="charts_planets">天体配置</string>
+    <string name="charts_elements">エレメントバランス</string>
+    <string name="charts_bazi_title">四柱推命（八字）</string>
+    <string name="charts_five_elements">五行バランス</string>
+    <string name="charts_tuvi_title">紫微斗数＆風水本命卦</string>
+    <string name="charts_num_title">数秘術プロフィール</string>
+    <string name="charts_cycles_title">パーソナルサイクル</string>
+    <string name="charts_matrix_title">5系統戦略マトリクス</string>
+    <string name="compass_title">風水コンパス</string>
+    <string name="compass_desc">端末を水平に持ちゆっくり回転。翡翠色が吉方位を示します。</string>
+    <string name="compass_no_sensor">磁気センサーがありません。8方位の本命卦マップを下に表示します。</string>
+    <string name="compass_calibrate">端末を8の字に動かして調整してください。</string>
+    <string name="compass_auspicious_title">4つの吉方位</string>
+    <string name="compass_facing">方位 %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">AI筆跡診断</string>
+    <string name="ink_title">筆跡スタジオ</string>
+    <string name="ink_desc">自然にサインして速度・傾き・風水改善案を解析します。</string>
+    <string name="ink_canvas_title">サインキャンバス</string>
+    <string name="ink_practice_mode">練習: %1$s</string>
+    <string name="ink_hide_guide">ガイドを隠す</string>
+    <string name="ink_hint_draw">ここにサインを書いてください</string>
+    <string name="ink_hint_trace">翡翠色のガイドをなぞってください</string>
+    <string name="ink_strokes">画数</string>
+    <string name="ink_slant">傾き</string>
+    <string name="ink_velocity">速度</string>
+    <string name="ink_practice_match">一致度</string>
+    <string name="ink_analyze_cta">サインを解析</string>
+    <string name="ink_analyzing">筆跡を解析中…</string>
+    <string name="ink_archetype">リーダー像</string>
+    <string name="ink_big_five">ビッグファイブ</string>
+    <string name="ink_energy_leaks">運気ロス点</string>
+    <string name="ink_share_card">カードを共有</string>
+    <string name="ink_makeovers">改善デザイン案</string>
+    <string name="ink_practice_overlay">練習ガイド</string>
+    <string name="ink_guide_active">ガイド表示中</string>
+    <string name="ink_recent">最近のスキャン</string>
+    <string name="ink_empty">保存されたスキャンはまだありません。</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">意思決定オラクル</string>
+    <string name="oracle_title">タロット＆易経</string>
+    <string name="oracle_tab_tarot">タロット</string>
+    <string name="oracle_tab_iching">易経</string>
+    <string name="oracle_tab_dreams">夢占い</string>
+    <string name="oracle_tab_talisman">護符</string>
+    <string name="oracle_tab_journal">記録</string>
+    <string name="oracle_dilemma_title">あなたの質問</string>
+    <string name="oracle_dilemma_hint">判断したい内容を入力…</string>
+    <string name="oracle_tarot_title">大アルカナ3枚引き</string>
+    <string name="oracle_draw_cards">3枚引く</string>
+    <string name="oracle_redraw">引き直す</string>
+    <string name="oracle_tap_flip">カードをタップしてめくる</string>
+    <string name="oracle_interpret_tarot">スプレッドを鑑定</string>
+    <string name="oracle_tarot_card_title">タロットの導き</string>
+    <string name="oracle_iching_shake">振るかタップして占う</string>
+    <string name="oracle_iching_lines">爻: %1$d / 6</string>
+    <string name="oracle_iching_hint">下をタップまたは端末を振って立卦</string>
+    <string name="oracle_cast_line">第%1$d爻を投げる</string>
+    <string name="oracle_new_cast">新しく占う</string>
+    <string name="oracle_instant_cast">6爻一括立卦</string>
+    <string name="oracle_interpret_iching">卦を解釈する</string>
+    <string name="oracle_iching_card_title">易経の助言</string>
+    <string name="oracle_dream_title">夢デコーダー</string>
+    <string name="oracle_dream_sub">端末内音声認識 · ユング＆四柱推命</string>
+    <string name="oracle_dictate">音声入力</string>
+    <string name="oracle_dream_hint">見た夢を話すか入力してください…</string>
+    <string name="oracle_waking_mood">目覚めの気分</string>
+    <string name="oracle_decode_dream">夢を解析する</string>
+    <string name="oracle_dream_card_title">夢の省察</string>
+    <string name="oracle_journal_empty">記録はまだありません。</string>
+    <string name="oracle_journal_empty_filter">このカテゴリに記録はありません。</string>
+    <string name="oracle_tap_expand">タップして続きを読む</string>
+    <string name="talisman_kicker">BYOKアートスタジオ</string>
+    <string name="talisman_title">ビジュアル護符</string>
+    <string name="talisman_intention">意図</string>
+    <string name="talisman_style">スタイル</string>
+    <string name="talisman_byok_title">自分のGeminiキーで解放</string>
+    <string name="talisman_byok_desc">暗号化された個人キーで直接実行し、広告なしの環境を維持します。</string>
+    <string name="talisman_config_byok">BYOKキーを設定</string>
+    <string name="talisman_generate">護符を生成</string>
+    <string name="talisman_generating">アートを生成中…</string>
+    <string name="talisman_share">アートを共有</string>
+    <string name="talisman_check_key">APIキーを確認</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">シナストリー</string>
+    <string name="bonds_title">多層相性診断</string>
+    <string name="bonds_desc">占星術・四柱推命・数秘術で相性を比較します。</string>
+    <string name="bonds_partner_name">相手の名前</string>
+    <string name="bonds_evaluate">相性を診断</string>
+    <string name="bonds_harmony">調和度</string>
+    <string name="bonds_share_aura">オーラカードを共有</string>
+    <string name="bonds_playbook_title">関係性ガイド</string>
+    <string name="bonds_saved">保存済みの相性</string>
+    <string name="bonds_empty">保存された相性はまだありません。</string>
+    <string name="bonds_tap_inspect">タップしてスコアを表示</string>
+    <string name="settings_account_title">アカウント＆AIプラン</string>
+    <string name="settings_signed_in">%1$s としてサインイン中</string>
+    <string name="settings_manage_ai">AIプラン・Eco Lite・BYOK</string>
+    <string name="settings_engagement">更新・共有・評価・イベント記録</string>
+    <string name="settings_add_widget">エネルギーウィジェットを追加</string>
+    <string name="settings_edit_chart">出生情報を編集</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">鑑定を作成中…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">残りAI回数 %1$d · リセットまで %2$s</string>
+    <string name="quota_eco_active">Eco Lite有効：高速で軽快に応答します。</string>
+    <string name="quota_eco_suggest">Eco Liteに切り替えると残り回数を節約できます。</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">AIプラン</string>
+    <string name="recovery_title">AIクレジット回復</string>
+    <string name="recovery_claim_grace">+3 ボーナス回数を獲得</string>
+    <string name="recovery_retry_eco">Eco Liteで再試行</string>
+    <string name="recovery_local_reflex">ローカルモード（オフライン）</string>
+    <string name="recovery_use_byok">自分のGeminiキーを使う →</string>
+    <string name="recovery_wait">待機 (%1$s)</string>
+    <string name="plan_title">AIプラン＆BYOK</string>
+    <string name="plan_receipt">本日の利用状況</string>
+    <string name="plan_eco_title">Eco Liteモード</string>
+    <string name="plan_eco_desc">軽量・高速モデルで日々の利用枠を広げます。</string>
+    <string name="plan_language">AI応答言語</string>
+    <string name="plan_byok_title">任意BYOK（暗号化保存）</string>
+    <string name="plan_byok_label">個人Gemini APIキー</string>
+    <string name="plan_test_key">キーをテスト</string>
+    <string name="plan_testing">テスト中…</string>
+    <string name="plan_save_key">キーを保存</string>
+    <string name="plan_clear_key">キーを削除</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">アップデート v%1$s 利用可能</string>
+    <string name="suggest_update_body">改善と安定性向上を含む新しいバージョン（v%1$s）が公開されています。</string>
+    <string name="suggest_update_cta">今すぐ更新</string>
+    <string name="suggest_update_skip">v%1$sをスキップ</string>
+    <string name="suggest_rate_title">Astral Inkを楽しんでいますか？</string>
+    <string name="suggest_rate_body">日々の気づきに役立っていれば、Playストアでの評価が開発の励みになります。</string>
+    <string name="suggest_rate_cta">アプリを評価</string>
+    <string name="suggest_share_title">Astral Inkを共有</string>
+    <string name="suggest_share_body">占星術や四柱推命、筆跡診断に興味のある方へ紹介してみませんか。</string>
+    <string name="suggest_share_cta">アプリを共有</string>
+    <string name="suggest_min_freq">表示頻度を最小化 — 30日間で最大2回まで。</string>
+    <string name="inspector_title">更新・共有・ログ</string>
+    <string name="inspector_check_update">更新確認</string>
+    <string name="inspector_scheduler">提案スケジューラ</string>
+    <string name="inspector_sim_update">更新をシミュレート (v1.1)</string>
+    <string name="inspector_run_check">判定を実行</string>
+    <string name="inspector_events">イベントログ (%1$d)</string>
+    <string name="inspector_no_events">イベントはまだありません。</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">サポーター</string>
+    <string name="support_banner_title">広告なし＆独立開発</string>
+    <string name="support_banner_desc">アプリが役立ちましたか？開発者にコーヒーを1杯。</string>
+    <string name="support_cta">支援する</string>
+    <string name="support_postop_title">%1$s が完了しました</string>
+    <string name="support_postop_desc">お役に立てたなら独立開発をご支援ください。</string>
+    <string name="support_tip_jar">応援</string>
+    <string name="support_milestone_title">達成: %1$d回の鑑定</string>
+    <string name="support_milestone_desc">%1$d回の鑑定を完了しました。広告なしの開発を応援しませんか。</string>
+    <string name="support_dev_title">開発を支援する</string>
+    <string name="support_dev_desc">完全広告なし＆プライバシー重視。PayPal QR・Ko-fi・Playストアで応援できます。</string>
+    <string name="support_dev_thanks">Astral Inkへのご支援ありがとうございます！案内表示はすべてオフになりました。</string>
+    <string name="support_buy_coffee">開発者にコーヒーを贈る</string>
+    <string name="support_auto_title">広告なしのAstral Inkを維持</string>
+    <string name="support_auto_body">%1$d回のセッションを完了しました。任意の応援が広告なし運営を支えています。</string>
+    <string name="support_auto_cta">支援方法を見る</string>
+    <string name="support_dialog_title">Astral Inkを支援</string>
+    <string name="support_paypal_scan">カメラまたはPayPalでスキャン</string>
+    <string name="support_paypal_open">PayPalを開く (%1$s)</string>
+    <string name="support_kofi_open">Ko-fiを開く</string>
+    <string name="support_play_open">Playストアを開く</string>
+    <string name="support_activate_badge">支援済み — バッジを有効化</string>
+</resources>

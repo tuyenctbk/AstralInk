@@ -51,9 +51,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.ai.AiLanguage
 import com.example.data.ai.AiTierUsed
 import com.example.data.ai.QuotaSnapshot
@@ -101,8 +103,8 @@ fun QuotaStatusPill(
     modifier: Modifier = Modifier
 ) {
     val label = when {
-        quota.byokActive -> "BYOK Direct"
-        quota.ecoLiteMode -> "Eco Lite · ${quota.remaining}/${quota.dailyLimit}"
+        quota.byokActive -> stringResource(R.string.quota_byok_direct)
+        quota.ecoLiteMode -> "Eco · ${quota.remaining}/${quota.dailyLimit}"
         else -> "${quota.remaining}/${quota.dailyLimit} AI"
     }
     val tint = when {
@@ -170,7 +172,7 @@ fun QuotaSoftNudgeBanner(
                 ) {
                     Icon(Icons.Rounded.Schedule, null, tint = LuminousAmber, modifier = Modifier.size(16.dp))
                     Text(
-                        text = "${quota.remaining} standard AI credits left · Resets in ${quota.resetCountdownLabel()}",
+                        text = stringResource(R.string.quota_nudge_left, quota.remaining, quota.resetCountdownLabel()),
                         style = MaterialTheme.typography.labelMedium,
                         color = LuminousAmber
                     )
@@ -178,11 +180,7 @@ fun QuotaSoftNudgeBanner(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = if (quota.ecoLiteMode) {
-                    "Eco Lite Mode is active — using our fast lightweight model tier to stretch remaining credits."
-                } else {
-                    "Turn on Eco Lite Mode to use our fast lightweight AI tier and stretch your remaining quota further."
-                },
+                text = stringResource(if (quota.ecoLiteMode) R.string.quota_eco_active else R.string.quota_eco_suggest),
                 style = MaterialTheme.typography.bodySmall,
                 color = IvoryInk.copy(alpha = 0.9f)
             )
@@ -197,14 +195,14 @@ fun QuotaSoftNudgeBanner(
                     ) {
                         Icon(Icons.Rounded.Eco, null, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text("Switch to Eco Lite", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.quota_switch_eco), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
                 OutlinedButton(
                     onClick = onOpenPlan,
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("View AI Plan & BYOK", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.quota_view_plan), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -230,9 +228,9 @@ fun SmartQuotaRecoveryDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Smart AI Recovery", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                Text(stringResource(R.string.recovery_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Dismiss", tint = MutedStarlight)
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), tint = MutedStarlight)
                 }
             }
         },
@@ -247,7 +245,7 @@ fun SmartQuotaRecoveryDialog(
                     color = IvoryInk
                 )
                 Text(
-                    text = "Today's Value Receipt: ${quota.valueReceiptSummary()} · Free allowance resets in ${quota.resetCountdownLabel()}.",
+                    text = "${quota.valueReceiptSummary()} · ${quota.resetCountdownLabel()}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MutedStarlight
                 )
@@ -262,7 +260,7 @@ fun SmartQuotaRecoveryDialog(
                     ) {
                         Icon(Icons.Rounded.Redeem, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Claim +3 Free Grace Credits (Once/Day)", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.recovery_claim_grace), fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -275,7 +273,7 @@ fun SmartQuotaRecoveryDialog(
                 ) {
                     Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Retry with Eco Lite AI", color = JadeEmerald)
+                    Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
                 }
 
                 // Option 3: Zero-Quota Local Reflex Fallback (0 cloud credits)
@@ -287,7 +285,7 @@ fun SmartQuotaRecoveryDialog(
                 ) {
                     Icon(Icons.Rounded.OfflineBolt, null, tint = LuminousAmber, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Use Instant Local Reflex (0 Credits)", color = LuminousAmber)
+                    Text(stringResource(R.string.recovery_local_reflex), color = LuminousAmber)
                 }
 
                 // Option 4: Personal BYOK Key / AI Plan
@@ -300,13 +298,13 @@ fun SmartQuotaRecoveryDialog(
                 ) {
                     Icon(Icons.Rounded.Key, null, tint = AstralViolet, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Have your own Gemini API key? Use BYOK →", color = AstralViolet)
+                    Text(stringResource(R.string.recovery_use_byok), color = AstralViolet)
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Wait (${quota.resetCountdownLabel()})") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.recovery_wait, quota.resetCountdownLabel())) }
         }
     )
 }
@@ -334,7 +332,7 @@ fun AiPlanAndByokDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.AutoAwesome, null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
-                Text("AI Usage Plan & BYOK", style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
             }
         },
         text = {
@@ -342,7 +340,6 @@ fun AiPlanAndByokDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Value Receipt & Meter
                 Surface(
                     color = DeepCelestial,
                     shape = RoundedCornerShape(14.dp),
@@ -350,35 +347,28 @@ fun AiPlanAndByokDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        Text("TODAY'S AI VALUE RECEIPT", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                        Text(stringResource(R.string.plan_receipt), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                         Spacer(Modifier.height(4.dp))
                         Text(quota.valueReceiptSummary(), style = MaterialTheme.typography.bodyMedium, color = IvoryInk)
                         Spacer(Modifier.height(8.dp))
                         MetricProgressBar(
-                            label = if (quota.byokActive) "BYOK Direct Pass-Through" else "Daily Starter Cloud Allowance",
+                            label = if (quota.byokActive) stringResource(R.string.quota_byok_direct) else stringResource(R.string.quota_view_plan),
                             score = if (quota.byokActive) 100 else ((quota.remaining.toFloat() / quota.dailyLimit.coerceAtLeast(1)) * 100f).toInt(),
                             barColor = if (quota.byokActive) AstralViolet else if (quota.isSoftNudgeActive) LuminousAmber else JadeEmerald,
-                            trailingText = if (quota.byokActive) "Unlimited" else "${quota.remaining}/${quota.dailyLimit} left"
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "Resets automatically in ${quota.resetCountdownLabel()} · Cascades today: ${quota.fallbackCascadeCount}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MutedStarlight
+                            trailingText = if (quota.byokActive) "∞" else "${quota.remaining}/${quota.dailyLimit}"
                         )
                     }
                 }
 
-                // Eco Lite Toggle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Eco Lite AI Mode", style = MaterialTheme.typography.titleSmall, color = IvoryInk)
+                        Text(stringResource(R.string.plan_eco_title), style = MaterialTheme.typography.titleSmall, color = IvoryInk)
                         Text(
-                            text = "Uses lightweight Gemini 3.5 Flash-Lite for faster replies and higher free-tier headroom.",
+                            text = stringResource(R.string.plan_eco_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStarlight
                         )
@@ -392,7 +382,6 @@ fun AiPlanAndByokDialog(
                     )
                 }
 
-                // One-time Grace Credits button
                 if (!quota.graceClaimed && !quota.byokActive) {
                     OutlinedButton(
                         onClick = onClaimGrace,
@@ -401,20 +390,19 @@ fun AiPlanAndByokDialog(
                     ) {
                         Icon(Icons.Rounded.Redeem, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Claim +3 Free Grace Credits Today", color = LuminousAmber)
+                        Text(stringResource(R.string.recovery_claim_grace), color = LuminousAmber)
                     }
                 }
 
                 HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.6f))
 
-                // AI Response Language Toggle (English / Tiếng Việt)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(Icons.Rounded.Translate, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
-                        Text("AI RESPONSE LANGUAGE", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                        Text(stringResource(R.string.plan_language), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AiLanguage.entries.forEach { lang ->
@@ -434,34 +422,19 @@ fun AiPlanAndByokDialog(
 
                 HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.6f))
 
-                // 3-Tier Resilience Summary
-                Text("3-TIER ZERO-WALL RESILIENCE", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
-                Text(
-                    text = "• Tier 1: Gemini 3.8 Flash (primary keyless AI via App Check)\n" +
-                        "• Tier 2: Gemini 3.5 Flash-Lite (auto-cascade at 80% or 429)\n" +
-                        "• Tier 3: Instant Local Reflex (0-credit offline fallback — never blocks your charts, Tarot, I Ching, or Dreams)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedStarlight
-                )
-
-                HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.6f))
-
-                // Optional BYOK Section (Hardware-Backed Android Keystore AES-256-GCM)
-                Text("OPTIONAL BYOK (KEYSTORE ENCRYPTED)", style = MaterialTheme.typography.labelSmall, color = AstralViolet)
-                Text(
-                    text = if (quota.byokActive) {
-                        "Active encrypted key on this device: ${quota.maskedByokKey}. Requests go directly to Gemini using your key (bypassing daily app limits)."
-                    } else {
-                        "Completely optional — Astral Ink works keyless out of the box. Power users can paste a personal Gemini API key here. Encrypted at rest with Android Keystore AES-256-GCM and never synced to cloud."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedStarlight
-                )
+                Text(stringResource(R.string.plan_byok_title), style = MaterialTheme.typography.labelSmall, color = AstralViolet)
+                if (quota.byokActive) {
+                    Text(
+                        text = quota.maskedByokKey,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = JadeEmerald
+                    )
+                }
 
                 OutlinedTextField(
                     value = byokInput,
                     onValueChange = { if (it.length <= 120) byokInput = it },
-                    label = { Text(if (quota.byokActive) "Replace Personal Gemini Key" else "Personal Gemini API Key (Optional)") },
+                    label = { Text(stringResource(R.string.plan_byok_label)) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("byok_key_input")
@@ -496,9 +469,9 @@ fun AiPlanAndByokDialog(
                         if (byokVerifying) {
                             CircularProgressIndicator(modifier = Modifier.size(15.dp), strokeWidth = 2.dp, color = JadeEmerald)
                             Spacer(Modifier.width(6.dp))
-                            Text("Testing...")
+                            Text(stringResource(R.string.plan_testing))
                         } else {
-                            Text("Test Key")
+                            Text(stringResource(R.string.plan_test_key))
                         }
                     }
                     Button(
@@ -512,7 +485,7 @@ fun AiPlanAndByokDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = AstralViolet, contentColor = IvoryInk),
                         modifier = Modifier.weight(1f).testTag("save_byok_key_button")
                     ) {
-                        Text("Save Key")
+                        Text(stringResource(R.string.plan_save_key))
                     }
                 }
 
@@ -524,13 +497,13 @@ fun AiPlanAndByokDialog(
                         },
                         modifier = Modifier.fillMaxWidth().testTag("clear_byok_key_button")
                     ) {
-                        Text("Clear Saved Personal Key")
+                        Text(stringResource(R.string.plan_clear_key))
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done", color = ChampagneGold) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done), color = ChampagneGold) }
         }
     )
 }

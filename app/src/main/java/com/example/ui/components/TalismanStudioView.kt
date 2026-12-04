@@ -56,9 +56,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.share.ShareCardRenderer
 import com.example.ui.theme.BorderGoldSubtle
 import com.example.ui.theme.ChampagneGold
@@ -133,12 +135,12 @@ fun TalismanStudioSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "BYOK ART STUDIO · ZERO AD / SUBSCRIPTION COST",
+                        text = stringResource(R.string.talisman_kicker),
                         style = MaterialTheme.typography.labelSmall,
                         color = ChampagneGold
                     )
                     Text(
-                        text = "Visual Talisman Generator",
+                        text = stringResource(R.string.talisman_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = LuminousAmber
                     )
@@ -160,7 +162,7 @@ fun TalismanStudioSection(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = if (hasByokKey) "BYOK Ready" else "BYOK Key",
+                            text = stringResource(R.string.quota_byok_direct),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (hasByokKey) JadeEmerald else LuminousAmber
                         )
@@ -170,13 +172,13 @@ fun TalismanStudioSection(
 
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Synthesizes a bespoke wallpaper-ready talisman infused with your ${bundle.astrology.sun.sign.displayName} Sun, ${bundle.bazi.balancingElement.label} (${bundle.bazi.balancingElement.viLabel}) Dụng Thần element, and Life Path ${bundle.numerology.lifePath}.",
+                text = "${bundle.astrology.sun.sign.displayName} · ${bundle.bazi.balancingElement.label} · LP ${bundle.numerology.lifePath}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedStarlight
             )
 
             Spacer(Modifier.height(12.dp))
-            Text("INTENTION", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+            Text(stringResource(R.string.talisman_intention), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
             Spacer(Modifier.height(6.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -196,7 +198,7 @@ fun TalismanStudioSection(
             }
 
             Spacer(Modifier.height(10.dp))
-            Text("ART AESTHETIC", style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+            Text(stringResource(R.string.talisman_style), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
             Spacer(Modifier.height(6.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -234,13 +236,13 @@ fun TalismanStudioSection(
                         ) {
                             Icon(Icons.Rounded.Key, contentDescription = null, tint = LuminousAmber, modifier = Modifier.size(18.dp))
                             Text(
-                                text = "Unlock with Your Own Gemini API Key",
+                                text = stringResource(R.string.talisman_byok_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = LuminousAmber
                             )
                         }
                         Text(
-                            text = "AI image generation uses Gemini Nano Banana 2.1 directly through your personal Google AI Studio key (stored encrypted on-device) so Astral Ink stays free and ad-free.",
+                            text = stringResource(R.string.talisman_byok_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStarlight
                         )
@@ -255,7 +257,7 @@ fun TalismanStudioSection(
                         ) {
                             Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Configure BYOK Key in AI Settings", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.talisman_config_byok), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -273,7 +275,7 @@ fun TalismanStudioSection(
                     Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (talismanState is TalismanGenState.Loading) "Weaving Celestial Artwork..." else "Generate Personalized Talisman",
+                        text = if (talismanState is TalismanGenState.Loading) stringResource(R.string.talisman_generating) else stringResource(R.string.talisman_generate),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -309,13 +311,13 @@ fun TalismanStudioSection(
                             ) {
                                 PulsingCosmicLoader(size = 54.dp)
                                 Text(
-                                    text = "Forging Your $selectedIntention Talisman",
+                                    text = stringResource(R.string.talisman_generating),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = LuminousAmber,
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
-                                    text = "Image synthesis typically takes 20–50 seconds via your BYOK Gemini key...",
+                                    text = selectedIntention,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedStarlight,
                                     textAlign = TextAlign.Center
@@ -378,7 +380,7 @@ fun TalismanStudioSection(
                             ) {
                                 Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(17.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Share Artwork", fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.talisman_share), fontWeight = FontWeight.Bold)
                             }
                             OutlinedButton(
                                 onClick = { onGenerateTalisman(selectedIntention, selectedStyle) },
@@ -387,7 +389,7 @@ fun TalismanStudioSection(
                                     .heightIn(min = 48.dp)
                                     .testTag("regenerate_talisman_button")
                             ) {
-                                Icon(Icons.Rounded.Refresh, contentDescription = "Regenerate talisman", tint = ChampagneGold, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.action_retry), tint = ChampagneGold, modifier = Modifier.size(18.dp))
                             }
                         }
                     }
@@ -398,7 +400,7 @@ fun TalismanStudioSection(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Rounded.ErrorOutline, contentDescription = "Generation error", tint = RoseQuartz)
+                            Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = RoseQuartz)
                             Text(
                                 text = state.message,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -414,7 +416,7 @@ fun TalismanStudioSection(
                             ) {
                                 Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Retry")
+                                Text(stringResource(R.string.action_retry))
                             }
                             OutlinedButton(
                                 onClick = onOpenByokSettings,
@@ -422,7 +424,7 @@ fun TalismanStudioSection(
                             ) {
                                 Icon(Icons.Rounded.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Check API Key")
+                                Text(stringResource(R.string.talisman_check_key))
                             }
                         }
                     }

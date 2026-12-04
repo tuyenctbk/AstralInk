@@ -95,7 +95,7 @@ class AutoSuggestionEngineTest {
     }
 
     @Test
-    fun `enforces strict session cap and 5-day global cooldown`() {
+    fun `enforces strict session cap, 7-day global cooldown, and max 2 prompts per 30 days`() {
         val sameSession = matureStats().copy(promptsShownThisSession = 1)
         assertEquals(
             "session_cap_reached",
@@ -103,7 +103,7 @@ class AutoSuggestionEngineTest {
         )
 
         val recentGlobal = matureStats(sessions = 10).copy(
-            lastAnyPromptShownAtMs = now - 2 * dayMs,
+            lastAnyPromptShownAtMs = now - 5 * dayMs,
             sessionsAtLastAnyPrompt = 5
         )
         assertEquals(
@@ -112,9 +112,9 @@ class AutoSuggestionEngineTest {
         )
 
         val monthlyExhausted = matureStats(sessions = 20).copy(
-            lastAnyPromptShownAtMs = now - 6 * dayMs,
+            lastAnyPromptShownAtMs = now - 8 * dayMs,
             sessionsAtLastAnyPrompt = 10,
-            recentPromptTimestampsMs = listOf(now - 25 * dayMs, now - 16 * dayMs, now - 6 * dayMs)
+            recentPromptTimestampsMs = listOf(now - 22 * dayMs, now - 8 * dayMs)
         )
         assertEquals(
             "monthly_budget_exhausted",
@@ -125,10 +125,10 @@ class AutoSuggestionEngineTest {
     @Test
     fun `selects Rate App only after sustained multi-day engagement and silences after 2 dismissals`() {
         val eligible = matureStats(
-            daysInstalled = 5L,
+            daysInstalled = 6L,
             sessions = 6,
             distinctDays = 3,
-            totalPositives = 5,
+            totalPositives = 6,
             highDelightCount = 2
         ).copy(lastCardSharedAtMs = now - TimeUnit.HOURS.toMillis(3))
 
@@ -143,7 +143,7 @@ class AutoSuggestionEngineTest {
         val dismissedTwice = eligible.copy(
             rateState = PromptChannelState(
                 dismissCount = 2,
-                lastShownAtMs = now - 30 * dayMs,
+                lastShownAtMs = now - 35 * dayMs,
                 sessionsAtLastShown = 1
             )
         )
@@ -159,9 +159,9 @@ class AutoSuggestionEngineTest {
     @Test
     fun `selects Share App on fresh high-delight moment when user has not shared card recently`() {
         val stats = matureStats(
-            daysInstalled = 2L,
-            sessions = 3,
-            distinctDays = 1,
+            daysInstalled = 3L,
+            sessions = 4,
+            distinctDays = 2,
             totalPositives = 4,
             highDelightCount = 1
         )
@@ -185,7 +185,7 @@ class AutoSuggestionEngineTest {
 
     @Test
     fun `update prompt triggers only when newer version is available and respects skip`() {
-        val stats = matureStats(daysInstalled = 1L, sessions = 2, distinctDays = 1, totalPositives = 1, highDelightCount = 0)
+        val stats = matureStats(daysInstalled = 2L, sessions = 3, distinctDays = 1, totalPositives = 2, highDelightCount = 0)
         val updateDecision = AutoSuggestionEngine.evaluate(
             stats = stats,
             ui = SuggestionUiContext(currentScreen = "today", triggerEvent = AppEventType.PROFILE_SAVED),

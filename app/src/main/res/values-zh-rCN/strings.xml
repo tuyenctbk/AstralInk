@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">占星、八字、生命灵数、笔迹与易经塔罗</string>
+    <string name="nav_today">今日</string>
+    <string name="nav_charts">命盘</string>
+    <string name="nav_ink">签名</string>
+    <string name="nav_oracle">神谕</string>
+    <string name="nav_bond">合盘</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">使用 Google 继续</string>
+    <string name="sign_out">退出登录</string>
+    <string name="action_close">关闭</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_done">完成</string>
+    <string name="action_save">保存</string>
+    <string name="action_retry">重试</string>
+    <string name="action_share">分享</string>
+    <string name="action_report">举报</string>
+    <string name="action_later">稍后</string>
+    <string name="action_dont_ask">不再提示</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_clear">清空</string>
+    <string name="action_stop">停止</string>
+    <string name="action_listen">收听</string>
+    <string name="action_open">打开</string>
+    <string name="action_set">设置</string>
+    <string name="action_edit_birth">修改生辰</string>
+    <string name="action_delete">删除</string>
+    <string name="label_name">姓名</string>
+    <string name="label_year">年</string>
+    <string name="label_month">月</string>
+    <string name="label_day">日</string>
+    <string name="label_hour">出生时辰 (0–23)</string>
+    <string name="loading_short">加载中…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">仅供自我反思与娱乐参考，不构成医疗、法律或财务建议。</string>
+    <string name="ai_privacy_notice">AI 解读会通过 Firebase AI Logic 将命盘摘要、签名图像/指标或问题发送至 Gemini，服务器不保存任何签名。</string>
+    <string name="flag_ai_content">反馈 AI 内容</string>
+    <string name="flag_ai_thanks">感谢反馈，已记录审核。</string>
+    <string name="flag_ai_subtitle">帮助我们保持理性与安全的解读体验。</string>
+    <string name="flag_reason_inaccurate">不准确或无帮助</string>
+    <string name="flag_reason_inappropriate">措辞不当</string>
+    <string name="flag_reason_alarmist">语气夸张或宿命论</string>
+    <string name="flag_reason_other">其他安全问题</string>
+    <string name="flag_submit">提交反馈</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Astral 每日能量</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · 每日能量</string>
+    <string name="widget_daily_energy_description">离线每日能量分、八字日柱、幸运色与高效专注时段。</string>
+    <string name="widget_refresh_desc">刷新每日能量小组件</string>
+    <string name="widget_pin_confirm">确认将 Astral 每日能量添加到主屏幕。</string>
+    <string name="widget_pin_manual">长按主屏幕 → 小组件 → Astral 每日能量。</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">自我探索套件</string>
+    <string name="auth_subtitle">西方占星、东方八字、生命灵数、签名笔迹与易经塔罗，尽在一处静谧空间。</string>
+    <string name="auth_pill_astro">占星与八字</string>
+    <string name="auth_pill_ink">签名工坊</string>
+    <string name="auth_pill_oracle">塔罗与易经</string>
+    <string name="auth_privacy_title">隐私与说明</string>
+    <string name="profile_setup_title">设置出生星盘</string>
+    <string name="profile_edit_title">编辑出生档案</string>
+    <string name="profile_setup_desc">输入出生日期与时辰以校准占星、八字与生命灵数。</string>
+    <string name="profile_edit_desc">仅在本地用于占星、八字与生命灵数排盘。</string>
+    <string name="profile_explore_demo">先体验示例</string>
+    <string name="err_enter_name">请先输入姓名。</string>
+    <string name="err_invalid_year">年份须在 1900–2100 之间。</string>
+    <string name="err_invalid_month">月份须在 1–12 之间。</string>
+    <string name="err_invalid_day">日期须在 1–%1$d 之间。</string>
+    <string name="err_invalid_hour">小时须在 0–23 之间。</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">连续 %1$d 天仪式</string>
+    <string name="today_daily_guidance">今日指引</string>
+    <string name="today_personalize_title">设置您的出生日期与时辰</string>
+    <string name="today_personalize_desc">轻触即可精准排盘占星、八字与灵数。</string>
+    <string name="today_energy_label">能量</string>
+    <string name="today_bio_intellectual">智力</string>
+    <string name="today_bio_emotional">情绪</string>
+    <string name="today_bio_physical">体力</string>
+    <string name="today_deep_work">深度专注</string>
+    <string name="today_day_pillar">今日日柱</string>
+    <string name="today_lucky_color">幸运色：%1$s</string>
+    <string name="today_listen_briefing">收听简报</string>
+    <string name="today_stop_briefing">停止播报</string>
+    <string name="today_active_transit">行运：%1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">多体系 AI 综合解读</string>
+    <string name="today_synthesis_desc">融合占星、八字、灵数与签名笔迹，一次深度梳理。</string>
+    <string name="today_synthesis_hint">输入你正面临的抉择…</string>
+    <string name="today_synthesis_cta">综合 5 大体系</string>
+    <string name="today_synthesis_card_title">全局简报</string>
+    <string name="today_preset_career">事业势能</string>
+    <string name="today_preset_burnout">预防倦怠</string>
+    <string name="today_preset_decisions">决策时机</string>
+    <string name="today_chat_title">星象向导</string>
+    <string name="today_chat_sub">结合命盘对话 · 8 轮记忆</string>
+    <string name="today_chat_you">你</string>
+    <string name="today_chat_guide">向导</string>
+    <string name="today_chat_thinking">正在查阅命盘…</string>
+    <string name="today_chat_hint">继续追问…</string>
+    <string name="today_ink_shortcut_title">签名工坊</string>
+    <string name="today_ink_shortcut_desc">分析笔画走势与风水签名优化。</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">精准排盘</string>
+    <string name="charts_title">多体系人生蓝图</string>
+    <string name="charts_tab_astro">占星</string>
+    <string name="charts_tab_bazi">八字与紫微</string>
+    <string name="charts_tab_compass">罗盘</string>
+    <string name="charts_tab_num">生命灵数</string>
+    <string name="charts_tab_matrix">体系</string>
+    <string name="charts_natal_wheel">本命星盘</string>
+    <string name="charts_wheel_legend">金：太阳 · 玉：月亮 · 粉：上升</string>
+    <string name="charts_sun">太阳</string>
+    <string name="charts_moon">月亮</string>
+    <string name="charts_rising">上升</string>
+    <string name="charts_planets">行星落点</string>
+    <string name="charts_elements">四元素平衡</string>
+    <string name="charts_bazi_title">四柱八字</string>
+    <string name="charts_five_elements">五行分布</string>
+    <string name="charts_tuvi_title">紫微斗数与风水命卦</string>
+    <string name="charts_num_title">生命灵数档案</string>
+    <string name="charts_cycles_title">个人流年周期</string>
+    <string name="charts_matrix_title">5 体系协同策略</string>
+    <string name="compass_title">风水罗盘</string>
+    <string name="compass_desc">平放手机并缓慢旋转，翡翠色标示本命吉方。</string>
+    <string name="compass_no_sensor">未检测到磁力计，下方展示您的八方命卦图。</string>
+    <string name="compass_calibrate">以 8 字形晃动手机进行校准。</string>
+    <string name="compass_auspicious_title">四大吉方</string>
+    <string name="compass_facing">朝向 %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">AI 笔迹学</string>
+    <string name="ink_title">签名工坊</string>
+    <string name="ink_desc">自然签名即可测算笔速、倾角并获取风水优化方案。</string>
+    <string name="ink_canvas_title">签名画板</string>
+    <string name="ink_practice_mode">临摹：%1$s</string>
+    <string name="ink_hide_guide">隐藏字帖</string>
+    <string name="ink_hint_draw">在此手写您的签名</string>
+    <string name="ink_hint_trace">沿翡翠色参考线临摹</string>
+    <string name="ink_strokes">笔画数</string>
+    <string name="ink_slant">倾角</string>
+    <string name="ink_velocity">笔速</string>
+    <string name="ink_practice_match">契合度</string>
+    <string name="ink_analyze_cta">分析签名</string>
+    <string name="ink_analyzing">正在分析笔画…</string>
+    <string name="ink_archetype">领导气质</string>
+    <string name="ink_big_five">大五人格</string>
+    <string name="ink_energy_leaks">笔势耗散点</string>
+    <string name="ink_share_card">分享卡片</string>
+    <string name="ink_makeovers">优化设计方案</string>
+    <string name="ink_practice_overlay">临摹引导</string>
+    <string name="ink_guide_active">引导已开启</string>
+    <string name="ink_recent">最近记录</string>
+    <string name="ink_empty">暂无已保存的分析记录。</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">决策神谕</string>
+    <string name="oracle_title">塔罗与易经</string>
+    <string name="oracle_tab_tarot">塔罗</string>
+    <string name="oracle_tab_iching">易经</string>
+    <string name="oracle_tab_dreams">解梦</string>
+    <string name="oracle_tab_talisman">灵符</string>
+    <string name="oracle_tab_journal">日志</string>
+    <string name="oracle_dilemma_title">你的问题</string>
+    <string name="oracle_dilemma_hint">描述你正在权衡的决定…</string>
+    <string name="oracle_tarot_title">三张大阿卡纳牌阵</string>
+    <string name="oracle_draw_cards">抽取 3 张牌</string>
+    <string name="oracle_redraw">重新抽牌</string>
+    <string name="oracle_tap_flip">轻触任意牌面翻开</string>
+    <string name="oracle_interpret_tarot">解读牌阵</string>
+    <string name="oracle_tarot_card_title">塔罗启示</string>
+    <string name="oracle_iching_shake">摇一摇或轻触起卦</string>
+    <string name="oracle_iching_lines">爻数：%1$d / 6</string>
+    <string name="oracle_iching_hint">摇动手机或点击下方起卦</string>
+    <string name="oracle_cast_line">起第 %1$d 爻</string>
+    <string name="oracle_new_cast">重新起卦</string>
+    <string name="oracle_instant_cast">一键六爻</string>
+    <string name="oracle_interpret_iching">解读卦象</string>
+    <string name="oracle_iching_card_title">易经建言</string>
+    <string name="oracle_dream_title">梦境解析</string>
+    <string name="oracle_dream_sub">本地语音 · 荣格与八字</string>
+    <string name="oracle_dictate">语音输入</string>
+    <string name="oracle_dream_hint">说出或写下你的梦境…</string>
+    <string name="oracle_waking_mood">醒后情绪</string>
+    <string name="oracle_decode_dream">解析梦境</string>
+    <string name="oracle_dream_card_title">梦境启示</string>
+    <string name="oracle_journal_empty">你的日志还是空的。</string>
+    <string name="oracle_journal_empty_filter">此分类下暂无记录。</string>
+    <string name="oracle_tap_expand">点击展开全文</string>
+    <string name="talisman_kicker">BYOK 艺术工坊</string>
+    <string name="talisman_title">专属视觉灵符</string>
+    <string name="talisman_intention">心愿主题</string>
+    <string name="talisman_style">艺术风格</string>
+    <string name="talisman_byok_title">使用个人 Gemini 密钥解锁</string>
+    <string name="talisman_byok_desc">直接通过本地加密的个人密钥运行，让应用保持无广告。</string>
+    <string name="talisman_config_byok">配置 BYOK 密钥</string>
+    <string name="talisman_generate">生成灵符</string>
+    <string name="talisman_generating">正在绘制作品…</string>
+    <string name="talisman_share">分享作品</string>
+    <string name="talisman_check_key">检查 API 密钥</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">关系合盘</string>
+    <string name="bonds_title">多层关系契合</string>
+    <string name="bonds_desc">综合对比占星、八字与生命灵数的关系契合度。</string>
+    <string name="bonds_partner_name">对方姓名</string>
+    <string name="bonds_evaluate">评估契合度</string>
+    <string name="bonds_harmony">和谐度</string>
+    <string name="bonds_share_aura">分享光环卡</string>
+    <string name="bonds_playbook_title">相处指南</string>
+    <string name="bonds_saved">已保存合盘</string>
+    <string name="bonds_empty">暂无保存的合盘记录。</string>
+    <string name="bonds_tap_inspect">点击查看详情与卡片</string>
+    <string name="settings_account_title">账户与 AI 方案</string>
+    <string name="settings_signed_in">已登录：%1$s</string>
+    <string name="settings_manage_ai">AI 方案、Eco Lite 与 BYOK</string>
+    <string name="settings_engagement">更新、分享、评分与日志</string>
+    <string name="settings_add_widget">添加每日能量小组件</string>
+    <string name="settings_edit_chart">修改出生星盘</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">正在生成解读…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">剩余 %1$d 次 AI 额度 · %2$s 后重置</string>
+    <string name="quota_eco_active">已开启 Eco Lite，响应更快捷轻量。</string>
+    <string name="quota_eco_suggest">切换 Eco Lite 可延长剩余额度使用。</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">AI 方案</string>
+    <string name="recovery_title">AI 额度恢复</string>
+    <string name="recovery_claim_grace">领取 +3 次赠额</string>
+    <string name="recovery_retry_eco">用 Eco Lite 重试</string>
+    <string name="recovery_local_reflex">使用本地解读（离线）</string>
+    <string name="recovery_use_byok">使用个人 Gemini 密钥 →</string>
+    <string name="recovery_wait">等待 (%1$s)</string>
+    <string name="plan_title">AI 方案与 BYOK</string>
+    <string name="plan_receipt">今日用量</string>
+    <string name="plan_eco_title">Eco Lite 模式</string>
+    <string name="plan_eco_desc">更轻量迅速的档位，提供更高日常余量。</string>
+    <string name="plan_language">AI 回复语言</string>
+    <string name="plan_byok_title">可选 BYOK（本地加密）</string>
+    <string name="plan_byok_label">个人 Gemini API 密钥</string>
+    <string name="plan_test_key">测试密钥</string>
+    <string name="plan_testing">测试中…</string>
+    <string name="plan_save_key">保存密钥</string>
+    <string name="plan_clear_key">清除密钥</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">新版本 v%1$s 已就绪</string>
+    <string name="suggest_update_body">新版本 (v%1$s) 已发布，包含体验优化与稳定性改进。</string>
+    <string name="suggest_update_cta">立即更新</string>
+    <string name="suggest_update_skip">跳过 v%1$s</string>
+    <string name="suggest_rate_title">喜欢 Astral Ink 吗？</string>
+    <string name="suggest_rate_body">如果这些解读带给你清晰的启发，欢迎在 Play 商店留下一条简短评价。</string>
+    <string name="suggest_rate_cta">去评分</string>
+    <string name="suggest_share_title">分享 Astral Ink</string>
+    <string name="suggest_share_body">身边有对占星、八字或笔迹学感兴趣的朋友吗？邀请他们一起体验。</string>
+    <string name="suggest_share_cta">分享应用</string>
+    <string name="suggest_min_freq">极低频率提示 — 每 30 天最多 2 次。</string>
+    <string name="inspector_title">更新、分享与日志</string>
+    <string name="inspector_check_update">检查更新</string>
+    <string name="inspector_scheduler">弹窗调度器</string>
+    <string name="inspector_sim_update">模拟更新 (v1.1)</string>
+    <string name="inspector_run_check">运行调度检测</string>
+    <string name="inspector_events">事件日志 (%1$d)</string>
+    <string name="inspector_no_events">暂无事件记录。</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">支持者</string>
+    <string name="support_banner_title">无广告 · 独立开发</string>
+    <string name="support_banner_desc">喜欢这款应用吗？请开发者喝杯咖啡。</string>
+    <string name="support_cta">支持</string>
+    <string name="support_postop_title">%1$s 已完成</string>
+    <string name="support_postop_desc">如果对你有帮助，欢迎支持独立开发。</string>
+    <string name="support_tip_jar">打赏</string>
+    <string name="support_milestone_title">里程碑：已完成 %1$d 次解读</string>
+    <string name="support_milestone_desc">你已完成 %1$d 次解读，欢迎支持无广告独立开发。</string>
+    <string name="support_dev_title">支持开发</string>
+    <string name="support_dev_desc">100% 无广告且注重隐私。可通过 PayPal 二维码、Ko-fi 或 Play 商店支持。</string>
+    <string name="support_dev_thanks">感谢支持 Astral Ink！所有提示横幅已永久静音。</string>
+    <string name="support_buy_coffee">请开发者喝杯咖啡</string>
+    <string name="support_auto_title">让 Astral Ink 保持无广告</string>
+    <string name="support_auto_body">你已完成 %1$d 次体验。自愿支持可帮助我们持续提供纯净无广告的核心功能。</string>
+    <string name="support_auto_cta">查看支持方式</string>
+    <string name="support_dialog_title">支持 Astral Ink</string>
+    <string name="support_paypal_scan">使用相机或 PAYPAL 扫码</string>
+    <string name="support_paypal_open">打开 PayPal (%1$s)</string>
+    <string name="support_kofi_open">打开 Ko-fi</string>
+    <string name="support_play_open">打开 Play 商店</string>
+    <string name="support_activate_badge">我已支持 — 激活徽章</string>
+</resources>

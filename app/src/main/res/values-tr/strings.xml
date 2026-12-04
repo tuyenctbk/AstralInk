@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Navigation -->
+    <string name="app_name">Astral Ink</string>
+    <string name="app_tagline">Astroloji, BaZi, Numeroloji, Grafoloji ve Kehanet</string>
+    <string name="nav_today">Bugün</string>
+    <string name="nav_charts">Haritalar</string>
+    <string name="nav_ink">İmza</string>
+    <string name="nav_oracle">Kehanet</string>
+    <string name="nav_bond">Uyum</string>
+
+    <!-- Shared Actions & Fields -->
+    <string name="sign_in_with_google">Google ile devam et</string>
+    <string name="sign_out">Çıkış yap</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_done">Tamam</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_report">Bildir</string>
+    <string name="action_later">Sonra</string>
+    <string name="action_dont_ask">Bir daha sorma</string>
+    <string name="action_undo">Geri al</string>
+    <string name="action_clear">Temizle</string>
+    <string name="action_stop">Durdur</string>
+    <string name="action_listen">Dinle</string>
+    <string name="action_open">Aç</string>
+    <string name="action_set">Ayarla</string>
+    <string name="action_edit_birth">Doğumu düzenle</string>
+    <string name="action_delete">Sil</string>
+    <string name="label_name">Ad</string>
+    <string name="label_year">Yıl</string>
+    <string name="label_month">Ay</string>
+    <string name="label_day">Gün</string>
+    <string name="label_hour">Doğum saati (0–23)</string>
+    <string name="loading_short">Yükleniyor…</string>
+
+    <!-- Notices & Safety -->
+    <string name="disclaimer_short">Yalnızca kişisel farkındalık ve eğlence içindir — tıbbi, hukuki veya finansal tavsiye değildir.</string>
+    <string name="ai_privacy_notice">Yapay zeka yorumları harita özetini, imza verilerini veya soruyu Firebase AI Logic üzerinden Gemini\'ye gönderir. İmzalar sunucularda saklanmaz.</string>
+    <string name="flag_ai_content">Yapay zeka çıktısını bildir</string>
+    <string name="flag_ai_thanks">Teşekkürler. İnceleme için işaretlendi.</string>
+    <string name="flag_ai_subtitle">Yorumların dengeli ve güvenli kalmasına yardımcı olun.</string>
+    <string name="flag_reason_inaccurate">Hatalı veya faydasız</string>
+    <string name="flag_reason_inappropriate">Uygunsuz dil</string>
+    <string name="flag_reason_alarmist">Endişe verici veya kaderci üslup</string>
+    <string name="flag_reason_other">Diğer güvenlik endişesi</string>
+    <string name="flag_submit">Bildirimi gönder</string>
+
+    <!-- Widget -->
+    <string name="widget_daily_energy_label">Astral Günlük Enerji</string>
+    <string name="widget_daily_energy_header">ASTRAL INK · GÜNLÜK ENERJİ</string>
+    <string name="widget_daily_energy_description">Çevrimdışı günlük enerji puanı, BaZi gün sütunu, uğurlu renk ve odak aralığı.</string>
+    <string name="widget_refresh_desc">Günlük enerji widget\'ını yenile</string>
+    <string name="widget_pin_confirm">Astral Günlük Enerji\'yi ana ekrana sabitlemeyi onaylayın.</string>
+    <string name="widget_pin_manual">Ana ekrana basılı tutun → Widget\'lar → Astral Günlük Enerji.</string>
+
+    <!-- Auth & Birth Profile -->
+    <string name="auth_badge">ÖZ KEŞİF SETİ</string>
+    <string name="auth_subtitle">Batı Astrolojisi, Doğu BaZi, Numeroloji, Grafoloji ve Kehanet tek sakin alanda.</string>
+    <string name="auth_pill_astro">Astroloji &amp; BaZi</string>
+    <string name="auth_pill_ink">İmza Stüdyosu</string>
+    <string name="auth_pill_oracle">Tarot &amp; I Ching</string>
+    <string name="auth_privacy_title">Gizlilik &amp; Uyarı</string>
+    <string name="profile_setup_title">Doğum Haritasını Kur</string>
+    <string name="profile_edit_title">Doğum Profilini Düzenle</string>
+    <string name="profile_setup_desc">Astroloji, BaZi ve Numeroloji hesaplaması için doğum tarihi ve saatini girin.</string>
+    <string name="profile_edit_desc">Astroloji, BaZi ve Numeroloji hesapları için cihazda yerel kullanılır.</string>
+    <string name="profile_explore_demo">Önce keşfet</string>
+    <string name="err_enter_name">Önce bir ad girin.</string>
+    <string name="err_invalid_year">Yıl 1900–2100 arasında olmalıdır.</string>
+    <string name="err_invalid_month">Ay 1–12 arasında olmalıdır.</string>
+    <string name="err_invalid_day">Gün 1–%1$d arasında olmalıdır.</string>
+    <string name="err_invalid_hour">Saat 0–23 arasında olmalıdır.</string>
+
+    <!-- Today Screen -->
+    <string name="today_ritual_days">%1$d Günlük Ritüel</string>
+    <string name="today_daily_guidance">GÜNLÜK REHBERLİK</string>
+    <string name="today_personalize_title">Doğum Tarih &amp; Saatini Ayarla</string>
+    <string name="today_personalize_desc">Doğru Astroloji, BaZi ve Numeroloji için dokunun.</string>
+    <string name="today_energy_label">Enerji</string>
+    <string name="today_bio_intellectual">Zihinsel</string>
+    <string name="today_bio_emotional">Duygusal</string>
+    <string name="today_bio_physical">Fiziksel</string>
+    <string name="today_deep_work">DERİN ODAK</string>
+    <string name="today_day_pillar">GÜN SÜTUNU</string>
+    <string name="today_lucky_color">Renk: %1$s</string>
+    <string name="today_listen_briefing">Özeti dinle</string>
+    <string name="today_stop_briefing">Özeti durdur</string>
+    <string name="today_active_transit">Transit: %1$s %2$s %3$s</string>
+    <string name="today_synthesis_title">Çoklu Sistem AI Sentezi</string>
+    <string name="today_synthesis_desc">Astroloji, BaZi, Numeroloji ve Grafolojiyi tek yorumda birleştirin.</string>
+    <string name="today_synthesis_hint">Karar sorunuzu yazın…</string>
+    <string name="today_synthesis_cta">5 Sistemi Sentezle</string>
+    <string name="today_synthesis_card_title">Bütüncül Özet</string>
+    <string name="today_preset_career">Kariyer ivmesi</string>
+    <string name="today_preset_burnout">Tükenmişlikten kaçınma</string>
+    <string name="today_preset_decisions">Karar zamanlaması</string>
+    <string name="today_chat_title">Astral Rehber</string>
+    <string name="today_chat_sub">Harita odaklı sohbet · 8 turluk bellek</string>
+    <string name="today_chat_you">SEN</string>
+    <string name="today_chat_guide">REHBER</string>
+    <string name="today_chat_thinking">Haritan inceleniyor…</string>
+    <string name="today_chat_hint">Devam sorusu sor…</string>
+    <string name="today_ink_shortcut_title">İmza Stüdyosu</string>
+    <string name="today_ink_shortcut_desc">Çizgileri analiz et ve Feng Shui iyileştirmeleri gör.</string>
+
+    <!-- Charts & Compass -->
+    <string name="charts_kicker">HASSAS HARİTALAR</string>
+    <string name="charts_title">Çoklu Sistem Planı</string>
+    <string name="charts_tab_astro">Astroloji</string>
+    <string name="charts_tab_bazi">BaZi &amp; Tử Vi</string>
+    <string name="charts_tab_compass">Pusula</string>
+    <string name="charts_tab_num">Numeroloji</string>
+    <string name="charts_tab_matrix">Sistemler</string>
+    <string name="charts_natal_wheel">Doğum Çarkı</string>
+    <string name="charts_wheel_legend">Altın: Güneş · Yeşim: Ay · Gül: Yükselen</string>
+    <string name="charts_sun">GÜNEŞ</string>
+    <string name="charts_moon">AY</string>
+    <string name="charts_rising">YÜKSELEN</string>
+    <string name="charts_planets">Gezegen Konumları</string>
+    <string name="charts_elements">Element Dengesi</string>
+    <string name="charts_bazi_title">BaZi Dört Sütun</string>
+    <string name="charts_five_elements">Beş Element</string>
+    <string name="charts_tuvi_title">Tử Vi &amp; Feng Shui Kua</string>
+    <string name="charts_num_title">Numeroloji Profili</string>
+    <string name="charts_cycles_title">Kişisel Döngüler</string>
+    <string name="charts_matrix_title">5 Sistem Stratejisi</string>
+    <string name="compass_title">Feng Shui Pusulası</string>
+    <string name="compass_desc">Telefonu düz tutun ve yavaşça dönün. Yeşim uyumlu Kua yönlerini gösterir.</string>
+    <string name="compass_no_sensor">Manyetometre bulunamadı. 8 yönlü Kua haritanız aşağıda.</string>
+    <string name="compass_calibrate">Kalibre etmek için telefonu 8 şeklinde hareket ettirin.</string>
+    <string name="compass_auspicious_title">4 Uyumlu Yön</string>
+    <string name="compass_facing">Yön %1$s · %2$s</string>
+
+    <!-- Ink Studio -->
+    <string name="ink_kicker">YAPAY ZEKA GRAFOLOJİ</string>
+    <string name="ink_title">İmza Stüdyosu</string>
+    <string name="ink_desc">Hız, eğim ve Feng Shui iyileştirmelerini ölçmek için doğal imza atın.</string>
+    <string name="ink_canvas_title">İmza Alanı</string>
+    <string name="ink_practice_mode">Alıştırma: %1$s</string>
+    <string name="ink_hide_guide">Kılavuzu gizle</string>
+    <string name="ink_hint_draw">İmzanızı buraya çizin</string>
+    <string name="ink_hint_trace">Zümrüt kılavuzu takip edin</string>
+    <string name="ink_strokes">ÇİZGİ</string>
+    <string name="ink_slant">EĞİM</string>
+    <string name="ink_velocity">HIZ</string>
+    <string name="ink_practice_match">Uyum</string>
+    <string name="ink_analyze_cta">İmzayı analiz et</string>
+    <string name="ink_analyzing">Çizgiler analiz ediliyor…</string>
+    <string name="ink_archetype">LİDERLİK</string>
+    <string name="ink_big_five">BÜYÜK BEŞLİ</string>
+    <string name="ink_energy_leaks">ÇİZGİ KAYIPLARI</string>
+    <string name="ink_share_card">Kartı paylaş</string>
+    <string name="ink_makeovers">YENİLEME TASLAKLARI</string>
+    <string name="ink_practice_overlay">Alıştırma kılavuzu</string>
+    <string name="ink_guide_active">Kılavuz aktif</string>
+    <string name="ink_recent">SON TARAMALAR</string>
+    <string name="ink_empty">Henüz kayıtlı tarama yok.</string>
+
+    <!-- Oracle & Talisman -->
+    <string name="oracle_kicker">KARAR KEHANETİ</string>
+    <string name="oracle_title">Tarot &amp; I Ching</string>
+    <string name="oracle_tab_tarot">Tarot</string>
+    <string name="oracle_tab_iching">I Ching</string>
+    <string name="oracle_tab_dreams">Rüyalar</string>
+    <string name="oracle_tab_talisman">Tılsım</string>
+    <string name="oracle_tab_journal">Günlük</string>
+    <string name="oracle_dilemma_title">Sorunuz</string>
+    <string name="oracle_dilemma_hint">Kararınızı açıklayın…</string>
+    <string name="oracle_tarot_title">3 Kart Büyük Arkana</string>
+    <string name="oracle_draw_cards">3 Kart çek</string>
+    <string name="oracle_redraw">Tekrar çek</string>
+    <string name="oracle_tap_flip">Çevirmek için karta dokunun</string>
+    <string name="oracle_interpret_tarot">Açılımı yorumla</string>
+    <string name="oracle_tarot_card_title">Tarot Rehberi</string>
+    <string name="oracle_iching_shake">Sallayın veya dokunun</string>
+    <string name="oracle_iching_lines">Çizgiler: %1$d / 6</string>
+    <string name="oracle_iching_hint">Atmak için sallayın veya dokunun</string>
+    <string name="oracle_cast_line">%1$d. çizgiyi at</string>
+    <string name="oracle_new_cast">Yeni atış</string>
+    <string name="oracle_instant_cast">6 Çizgi at</string>
+    <string name="oracle_interpret_iching">Heksagramı yorumla</string>
+    <string name="oracle_iching_card_title">I Ching Öğüdü</string>
+    <string name="oracle_dream_title">Rüya Çözümleyici</string>
+    <string name="oracle_dream_sub">Cihaz içi ses · Jung &amp; BaZi</string>
+    <string name="oracle_dictate">Dikte et</string>
+    <string name="oracle_dream_hint">Rüyanızı anlatın veya yazın…</string>
+    <string name="oracle_waking_mood">RUH HALİ</string>
+    <string name="oracle_decode_dream">Rüyayı çözümle</string>
+    <string name="oracle_dream_card_title">Rüya Yansıması</string>
+    <string name="oracle_journal_empty">Günlüğünüz boş.</string>
+    <string name="oracle_journal_empty_filter">Bu kategoride okuma yok.</string>
+    <string name="oracle_tap_expand">Devamını okumak için dokunun</string>
+    <string name="talisman_kicker">BYOK SANAT STÜDYOSU</string>
+    <string name="talisman_title">Görsel Tılsım</string>
+    <string name="talisman_intention">NİYET</string>
+    <string name="talisman_style">STİL</string>
+    <string name="talisman_byok_title">Kendi Gemini Anahtarınızla Açın</string>
+    <string name="talisman_byok_desc">Uygulamanın reklamsız kalması için doğrudan şifreli kişisel anahtarınızla çalışır.</string>
+    <string name="talisman_config_byok">BYOK Anahtarını Ayarla</string>
+    <string name="talisman_generate">Tılsım Oluştur</string>
+    <string name="talisman_generating">Görsel oluşturuluyor…</string>
+    <string name="talisman_share">Görseli paylaş</string>
+    <string name="talisman_check_key">API Anahtarını Kontrol Et</string>
+
+    <!-- Bonds & Settings -->
+    <string name="bonds_kicker">SİNASTRİ</string>
+    <string name="bonds_title">Çok Katmanlı Bağlar</string>
+    <string name="bonds_desc">Astroloji, BaZi ve Numeroloji uyumunu karşılaştırın.</string>
+    <string name="bonds_partner_name">Diğer Kişinin Adı</string>
+    <string name="bonds_evaluate">Bağı Değerlendir</string>
+    <string name="bonds_harmony">Uyum</string>
+    <string name="bonds_share_aura">Aura Kartını Paylaş</string>
+    <string name="bonds_playbook_title">İlişki Rehberi</string>
+    <string name="bonds_saved">KAYITLI BAĞLAR</string>
+    <string name="bonds_empty">Henüz kayıtlı bağ yok.</string>
+    <string name="bonds_tap_inspect">Puan tablosu için dokunun</string>
+    <string name="settings_account_title">Hesap &amp; AI Planı</string>
+    <string name="settings_signed_in">%1$s olarak giriş yapıldı</string>
+    <string name="settings_manage_ai">AI Planı, Eco Lite &amp; BYOK</string>
+    <string name="settings_engagement">Güncellemeler, Paylaş, Puanla &amp; Günlük</string>
+    <string name="settings_add_widget">Günlük Enerji Widget\'ı Ekle</string>
+    <string name="settings_edit_chart">Doğum Haritasını Düzenle</string>
+
+    <!-- AI Quota, Recovery & Plan -->
+    <string name="ai_synthesizing">Yorum hazırlanıyor…</string>
+    <string name="quota_byok_direct">BYOK</string>
+    <string name="quota_nudge_left">%1$d AI kredisi kaldı · %2$s sonra yenilenir</string>
+    <string name="quota_eco_active">Daha hızlı ve hafif yanıtlar için Eco Lite açık.</string>
+    <string name="quota_eco_suggest">Kalan kredileri uzatmak için Eco Lite\'a geçin.</string>
+    <string name="quota_switch_eco">Eco Lite</string>
+    <string name="quota_view_plan">AI Planı</string>
+    <string name="recovery_title">AI Kredi Kurtarma</string>
+    <string name="recovery_claim_grace">+3 Ek Kredi Al</string>
+    <string name="recovery_retry_eco">Eco Lite ile Tekrar Dene</string>
+    <string name="recovery_local_reflex">Yerel Modu Kullan (Çevrimdışı)</string>
+    <string name="recovery_use_byok">Kendi Gemini anahtarınızı kullanın →</string>
+    <string name="recovery_wait">Bekle (%1$s)</string>
+    <string name="plan_title">AI Planı &amp; BYOK</string>
+    <string name="plan_receipt">BUGÜNKÜ KULLANIM</string>
+    <string name="plan_eco_title">Eco Lite Modu</string>
+    <string name="plan_eco_desc">Daha fazla günlük alan için hızlı ve hafif katman.</string>
+    <string name="plan_language">AI YANIT DİLİ</string>
+    <string name="plan_byok_title">İSTEĞE BAĞLI BYOK (ŞİFRELİ)</string>
+    <string name="plan_byok_label">Kişisel Gemini API Anahtarı</string>
+    <string name="plan_test_key">Anahtarı Test Et</string>
+    <string name="plan_testing">Test ediliyor…</string>
+    <string name="plan_save_key">Anahtarı Kaydet</string>
+    <string name="plan_clear_key">Anahtarı Temizle</string>
+
+    <!-- Auto-Suggestions & Event Inspector -->
+    <string name="suggest_update_title">v%1$s Güncellemesi Hazır</string>
+    <string name="suggest_update_body">İyileştirmeler ve kararlılık düzeltmeleriyle yeni sürüm (v%1$s) hazır.</string>
+    <string name="suggest_update_cta">Şimdi Güncelle</string>
+    <string name="suggest_update_skip">v%1$s sürümünü atla</string>
+    <string name="suggest_rate_title">Astral Ink hoşunuza gidiyor mu?</string>
+    <string name="suggest_rate_body">Bu okumalar netlik kazandırıyorsa Play Store\'da kısa bir yorum başkalarına da yardımcı olur.</string>
+    <string name="suggest_rate_cta">Uygulamayı Puanla</string>
+    <string name="suggest_share_title">Astral Ink\'i Paylaş</string>
+    <string name="suggest_share_body">Astroloji, BaZi veya Grafolojiye meraklı birini tanıyor musunuz? Onu da davet edin.</string>
+    <string name="suggest_share_cta">Uygulamayı Paylaş</string>
+    <string name="suggest_min_freq">Çok nadir gösterilir — 30 günde en fazla 2 kez.</string>
+    <string name="inspector_title">Güncellemeler, Paylaş &amp; Günlük</string>
+    <string name="inspector_check_update">Güncelle</string>
+    <string name="inspector_scheduler">Öneri Zamanlayıcı</string>
+    <string name="inspector_sim_update">Güncellemeyi Simüle Et (v1.1)</string>
+    <string name="inspector_run_check">Zamanlayıcıyı Kontrol Et</string>
+    <string name="inspector_events">Olay Günlüğü (%1$d)</string>
+    <string name="inspector_no_events">Henüz olay yok.</string>
+
+    <!-- Donations & Supporter -->
+    <string name="support_active_badge">Destekçi</string>
+    <string name="support_banner_title">Reklamsız &amp; Bağımsız</string>
+    <string name="support_banner_desc">Uygulamayı sevdiniz mi? Geliştiriciye bir kahve ısmarlayın.</string>
+    <string name="support_cta">Destekle</string>
+    <string name="support_postop_title">%1$s tamamlandı</string>
+    <string name="support_postop_desc">Faydalı olduysa bağımsız geliştirmeyi destekleyin.</string>
+    <string name="support_tip_jar">Destek</string>
+    <string name="support_milestone_title">Başarı: %1$d Okuma</string>
+    <string name="support_milestone_desc">%1$d okumayı tamamladınız. Reklamsız geliştirmeyi destekleyebilirsiniz.</string>
+    <string name="support_dev_title">Geliştirmeyi Destekle</string>
+    <string name="support_dev_desc">Tamamen reklamsız ve gizlilik odaklı. PayPal QR, Ko-fi veya Play Store ile destekleyin.</string>
+    <string name="support_dev_thanks">Astral Ink\'i desteklediğiniz için teşekkürler! Tüm hatırlatmalar kapatıldı.</string>
+    <string name="support_buy_coffee">Geliştiriciye Kahve Ismarla</string>
+    <string name="support_auto_title">Astral Ink\'i Reklamsız Tutun</string>
+    <string name="support_auto_body">%1$d oturum tamamladınız. Gönüllü destekler temel özellikleri reklamsız tutar.</string>
+    <string name="support_auto_cta">Destek Seçenekleri</string>
+    <string name="support_dialog_title">Astral Ink\'i Destekle</string>
+    <string name="support_paypal_scan">KAMERA VEYA PAYPAL İLE TARA</string>
+    <string name="support_paypal_open">PayPal\'ı Aç (%1$s)</string>
+    <string name="support_kofi_open">Ko-fi\'yi Aç</string>
+    <string name="support_play_open">Play Store\'u Aç</string>
+    <string name="support_activate_badge">Destek Oldum — Rozeti Aç</string>
+</resources>
