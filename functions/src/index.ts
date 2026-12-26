@@ -14,12 +14,12 @@ import { GeminiProxyRequest, validateProxyPayload } from "./validation.js";
 
 const app = initializeApp();
 
-// Target the exact named Firestore database provisioned for Astral Ink (never "(default)")
-const FIRESTORE_DATABASE_ID =
-  process.env.FIRESTORE_DATABASE_ID ||
-  "ai-studio-android-astralin-bd025c8a-64bc-4bb8-af09-bd3be0d968c6";
+// Target the configured named Firestore database when FIRESTORE_DATABASE_ID is set
+const FIRESTORE_DATABASE_ID = process.env.FIRESTORE_DATABASE_ID?.trim();
 
-const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+const db = FIRESTORE_DATABASE_ID
+  ? getFirestore(app, FIRESTORE_DATABASE_ID)
+  : getFirestore(app);
 
 // Store GEMINI_API_KEY exclusively in Firebase Secret Manager (never exposed to Android clients)
 const geminiApiKeySecret = defineSecret("GEMINI_API_KEY");

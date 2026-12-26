@@ -1,10 +1,4 @@
 {
-  "firestore": [
-    {
-      "database": "ai-studio-android-astralin-bd025c8a-64bc-4bb8-af09-bd3be0d968c6",
-      "rules": "firestore.rules"
-    }
-  ],
   "functions": [
     {
       "source": "functions",

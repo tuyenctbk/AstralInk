@@ -43,15 +43,14 @@ data class QuotaTransactionResult(
 )
 
 class AstralRepository(
-    private val db: FirebaseFirestore?,
+    private val db: FirebaseFirestore? = null,
     private val auth: FirebaseAuth? = runCatching { Firebase.auth }.getOrNull(),
     private val localGuestStore: LocalGuestStore? = null
 ) {
     constructor(context: Context) : this(
         db = runCatching {
-            FirebaseFirestore.getInstance(
-                context.applicationContext.getString(R.string.firestore_database_id)
-            )
+            val databaseId = context.applicationContext.getString(R.string.firestore_database_id).trim()
+            if (databaseId.isBlank()) null else FirebaseFirestore.getInstance(databaseId)
         }.getOrNull(),
         auth = runCatching { Firebase.auth }.getOrNull(),
         localGuestStore = LocalGuestStore(context)

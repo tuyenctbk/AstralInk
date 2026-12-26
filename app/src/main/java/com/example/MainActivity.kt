@@ -296,8 +296,8 @@ private fun AstralMainShell(
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) { "APPLICATION_KEY missing" }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = if (isGuestMode) null else runCatching { FirebaseFirestore.getInstance(databaseId) }.getOrNull()
+                val databaseId = app.getString(R.string.firestore_database_id).trim()
+                val db = if (isGuestMode || databaseId.isBlank()) null else runCatching { FirebaseFirestore.getInstance(databaseId) }.getOrNull()
                 val auth = runCatching { Firebase.auth }.getOrNull()
                 val guestStore = LocalGuestStore(app.applicationContext)
                 AstralViewModel(
