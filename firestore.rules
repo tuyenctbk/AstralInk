@@ -74,13 +74,14 @@ service cloud.firestore {
                'userId', 'mode', 'question', 'drawnSummary', 'interpretation', 'createdAt'
              ]) &&
              data.keys().hasOnly([
-               'userId', 'mode', 'question', 'drawnSummary', 'interpretation', 'createdAt'
+               'userId', 'mode', 'question', 'drawnSummary', 'interpretation', 'favorite', 'createdAt'
              ]) &&
              data.userId is string && data.userId == userId &&
              data.mode is string && data.mode in ['TAROT', 'ICHING', 'SYNTHESIS', 'DREAM', 'CHAT'] &&
              data.question is string && data.question.size() >= 1 && data.question.size() <= 400 &&
              data.drawnSummary is string && data.drawnSummary.size() >= 1 && data.drawnSummary.size() <= 400 &&
              data.interpretation is string && data.interpretation.size() >= 1 && data.interpretation.size() <= 5000 &&
+             (!('favorite' in data.keys()) || data.favorite is bool) &&
              data.createdAt is timestamp && data.createdAt <= request.time;
     }
 
@@ -145,6 +146,22 @@ service cloud.firestore {
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 
+    function isValidMoodCheckIn(data, userId, dateId) {
+      return data.keys().hasAll([
+               'userId', 'dateIso', 'moodKey', 'energyScore', 'note', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'dateIso', 'moodKey', 'energyScore', 'note', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.dateIso is string && data.dateIso == dateId &&
+             data.dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.moodKey is string && data.moodKey in ['RADIANT', 'FOCUSED', 'BALANCED', 'REFLECTIVE', 'DRAINED'] &&
+             data.energyScore is int && data.energyScore >= 0 && data.energyScore <= 100 &&
+             data.note is string && data.note.size() <= 200 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false;
@@ -181,7 +198,10 @@ service cloud.firestore {
         allow create: if isOwner(userId) &&
                          isValidId(readingId) &&
                          isValidOracleReading(incoming(), userId);
-        allow update: if false;
+        allow update: if isOwner(userId) &&
+                         isValidId(readingId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['favorite']) &&
+                         incoming().favorite is bool;
         allow delete: if isOwner(userId) && isValidId(readingId);
       }
 
@@ -202,7 +222,7 @@ service cloud.firestore {
                          isValidId(flagId) &&
                          isValidAiContentFlag(incoming(), userId);
         allow update: if false;
-        allow delete: if false;
+        allow delete: if isOwner(userId) && isValidId(flagId);
       }
 
       match /usageQuota/{quotaId} {
@@ -215,7 +235,21 @@ service cloud.firestore {
                          quotaId == 'daily' &&
                          isValidUsageQuotaRecord(incoming(), userId) &&
                          incoming().userId == existing().userId;
-        allow delete: if false;
+        allow delete: if isOwner(userId) && quotaId == 'daily';
+      }
+
+      match /moodCheckIns/{dateIso} {
+        allow get: if isOwner(userId) && dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$');
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+                         isValidMoodCheckIn(incoming(), userId, dateIso);
+        allow update: if isOwner(userId) &&
+                         dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+                         isValidMoodCheckIn(incoming(), userId, dateIso) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateIso == existing().dateIso;
+        allow delete: if isOwner(userId) && dateIso.matches('^\\d{4}-\\d{2}-\\d{2}$');
       }
     }
   }

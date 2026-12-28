@@ -34,21 +34,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.StopCircle
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -95,7 +92,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.ai.AiLanguage
 import com.example.data.model.UserProfile
@@ -103,6 +99,7 @@ import com.example.domain.engine.WesternAstrologyChart
 import com.example.domain.engine.ZodiacSign
 import com.example.domain.voice.VoiceReadingNarrator
 import com.example.ui.theme.AstralViolet
+import com.example.ui.theme.LocalAstralAccent
 import com.example.ui.theme.BorderGoldSubtle
 import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.DeepCelestial
@@ -162,13 +159,16 @@ fun CelestialCard(
     highlighted: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val primary = MaterialTheme.colorScheme.primary
+    val tertiary = MaterialTheme.colorScheme.tertiary
+    val outline = MaterialTheme.colorScheme.outline
     val borderBrush = if (highlighted) {
         Brush.linearGradient(
-            listOf(ChampagneGold.copy(alpha = 0.7f), AstralViolet.copy(alpha = 0.35f), ChampagneGold.copy(alpha = 0.45f))
+            listOf(primary.copy(alpha = 0.72f), tertiary.copy(alpha = 0.35f), primary.copy(alpha = 0.45f))
         )
     } else {
         Brush.linearGradient(
-            listOf(BorderGoldSubtle.copy(alpha = 0.8f), BorderGoldSubtle.copy(alpha = 0.4f))
+            listOf(outline.copy(alpha = 0.85f), outline.copy(alpha = 0.42f))
         )
     }
 
@@ -176,7 +176,11 @@ fun CelestialCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (highlighted) ElevatedIndigo.copy(alpha = 0.94f) else SlateVelvet.copy(alpha = 0.90f)
+            containerColor = if (highlighted) {
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)
+            }
         ),
         border = BorderStroke(1.dp, borderBrush),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -296,7 +300,8 @@ fun AnimatedSplashOverlay(
         label = "text_alpha"
     )
 
-    val splashCrestBg = Color(0xFF050C1B)
+    val splashCrestBg = Color(0xFF07162D)
+    val accentPalette = LocalAstralAccent.current
     val clickMod = if (onSkip != null) {
         Modifier.clickable(
             interactionSource = remember { MutableInteractionSource() },
@@ -311,7 +316,7 @@ fun AnimatedSplashOverlay(
             .then(clickMod)
             .background(
                 Brush.radialGradient(
-                    colors = listOf(Color(0xFF142449), splashCrestBg, ObsidianNight),
+                    colors = listOf(Color(0xFF142449), splashCrestBg, accentPalette.background),
                     radius = 1100f
                 )
             ),
@@ -425,7 +430,7 @@ fun AnimatedSplashOverlay(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.img_splash_crest),
-                        contentDescription = "Astral Ink emblem",
+                        contentDescription = stringResource(R.string.cd_app_emblem),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
@@ -437,14 +442,14 @@ fun AnimatedSplashOverlay(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "ASTRAL INK",
+                text = stringResource(R.string.app_name).uppercase(),
                 style = MaterialTheme.typography.displayMedium,
-                color = LuminousAmber,
+                color = accentPalette.highlight,
                 modifier = Modifier.alpha(textAlpha)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "ASTROLOGY · BAZI · GRAPHOLOGY · ORACLE",
+                text = stringResource(R.string.splash_tagline),
                 style = MaterialTheme.typography.labelSmall,
                 color = MutedStarlight,
                 modifier = Modifier.alpha(textAlpha)
@@ -538,6 +543,7 @@ fun NatalWheelCanvas(
             drawCircle(ChampagneGold.copy(alpha = 0.55f), outerR, center, style = Stroke(1.5.dp.toPx()))
             drawCircle(BorderGoldSubtle.copy(alpha = 0.85f), signRingInnerR, center, style = Stroke(1.2.dp.toPx()))
             drawCircle(BorderGoldSubtle.copy(alpha = 0.45f), planetOrbitR, center, style = Stroke(0.8.dp.toPx()))
+            drawCircle(ChampagneGold.copy(alpha = 0.35f), coreR, center, style = Stroke(1.dp.toPx()))
 
             val signTextPaint = AndroidPaint().apply {
                 color = mutedArgb
@@ -570,22 +576,17 @@ fun NatalWheelCanvas(
                 drawContext.canvas.nativeCanvas.drawText(sign.symbol, gx, gy, signTextPaint)
             }
 
-            // Aspect chord between Natal Sun and Moon (drawn before core medallion so it never cuts across the center badge)
+            // Aspect chord between Natal Sun and Moon
             val sunRad = Math.toRadians(chart.sun.eclipticLongitude - 90.0)
             val moonRad = Math.toRadians(chart.moon.eclipticLongitude - 90.0)
-            val sunPt = Offset(center.x + (planetOrbitR * cos(sunRad)).toFloat(), center.y + (planetOrbitR * sin(sunRad)).toFloat())
-            val moonPt = Offset(center.x + (planetOrbitR * cos(moonRad)).toFloat(), center.y + (planetOrbitR * sin(moonRad)).toFloat())
+            val sunPt = Offset(center.x + (coreR * cos(sunRad)).toFloat(), center.y + (coreR * sin(sunRad)).toFloat())
+            val moonPt = Offset(center.x + (coreR * cos(moonRad)).toFloat(), center.y + (coreR * sin(moonRad)).toFloat())
             drawLine(
-                color = if (chart.todayTransit.harmonious) JadeEmerald.copy(alpha = 0.45f) else RoseQuartz.copy(alpha = 0.45f),
+                color = if (chart.todayTransit.harmonious) JadeEmerald.copy(alpha = 0.55f) else RoseQuartz.copy(alpha = 0.55f),
                 start = sunPt,
                 end = moonPt,
-                strokeWidth = 1.4.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))
+                strokeWidth = 1.6.dp.toPx()
             )
-
-            // Center obsidian medallion masking aspect chords behind Sun emblem
-            drawCircle(ElevatedIndigo, coreR, center)
-            drawCircle(ChampagneGold.copy(alpha = 0.45f), coreR, center, style = Stroke(1.1.dp.toPx()))
 
             // Plot all 8 placements with anti-overlap radial staggering
             val placements = chart.allPlacements.sortedBy { it.eclipticLongitude }
@@ -676,24 +677,15 @@ fun ScoreRingGauge(
                 size = arcSize,
                 style = Stroke(width = strokePx, cap = StrokeCap.Round)
             )
-            // Rotate canvas so sweep gradient begins smoothly at arc start (130°) with zero 0° wrap seam
-            rotate(degrees = 130f, pivot = center) {
-                drawArc(
-                    brush = Brush.sweepGradient(
-                        0.0f to accentColor,
-                        0.42f to LuminousAmber,
-                        0.78f to JadeEmerald,
-                        1.0f to accentColor,
-                        center = center
-                    ),
-                    startAngle = 0f,
-                    sweepAngle = animatedSweep,
-                    useCenter = false,
-                    topLeft = Offset(inset, inset),
-                    size = arcSize,
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
-                )
-            }
+            drawArc(
+                brush = Brush.sweepGradient(listOf(accentColor, LuminousAmber, JadeEmerald)),
+                startAngle = 130f,
+                sweepAngle = animatedSweep,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(width = strokePx, cap = StrokeCap.Round)
+            )
             // Luminous star point at the leading edge of the arc
             if (animatedSweep > 4f) {
                 val endRad = Math.toRadians((130f + animatedSweep).toDouble())
@@ -713,20 +705,16 @@ fun ScoreRingGauge(
                 )
             }
         }
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(bottom = 2.dp)
-        ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "$animatedNumber",
-                style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "lnum"),
+                style = MaterialTheme.typography.displayMedium,
                 color = LuminousAmber
             )
             Text(
                 text = label.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, letterSpacing = 0.7.sp),
-                color = MutedStarlight,
-                maxLines = 1
+                style = MaterialTheme.typography.labelSmall,
+                color = MutedStarlight
             )
         }
     }
@@ -782,8 +770,7 @@ fun AiResponseCard(
     onRetry: () -> Unit,
     onFlagContent: (reason: String, excerpt: String) -> Unit,
     modifier: Modifier = Modifier,
-    onShare: ((String) -> Unit)? = null,
-    onUseLocalReflex: (() -> Unit)? = null
+    onShare: ((String) -> Unit)? = null
 ) {
     var showFlagDialog by remember { mutableStateOf(false) }
 
@@ -815,10 +802,12 @@ fun AiResponseCard(
             val contentText = when (state) {
                 is AiStreamState.Streaming -> state.text
                 is AiStreamState.Success -> state.text
+                else -> ""
             }
             val tierUsed = when (state) {
                 is AiStreamState.Streaming -> state.tierUsed
                 is AiStreamState.Success -> state.tierUsed
+                else -> null
             }
             val isStreaming = state is AiStreamState.Streaming
 
@@ -835,7 +824,7 @@ fun AiResponseCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = "AI Synthesis",
+                            contentDescription = stringResource(R.string.cd_ai_synthesis),
                             tint = ChampagneGold,
                             modifier = Modifier.size(18.dp)
                         )
@@ -869,59 +858,61 @@ fun AiResponseCard(
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.6f))
-                Spacer(modifier = Modifier.height(6.dp))
-                val voiceNarrator = LocalVoiceNarrator.current
-                val aiLanguage = LocalAiLanguage.current
-                val voiceState = voiceNarrator?.state?.collectAsStateWithLifecycle()?.value
-                val sourceId = "ai_${featureSource.lowercase()}_${title.hashCode()}"
-                val isSpeakingThis = voiceState?.isSpeaking == true && voiceState.activeSourceId == sourceId
-
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        if (voiceNarrator != null && !isStreaming && contentText.isNotBlank()) {
-                            TextButton(
-                                onClick = { voiceNarrator.toggleSpeak(sourceId, contentText, aiLanguage) },
-                                modifier = Modifier.testTag("listen_ai_${featureSource.lowercase()}")
-                            ) {
-                                Icon(
-                                    imageVector = if (isSpeakingThis) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
-                                    contentDescription = stringResource(if (isSpeakingThis) R.string.action_stop else R.string.action_listen),
-                                    tint = if (isSpeakingThis) RoseQuartz else JadeEmerald,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(if (isSpeakingThis) R.string.action_stop else R.string.action_listen),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isSpeakingThis) RoseQuartz else JadeEmerald
-                                )
-                            }
+                    Text(
+                        text = stringResource(R.string.disclaimer_short),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MutedStarlight,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    val voiceNarrator = LocalVoiceNarrator.current
+                    val aiLanguage = LocalAiLanguage.current
+                    val voiceState = voiceNarrator?.state?.collectAsStateWithLifecycle()?.value
+                    val sourceId = "ai_${featureSource.lowercase()}_${title.hashCode()}"
+                    val isSpeakingThis = voiceState?.isSpeaking == true && voiceState.activeSourceId == sourceId
+
+                    if (voiceNarrator != null && !isStreaming && contentText.isNotBlank()) {
+                        TextButton(
+                            onClick = { voiceNarrator.toggleSpeak(sourceId, contentText, aiLanguage) },
+                            modifier = Modifier.testTag("listen_ai_${featureSource.lowercase()}")
+                        ) {
+                            Icon(
+                                imageVector = if (isSpeakingThis) Icons.Rounded.StopCircle else Icons.Rounded.VolumeUp,
+                                contentDescription = stringResource(if (isSpeakingThis) R.string.action_stop else R.string.action_listen),
+                                tint = if (isSpeakingThis) RoseQuartz else JadeEmerald,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(if (isSpeakingThis) R.string.action_stop else R.string.action_listen),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isSpeakingThis) RoseQuartz else JadeEmerald
+                            )
                         }
-                        if (onShare != null && !isStreaming && contentText.isNotBlank()) {
-                            TextButton(
-                                onClick = { onShare(contentText) },
-                                modifier = Modifier.testTag("share_ai_${featureSource.lowercase()}")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Share,
-                                    contentDescription = stringResource(R.string.action_share),
-                                    tint = ChampagneGold,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(R.string.action_share),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = ChampagneGold
-                                )
-                            }
+                    }
+                    if (onShare != null && !isStreaming && contentText.isNotBlank()) {
+                        TextButton(
+                            onClick = { onShare(contentText) },
+                            modifier = Modifier.testTag("share_ai_${featureSource.lowercase()}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = stringResource(R.string.action_share),
+                                tint = ChampagneGold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.action_share),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ChampagneGold
+                            )
                         }
                     }
                     TextButton(
@@ -942,12 +933,6 @@ fun AiResponseCard(
                         )
                     }
                 }
-                Text(
-                    text = stringResource(R.string.disclaimer_short),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedStarlight.copy(alpha = 0.8f),
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
 
             if (showFlagDialog) {
@@ -968,7 +953,7 @@ fun AiResponseCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ErrorOutline,
-                        contentDescription = "Error",
+                        contentDescription = stringResource(R.string.cd_error_icon),
                         tint = MaterialTheme.colorScheme.error
                     )
                     Text(
@@ -979,26 +964,13 @@ fun AiResponseCard(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = onRetry,
-                        modifier = Modifier.testTag("retry_ai_${featureSource.lowercase()}")
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.action_retry))
-                    }
-                    if (onUseLocalReflex != null) {
-                        OutlinedButton(
-                            onClick = onUseLocalReflex,
-                            border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.6f)),
-                            modifier = Modifier.testTag("local_reflex_ai_${featureSource.lowercase()}")
-                        ) {
-                            Icon(Icons.Rounded.OfflineBolt, contentDescription = null, tint = LuminousAmber, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.recovery_local_reflex), color = LuminousAmber)
-                        }
-                    }
+                OutlinedButton(
+                    onClick = onRetry,
+                    modifier = Modifier.testTag("retry_ai_${featureSource.lowercase()}")
+                ) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(stringResource(R.string.action_retry))
                 }
             }
         }
@@ -1076,11 +1048,12 @@ fun BirthProfileDialog(
     isFirstRun: Boolean = false
 ) {
     var name by remember(profile) { mutableStateOf(profile.displayName) }
-    var yearStr by remember(profile) { mutableStateOf(if (profile.birthYear in 1900..2100) profile.birthYear.toString() else "") }
-    var monthStr by remember(profile) { mutableStateOf(if (profile.birthMonth in 1..12) profile.birthMonth.toString() else "") }
-    var dayStr by remember(profile) { mutableStateOf(if (profile.birthDay in 1..31) profile.birthDay.toString() else "") }
-    var hourStr by remember(profile) { mutableStateOf(if (profile.isConfigured) profile.birthHour.toString() else "") }
+    var yearStr by remember(profile) { mutableStateOf(profile.birthYear.toString()) }
+    var monthStr by remember(profile) { mutableStateOf(profile.birthMonth.toString()) }
+    var dayStr by remember(profile) { mutableStateOf(profile.birthDay.toString()) }
+    var hourStr by remember(profile) { mutableStateOf(profile.birthHour.toString()) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val errName = stringResource(R.string.err_enter_name)
@@ -1111,12 +1084,23 @@ fun BirthProfileDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("profile_name_input")
                 )
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    border = BorderStroke(1.dp, BorderGoldSubtle),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("profile_pick_date_button")
+                ) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.action_pick_birth_date), color = LuminousAmber)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = yearStr,
                         onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_year)) },
-                        placeholder = { Text("YYYY") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("profile_year_input")
@@ -1125,7 +1109,6 @@ fun BirthProfileDialog(
                         value = monthStr,
                         onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_month)) },
-                        placeholder = { Text("MM") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profile_month_input")
@@ -1134,7 +1117,6 @@ fun BirthProfileDialog(
                         value = dayStr,
                         onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_day)) },
-                        placeholder = { Text("DD") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("profile_day_input")
@@ -1144,7 +1126,6 @@ fun BirthProfileDialog(
                     value = hourStr,
                     onValueChange = { if (it.length <= 2) hourStr = it.filter(Char::isDigit) },
                     label = { Text(stringResource(R.string.label_hour)) },
-                    placeholder = { Text("0–23") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("profile_hour_input")
@@ -1183,170 +1164,23 @@ fun BirthProfileDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(if (isFirstRun) R.string.profile_explore_demo else R.string.action_cancel))
             }
         }
     )
-}
 
-@Composable
-fun BirthProfileOnboardingScreen(
-    initialDisplayName: String,
-    isGuestMode: Boolean,
-    onSave: (name: String, year: Int, month: Int, day: Int, hour: Int) -> Unit,
-    onSwitchAccount: () -> Unit
-) {
-    var name by remember(initialDisplayName) { mutableStateOf(initialDisplayName) }
-    var yearStr by remember { mutableStateOf("") }
-    var monthStr by remember { mutableStateOf("") }
-    var dayStr by remember { mutableStateOf("") }
-    var hourStr by remember { mutableStateOf("") }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-
-    val context = LocalContext.current
-    val errName = stringResource(R.string.err_enter_name)
-    val errYear = stringResource(R.string.err_invalid_year)
-    val errMonth = stringResource(R.string.err_invalid_month)
-    val errHour = stringResource(R.string.err_invalid_hour)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(ObsidianNight)
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 520.dp)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            CelestialCard(highlighted = true) {
-                Text(
-                    text = stringResource(R.string.today_daily_guidance),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ChampagneGold
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.profile_setup_title),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = LuminousAmber
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.profile_setup_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MutedStarlight
-                )
-                Spacer(Modifier.height(16.dp))
-
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { if (it.length <= 80) name = it },
-                    label = { Text(stringResource(R.string.label_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("onboarding_name_input")
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = yearStr,
-                        onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
-                        label = { Text(stringResource(R.string.label_year)) },
-                        placeholder = { Text("YYYY") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1.3f).testTag("onboarding_year_input")
-                    )
-                    OutlinedTextField(
-                        value = monthStr,
-                        onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
-                        label = { Text(stringResource(R.string.label_month)) },
-                        placeholder = { Text("MM") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("onboarding_month_input")
-                    )
-                    OutlinedTextField(
-                        value = dayStr,
-                        onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
-                        label = { Text(stringResource(R.string.label_day)) },
-                        placeholder = { Text("DD") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f).testTag("onboarding_day_input")
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = hourStr,
-                    onValueChange = { if (it.length <= 2) hourStr = it.filter(Char::isDigit) },
-                    label = { Text(stringResource(R.string.label_hour)) },
-                    placeholder = { Text("0–23") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("onboarding_hour_input")
-                )
-
-                if (errorMsg != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = errorMsg!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Spacer(Modifier.height(16.dp))
-                Button(
-                    onClick = {
-                        val y = yearStr.toIntOrNull()
-                        val m = monthStr.toIntOrNull()
-                        val d = dayStr.toIntOrNull()
-                        val h = hourStr.toIntOrNull()
-                        when {
-                            name.isBlank() -> errorMsg = errName
-                            y == null || y !in 1900..2100 -> errorMsg = errYear
-                            m == null || m !in 1..12 -> errorMsg = errMonth
-                            d == null || d !in 1..maxDaysInMonth(y, m) -> errorMsg = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
-                            h == null || h !in 0..23 -> errorMsg = errHour
-                            else -> {
-                                errorMsg = null
-                                onSave(name.trim(), y, m, d, h)
-                            }
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ChampagneGold,
-                        contentColor = ObsidianNight
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("onboarding_save_profile_button")
-                ) {
-                    Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.action_save), fontWeight = FontWeight.Bold)
-                }
-
-                Spacer(Modifier.height(6.dp))
-                TextButton(
-                    onClick = onSwitchAccount,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) {
-                    Text(
-                        text = stringResource(if (isGuestMode) R.string.exit_guest_mode else R.string.sign_out),
-                        color = MutedStarlight
-                    )
-                }
+    if (showDatePicker) {
+        BirthDatePickerDialog(
+            initialYear = (yearStr.toIntOrNull() ?: profile.birthYear).coerceIn(1900, 2100),
+            initialMonth = (monthStr.toIntOrNull() ?: profile.birthMonth).coerceIn(1, 12),
+            initialDay = (dayStr.toIntOrNull() ?: profile.birthDay).coerceIn(1, 31),
+            onDismiss = { showDatePicker = false },
+            onDateSelected = { y, m, d ->
+                yearStr = y.toString()
+                monthStr = m.toString()
+                dayStr = d.toString()
+                showDatePicker = false
             }
-        }
+        )
     }
 }

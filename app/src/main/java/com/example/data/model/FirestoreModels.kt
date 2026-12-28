@@ -52,6 +52,7 @@ data class OracleReading(
     val question: String = "",
     val drawnSummary: String = "",
     val interpretation: String = "",
+    val favorite: Boolean = false,
     @ServerTimestamp val createdAt: Timestamp? = null
 )
 
@@ -105,3 +106,15 @@ data class UsageQuotaRecord(
     val totalUsed: Int
         get() = synthesisUsed + visionUsed + oracleUsed + chatUsed + dreamUsed
 }
+
+@Keep
+@IgnoreExtraProperties
+data class MoodCheckIn(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val dateIso: String = "",
+    val moodKey: String = "BALANCED",
+    val energyScore: Int = 70,
+    val note: String = "",
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)

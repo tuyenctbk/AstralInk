@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_today"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_today_short"
+        android:shortcutLongLabel="@string/shortcut_today_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.astralink"
+            android:targetClass="com.example.MainActivity">
+            <extra
+                android:name="shortcut_route"
+                android:value="today" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_ink"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_ink_short"
+        android:shortcutLongLabel="@string/shortcut_ink_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.astralink"
+            android:targetClass="com.example.MainActivity">
+            <extra
+                android:name="shortcut_route"
+                android:value="ink_studio" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_oracle"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_oracle_short"
+        android:shortcutLongLabel="@string/shortcut_oracle_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.astralink"
+            android:targetClass="com.example.MainActivity">
+            <extra
+                android:name="shortcut_route"
+                android:value="oracle" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_bonds"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_bonds_short"
+        android:shortcutLongLabel="@string/shortcut_bonds_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.soloprono.astralink"
+            android:targetClass="com.example.MainActivity">
+            <extra
+                android:name="shortcut_route"
+                android:value="bonds" />
+        </intent>
+    </shortcut>
+</shortcuts>

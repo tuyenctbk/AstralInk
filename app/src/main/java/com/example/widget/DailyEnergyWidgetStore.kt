@@ -15,7 +15,9 @@ data class WidgetProfileSnapshot(
     val birthYear: Int,
     val birthMonth: Int,
     val birthDay: Int,
-    val birthHour: Int
+    val birthHour: Int,
+    val lastMoodKey: String = "",
+    val streakDays: Int = 0
 )
 
 /**
@@ -29,13 +31,14 @@ object DailyEnergyWidgetStore {
     private const val KEY_MONTH = "birth_month"
     private const val KEY_DAY = "birth_day"
     private const val KEY_HOUR = "birth_hour"
+    private const val KEY_LAST_MOOD = "last_mood_key"
+    private const val KEY_STREAK_DAYS = "streak_days"
 
     fun saveProfileAndNotifyWidget(context: Context, profile: UserProfile) {
-        if (!profile.isConfigured) return
         val appCtx = context.applicationContext
         appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_NAME, profile.displayName.trim())
+            .putString(KEY_NAME, profile.displayName.ifBlank { "Celestial Seeker" })
             .putInt(KEY_YEAR, profile.birthYear)
             .putInt(KEY_MONTH, profile.birthMonth)
             .putInt(KEY_DAY, profile.birthDay)
@@ -45,21 +48,31 @@ object DailyEnergyWidgetStore {
         requestWidgetRefresh(appCtx)
     }
 
-    fun loadSnapshot(context: Context): WidgetProfileSnapshot? {
+    fun saveMoodSnapshotAndNotifyWidget(
+        context: Context,
+        moodKey: String,
+        streakDays: Int
+    ) {
+        val appCtx = context.applicationContext
+        appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_LAST_MOOD, moodKey)
+            .putInt(KEY_STREAK_DAYS, streakDays.coerceAtLeast(0))
+            .apply()
+
+        requestWidgetRefresh(appCtx)
+    }
+
+    fun loadSnapshot(context: Context): WidgetProfileSnapshot {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val year = prefs.getInt(KEY_YEAR, 0)
-        val month = prefs.getInt(KEY_MONTH, 0)
-        val day = prefs.getInt(KEY_DAY, 0)
-        val hour = prefs.getInt(KEY_HOUR, -1)
-        if (year !in 1900..2100 || month !in 1..12 || day !in 1..31 || hour !in 0..23) {
-            return null
-        }
         return WidgetProfileSnapshot(
-            displayName = prefs.getString(KEY_NAME, "").orEmpty().trim(),
-            birthYear = year,
-            birthMonth = month,
-            birthDay = day,
-            birthHour = hour
+            displayName = prefs.getString(KEY_NAME, "Astral Seeker").orEmpty().ifBlank { "Astral Seeker" },
+            birthYear = prefs.getInt(KEY_YEAR, 1995),
+            birthMonth = prefs.getInt(KEY_MONTH, 8),
+            birthDay = prefs.getInt(KEY_DAY, 14),
+            birthHour = prefs.getInt(KEY_HOUR, 10),
+            lastMoodKey = prefs.getString(KEY_LAST_MOOD, "").orEmpty(),
+            streakDays = prefs.getInt(KEY_STREAK_DAYS, 0)
         )
     }
 
@@ -93,7 +106,7 @@ object DailyEnergyWidgetStore {
     }
 
     fun requestWidgetRefresh(context: Context) {
-        try {
+        runCatching {
             val appCtx = context.applicationContext
             val manager = AppWidgetManager.getInstance(appCtx)
             val component = ComponentName(appCtx, DailyEnergyWidgetProvider::class.java)
@@ -105,8 +118,6 @@ object DailyEnergyWidgetStore {
                 }
                 appCtx.sendBroadcast(intent)
             }
-        } catch (_: Exception) {
-            // Ignore in headless or unit test environments
         }
     }
 }

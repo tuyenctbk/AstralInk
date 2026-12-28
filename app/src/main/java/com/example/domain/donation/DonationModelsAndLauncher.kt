@@ -119,7 +119,7 @@ object DonationLauncher {
             DonationLaunchOutcome(
                 launched = true,
                 copiedFallback = false,
-                message = "Opened $platformName in your browser or app."
+                message = context.getString(R.string.support_msg_opened_app, platformName)
             )
         } catch (_: ActivityNotFoundException) {
             val copied = copyToClipboard(context, clipboardLabel, url)
@@ -127,9 +127,9 @@ object DonationLauncher {
                 launched = false,
                 copiedFallback = copied,
                 message = if (copied) {
-                    "No browser app available — $platformName link copied to clipboard."
+                    context.getString(R.string.support_msg_no_browser_copied, platformName)
                 } else {
-                    "Unable to open $platformName link on this device."
+                    context.getString(R.string.support_msg_unable_open, platformName)
                 }
             )
         } catch (_: Exception) {
@@ -138,9 +138,9 @@ object DonationLauncher {
                 launched = false,
                 copiedFallback = copied,
                 message = if (copied) {
-                    "Could not open $platformName directly — link copied to clipboard."
+                    context.getString(R.string.support_msg_no_browser_copied, platformName)
                 } else {
-                    "Unable to launch $platformName right now."
+                    context.getString(R.string.support_msg_unable_open, platformName)
                 }
             )
         }
@@ -151,14 +151,17 @@ object DonationLauncher {
         val activity = context.findActivity()
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Support $appName")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.support_share_subject, appName))
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Support indie development of $appName (100% ad-free & calm by design):\n$url"
+                context.getString(R.string.support_share_body, appName, url)
             )
         }
         return try {
-            val chooser = Intent.createChooser(sendIntent, "Share support link").apply {
+            val chooser = Intent.createChooser(
+                sendIntent,
+                context.getString(R.string.support_share_chooser)
+            ).apply {
                 if (activity == null) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -168,13 +171,17 @@ object DonationLauncher {
             } else {
                 context.startActivity(chooser)
             }
-            DonationLaunchOutcome(launched = true, message = "Opened share sheet.")
+            DonationLaunchOutcome(launched = true, message = context.getString(R.string.support_msg_share_opened))
         } catch (_: Exception) {
             val copied = copyToClipboard(context, "PayPal Support Link", url)
             DonationLaunchOutcome(
                 launched = false,
                 copiedFallback = copied,
-                message = if (copied) "Support link copied to clipboard." else "Unable to share link."
+                message = if (copied) {
+                    context.getString(R.string.support_msg_link_copied)
+                } else {
+                    context.getString(R.string.support_msg_unable_share)
+                }
             )
         }
     }
@@ -204,7 +211,7 @@ object DonationLauncher {
             DonationLaunchOutcome(
                 launched = true,
                 copiedFallback = false,
-                message = "Opened Google Play with an active session."
+                message = context.getString(R.string.support_msg_play_opened)
             )
         } catch (_: Exception) {
             val webUrl = DonationConfig.buildPlayListingWebUrl(packageName)

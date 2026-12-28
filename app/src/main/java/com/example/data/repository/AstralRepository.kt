@@ -7,6 +7,7 @@ import com.example.data.ai.AiModelConfig
 import com.example.data.firebase.OperationType
 import com.example.data.firebase.handleFirestoreError
 import com.example.data.model.CompatibilityRecord
+import com.example.data.model.MoodCheckIn
 import com.example.data.model.OracleReading
 import com.example.data.model.SignatureReading
 import com.example.data.model.UsageQuotaRecord
@@ -14,6 +15,7 @@ import com.example.data.model.UserProfile
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -41,6 +43,12 @@ data class QuotaTransactionResult(
     val allowed: Boolean,
     val record: UsageQuotaRecord
 )
+
+sealed interface AccountDeletionOutcome {
+    data object Success : AccountDeletionOutcome
+    data object RequiresRecentLogin : AccountDeletionOutcome
+    data class Failure(val message: String) : AccountDeletionOutcome
+}
 
 class AstralRepository(
     private val db: FirebaseFirestore? = null,
@@ -114,6 +122,27 @@ class AstralRepository(
                 .map { snap ->
                     snap.toObjects(SignatureReading::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                         .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
+                }
+                .catch { error ->
+                    logStreamErrorIfActive(error, OperationType.LIST, path, uid)
+                    throw error
+                }
+        )
+    }
+
+    fun observeMoodCheckIns(userId: String): Flow<List<MoodCheckIn>> = flow {
+        val uid = requireUserId()
+        check(uid == userId) { "Session mismatch" }
+        val path = "users/$uid/moodCheckIns"
+        emitAll(
+            db.collection("users").document(uid)
+                .collection("moodCheckIns")
+                .orderBy("dateIso", Query.Direction.DESCENDING)
+                .limit(35)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(MoodCheckIn::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.dateIso }
                 }
                 .catch { error ->
                     logStreamErrorIfActive(error, OperationType.LIST, path, uid)
@@ -334,6 +363,7 @@ class AstralRepository(
                 "question" to question.trim().ifBlank { "General guidance" }.take(400),
                 "drawnSummary" to drawnSummary.trim().ifBlank { validMode }.take(400),
                 "interpretation" to interpretation.trim().ifBlank { "Guidance generated." }.take(5000),
+                "favorite" to false,
                 "createdAt" to FieldValue.serverTimestamp()
             )
             docRef.set(payload).await()
@@ -342,6 +372,23 @@ class AstralRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun setOracleFavorite(readingId: String, favorite: Boolean): Result<Unit> {
+        var path = "users/unauthenticated/oracleReadings/$readingId"
+        return try {
+            val uid = requireUserId()
+            require(readingId.isNotBlank()) { "Reading ID must not be blank" }
+            val docRef = db.collection("users").document(uid).collection("oracleReadings").document(readingId)
+            path = docRef.path
+            docRef.update("favorite", favorite).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
             Result.failure(e)
         }
     }
@@ -364,6 +411,43 @@ class AstralRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun saveMoodCheckIn(
+        dateIso: String,
+        moodKey: String,
+        energyScore: Int,
+        note: String
+    ): Result<Unit> {
+        var path = "users/unauthenticated/moodCheckIns/$dateIso"
+        return try {
+            val uid = requireUserId()
+            val cleanDate = dateIso.trim()
+            require(cleanDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) { "Invalid dateIso format" }
+            val validMood = if (moodKey in setOf("RADIANT", "FOCUSED", "BALANCED", "REFLECTIVE", "DRAINED")) {
+                moodKey
+            } else {
+                "BALANCED"
+            }
+            val docRef = db.collection("users").document(uid)
+                .collection("moodCheckIns").document(cleanDate)
+            path = docRef.path
+            val payload = mapOf(
+                "userId" to uid,
+                "dateIso" to cleanDate,
+                "moodKey" to validMood,
+                "energyScore" to energyScore.coerceIn(0, 100),
+                "note" to note.trim().take(200),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            docRef.set(payload).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
             Result.failure(e)
         }
     }
@@ -683,6 +767,48 @@ class AstralRepository(
         val toLog = firestoreError ?: (error as? Exception)
         if (toLog != null && auth?.currentUser?.uid == expectedUid) {
             handleFirestoreError(toLog, operationType, path)
+        }
+    }
+
+    /**
+     * Permanently removes all user-owned Firestore documents (profile, signature scans,
+     * oracle journal readings, saved bonds, AI content flags, and daily quota ledger)
+     * and deletes the authenticated Firebase user account.
+     */
+    suspend fun deleteAllUserDataAndAccount(): AccountDeletionOutcome {
+        val user = auth.currentUser ?: return AccountDeletionOutcome.Failure("Not signed in.")
+        val uid = user.uid
+        val userDoc = db.collection("users").document(uid)
+
+        return try {
+            val subcollections = listOf("signatureReadings", "oracleReadings", "compatibilities", "aiFlags", "moodCheckIns")
+            for (sub in subcollections) {
+                while (true) {
+                    val snap = userDoc.collection(sub).limit(100).get().await()
+                    if (snap.isEmpty) break
+                    val batch = db.batch()
+                    snap.documents.forEach { batch.delete(it.reference) }
+                    batch.commit().await()
+                }
+            }
+            // Delete daily usage quota document if present
+            runCatching {
+                userDoc.collection("usageQuota").document("daily").delete().await()
+            }
+            // Delete root user profile document
+            runCatching {
+                userDoc.delete().await()
+            }
+            // Delete Firebase Authentication user record
+            user.delete().await()
+            AccountDeletionOutcome.Success
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: FirebaseAuthRecentLoginRequiredException) {
+            AccountDeletionOutcome.RequiresRecentLogin
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, "users/$uid")
+            AccountDeletionOutcome.Failure(e.localizedMessage ?: "Account deletion failed.")
         }
     }
 

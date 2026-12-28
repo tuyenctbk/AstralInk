@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,17 +25,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -64,26 +64,26 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiLanguage
 import com.example.data.ai.AstralChatMessage
 import com.example.data.ai.QuotaSnapshot
+import com.example.data.model.MoodCheckIn
 import com.example.domain.share.ShareCardRenderer
 import com.example.ui.components.AiResponseCard
 import com.example.ui.components.AiTierBadge
 import com.example.ui.components.CelestialCard
-import com.example.ui.components.HeaderSupportAction
+import com.example.ui.components.DailyMoodCheckInCard
+import com.example.ui.components.DailyTarotCard
 import com.example.ui.components.HomeDonationBanner
+import com.example.ui.components.MoonPhaseCard
 import com.example.ui.components.LocalVoiceNarrator
 import com.example.ui.components.MetricProgressBar
 import com.example.ui.components.MilestoneCelebrationCard
 import com.example.ui.components.PostOperationSupportCard
 import com.example.ui.components.PulsingCosmicLoader
 import com.example.ui.components.QuotaSoftNudgeBanner
-import com.example.ui.components.QuotaStatusPill
 import com.example.ui.components.ScoreRingGauge
 import com.example.ui.components.StaggeredReveal
 import com.example.ui.theme.AstralViolet
@@ -107,13 +107,14 @@ fun TodayScreen(
     quota: QuotaSnapshot,
     aiLanguage: AiLanguage,
     ritualStreakDays: Int,
+    moodCheckIns: List<MoodCheckIn> = emptyList(),
+    onSaveMoodCheckIn: (moodKey: String, energyScore: Int, note: String) -> Unit = { _, _, _ -> },
     synthesisState: AiStreamState,
     chatMessages: List<AstralChatMessage>,
     chatLoading: Boolean,
     onEditProfile: () -> Unit,
-    onToggleLanguage: () -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onRunSynthesis: (String) -> Unit,
-    onRunLocalSynthesis: (String) -> Unit = {},
     onSendChatMessage: (String) -> Unit,
     onClearChat: () -> Unit,
     onEnableEcoLite: () -> Unit,
@@ -122,7 +123,6 @@ fun TodayScreen(
     onOpenCharts: () -> Unit,
     onFlagAi: (reason: String, excerpt: String) -> Unit,
     onCardShared: () -> Unit = {},
-    isActiveSupporter: Boolean = false,
     showHomeDonationBanner: Boolean = false,
     showPostOpSupportCard: Boolean = false,
     activeMilestone: Int? = null,
@@ -140,10 +140,11 @@ fun TodayScreen(
         stringResource(R.string.today_preset_decisions)
     )
 
+    val screenBg = MaterialTheme.colorScheme.background
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianNight),
+            .background(screenBg),
         contentPadding = PaddingValues(bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -157,7 +158,7 @@ fun TodayScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_hero_cosmos),
-                    contentDescription = "Celestial astrolabe artwork",
+                    contentDescription = stringResource(R.string.cd_hero_astrolabe),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize()
                 )
@@ -167,9 +168,9 @@ fun TodayScreen(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    ObsidianNight.copy(alpha = 0.35f),
-                                    ObsidianNight.copy(alpha = 0.72f),
-                                    ObsidianNight
+                                    screenBg.copy(alpha = 0.35f),
+                                    screenBg.copy(alpha = 0.72f),
+                                    screenBg
                                 )
                             )
                         )
@@ -185,8 +186,7 @@ fun TodayScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // Daily Ritual Streak badge
                     Surface(
@@ -202,7 +202,7 @@ fun TodayScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.LocalFireDepartment,
-                                contentDescription = "Daily ritual streak",
+                                contentDescription = stringResource(R.string.cd_daily_streak),
                                 tint = LuminousAmber,
                                 modifier = Modifier.size(14.dp)
                             )
@@ -214,48 +214,40 @@ fun TodayScreen(
                         }
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    // Quick 20-language picker pill (syncs UI + AI + Voice)
+                    Surface(
+                        color = DeepCelestial.copy(alpha = 0.88f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, BorderGoldSubtle),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onOpenLanguagePicker)
+                            .testTag("language_toggle_pill")
                     ) {
-                        HeaderSupportAction(
-                            isActiveSupporter = isActiveSupporter,
-                            onClick = onOpenDonationDialog
-                        )
-
-                        // Quick EN/VI AI language switch pill
-                        Surface(
-                            color = DeepCelestial.copy(alpha = 0.88f),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, BorderGoldSubtle),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClick = onToggleLanguage)
-                                .testTag("language_toggle_pill")
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Translate,
-                                    contentDescription = "Switch AI language",
-                                    tint = ChampagneGold,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = aiLanguage.shortLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = LuminousAmber
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Translate,
+                                contentDescription = stringResource(R.string.settings_language_title),
+                                tint = ChampagneGold,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = aiLanguage.shortLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = LuminousAmber
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.ExpandMore,
+                                contentDescription = null,
+                                tint = ChampagneGold,
+                                modifier = Modifier.size(14.dp)
+                            )
                         }
-
-                        QuotaStatusPill(
-                            quota = quota,
-                            onClick = onOpenAiPlan
-                        )
                     }
                 }
                 Column(
@@ -296,7 +288,7 @@ fun TodayScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Edit,
-                                    contentDescription = "Edit birth profile",
+                                    contentDescription = stringResource(R.string.cd_edit_birth_profile),
                                     tint = ChampagneGold,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -320,11 +312,19 @@ fun TodayScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         QuickBadge(
-                            text = "${bundle.astrology.sun.sign.symbol} ${bundle.astrology.sun.sign.displayName} Sun",
+                            text = stringResource(
+                                R.string.today_badge_sun,
+                                bundle.astrology.sun.sign.symbol,
+                                bundle.astrology.sun.sign.displayName
+                            ),
                             modifier = Modifier.weight(1f)
                         )
                         QuickBadge(
-                            text = "${bundle.bazi.dayMaster.hanzi} ${bundle.bazi.dayMaster.element.label} Master",
+                            text = stringResource(
+                                R.string.today_badge_master,
+                                bundle.bazi.dayMaster.hanzi,
+                                bundle.bazi.dayMaster.element.label
+                            ),
                             modifier = Modifier.weight(1f)
                         )
                         QuickBadge(
@@ -382,7 +382,7 @@ fun TodayScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.CalendarMonth,
-                                    contentDescription = "Personalize birth chart",
+                                    contentDescription = stringResource(R.string.cd_personalize_chart),
                                     tint = ChampagneGold,
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -444,17 +444,13 @@ fun TodayScreen(
 
                     // Actionable Timing & Transit Row
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(
                             color = DeepCelestial,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
+                            modifier = Modifier.weight(1f)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -469,9 +465,7 @@ fun TodayScreen(
                         Surface(
                             color = DeepCelestial,
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
+                            modifier = Modifier.weight(1f)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -510,19 +504,16 @@ fun TodayScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable {
-                                    val spokenBriefing = if (aiLanguage == AiLanguage.VI) {
-                                        "Bản tin năng lượng hôm nay cho ${bundle.profile.displayName}. " +
-                                            "Điểm năng lượng tổng thể là ${bundle.dailyEnergy.overallScore} trên 100. " +
-                                            "${bundle.dailyEnergy.focusHeadline}. ${bundle.dailyEnergy.negotiationAdvice}. " +
-                                            "Khung giờ tập trung cao nhất: ${bundle.dailyEnergy.deepWorkWindow}. " +
-                                            "Màu sắc may mắn: ${bundle.dailyEnergy.luckyColor}."
-                                    } else {
-                                        "Today's Astral Energy Briefing for ${bundle.profile.displayName}. " +
-                                            "Overall energy score is ${bundle.dailyEnergy.overallScore} out of 100. " +
-                                            "${bundle.dailyEnergy.focusHeadline}. ${bundle.dailyEnergy.negotiationAdvice}. " +
-                                            "Peak deep work window: ${bundle.dailyEnergy.deepWorkWindow}. " +
-                                            "Day pillar: ${bundle.dailyEnergy.todayBaZiPillar.title}, with lucky color ${bundle.dailyEnergy.luckyColor}."
-                                    }
+                                    val spokenBriefing = context.getString(
+                                        R.string.today_voice_briefing_template,
+                                        bundle.profile.displayName,
+                                        bundle.dailyEnergy.overallScore,
+                                        bundle.dailyEnergy.focusHeadline,
+                                        bundle.dailyEnergy.negotiationAdvice,
+                                        bundle.dailyEnergy.deepWorkWindow,
+                                        bundle.dailyEnergy.todayBaZiPillar.title,
+                                        bundle.dailyEnergy.luckyColor
+                                    )
                                     voiceNarrator.toggleSpeak("daily_energy_briefing", spokenBriefing, aiLanguage)
                                 }
                                 .testTag("today_listen_briefing_button")
@@ -535,8 +526,8 @@ fun TodayScreen(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 Icon(
-                                    imageVector = if (isSpeakingBriefing) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
-                                    contentDescription = if (isSpeakingBriefing) "Stop daily voice briefing" else "Listen to daily voice briefing",
+                                    imageVector = if (isSpeakingBriefing) Icons.Rounded.StopCircle else Icons.Rounded.VolumeUp,
+                                    contentDescription = stringResource(if (isSpeakingBriefing) R.string.today_stop_briefing else R.string.today_listen_briefing),
                                     tint = if (isSpeakingBriefing) RoseQuartz else JadeEmerald,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -552,6 +543,30 @@ fun TodayScreen(
                 }
                 }
 
+                // Daily Mood Check-In linked to Cosmic Energy Score
+                StaggeredReveal(delayMillis = 75) {
+                    DailyMoodCheckInCard(
+                        energyScore = bundle.dailyEnergy.overallScore,
+                        checkIns = moodCheckIns,
+                        onSaveMoodCheckIn = onSaveMoodCheckIn
+                    )
+                }
+
+                // Offline Daily Tarot Card of the Day (0 credits)
+                StaggeredReveal(delayMillis = 90) {
+                    DailyTarotCard(
+                        birthYear = bundle.profile.birthYear,
+                        birthMonth = bundle.profile.birthMonth,
+                        birthDay = bundle.profile.birthDay,
+                        onCardShared = onCardShared
+                    )
+                }
+
+                // Live Astronomical Moon Phase Card (0 credits, offline)
+                StaggeredReveal(delayMillis = 96) {
+                    MoonPhaseCard()
+                }
+
                 // Today's Western Transit Highlight
                 StaggeredReveal(delayMillis = 100) {
                 CelestialCard {
@@ -559,11 +574,11 @@ fun TodayScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.TrendingUp, contentDescription = null, tint = AstralViolet, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = AstralViolet, modifier = Modifier.size(18.dp))
                         Text(
                             text = stringResource(
                                 R.string.today_active_transit,
-                                bundle.astrology.todayTransit.transitBody.removePrefix("Transit "),
+                                bundle.astrology.todayTransit.transitBody,
                                 bundle.astrology.todayTransit.aspectName,
                                 bundle.astrology.todayTransit.natalBody
                             ),
@@ -632,10 +647,8 @@ fun TodayScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    val isSynthesisBusy = synthesisState is AiStreamState.Loading || synthesisState is AiStreamState.Streaming
                     Button(
                         onClick = { onRunSynthesis(focusQuestion) },
-                        enabled = !isSynthesisBusy,
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = ChampagneGold,
@@ -646,15 +659,9 @@ fun TodayScreen(
                             .height(50.dp)
                             .testTag("run_synthesis_button")
                     ) {
-                        if (isSynthesisBusy) {
-                            PulsingCosmicLoader(size = 20.dp)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.ai_synthesizing), fontWeight = FontWeight.Bold)
-                        } else {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.today_synthesis_cta), fontWeight = FontWeight.Bold)
-                        }
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.today_synthesis_cta), fontWeight = FontWeight.Bold)
                     }
                 }
                 }
@@ -664,7 +671,6 @@ fun TodayScreen(
                     state = synthesisState,
                     featureSource = "SYNTHESIS",
                     onRetry = { onRunSynthesis(focusQuestion) },
-                    onUseLocalReflex = { onRunLocalSynthesis(focusQuestion) },
                     onFlagContent = onFlagAi,
                     onShare = { text ->
                         ShareCardRenderer.shareOracleCard(
@@ -865,11 +871,7 @@ private fun QuickBadge(text: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
             color = IvoryInk,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 7.dp)
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
         )
     }
 }

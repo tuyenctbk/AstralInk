@@ -44,14 +44,18 @@ object AppActionLauncher {
     fun shareApp(context: Context): Boolean {
         val appName = context.getString(R.string.app_name)
         val packageName = context.packageName
-        val shareText = "Explore $appName — combining Western Astrology, Solar-Term BaZi, Numerology, AI Signature Graphology, and Tarot & I Ching for daily clarity.\nhttps://play.google.com/store/apps/details?id=$packageName"
+        val url = "https://play.google.com/store/apps/details?id=$packageName"
+        val shareText = context.getString(R.string.share_app_message_template, appName, url)
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Try $appName")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_app_subject, appName))
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
         return try {
-            val chooser = Intent.createChooser(sendIntent, "Share $appName").apply {
+            val chooser = Intent.createChooser(
+                sendIntent,
+                context.getString(R.string.share_app_chooser, appName)
+            ).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)

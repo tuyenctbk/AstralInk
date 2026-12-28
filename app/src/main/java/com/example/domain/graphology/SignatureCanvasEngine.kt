@@ -1,10 +1,13 @@
 package com.example.domain.graphology
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.net.Uri
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
@@ -174,6 +177,66 @@ object SignatureCanvasEngine {
             canvas.drawPath(path, inkPaint)
         }
         return bmp
+    }
+
+    /**
+     * Safely decodes and downscales a user-picked paper signature image (via Android Photo Picker)
+     * without requiring broad storage permissions. Caps max dimension at [maxDimensionPx] to keep
+     * Gemini Vision payloads fast and memory usage bounded.
+     */
+    fun decodeScaledSignatureBitmap(
+        context: Context,
+        uri: Uri,
+        maxDimensionPx: Int = 768
+    ): Bitmap? {
+        val resolver = context.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+        } ?: return null
+
+        val rawW = bounds.outWidth
+        val rawH = bounds.outHeight
+        if (rawW <= 0 || rawH <= 0) return null
+
+        var sampleSize = 1
+        while (max(rawW / sampleSize, rawH / sampleSize) > maxDimensionPx * 2) {
+            sampleSize *= 2
+        }
+
+        val decodeOpts = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        val decoded = resolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOpts)
+        } ?: return null
+
+        val maxSide = max(decoded.width, decoded.height)
+        if (maxSide <= maxDimensionPx) return decoded
+
+        val scale = maxDimensionPx.toFloat() / maxSide.toFloat()
+        val targetW = (decoded.width * scale).toInt().coerceAtLeast(1)
+        val targetH = (decoded.height * scale).toInt().coerceAtLeast(1)
+        val scaled = Bitmap.createScaledBitmap(decoded, targetW, targetH, true)
+        if (scaled != decoded) {
+            decoded.recycle()
+        }
+        return scaled
+    }
+
+    fun buildPhotoTelemetry(bitmap: Bitmap): SignatureTelemetry {
+        val aspect = bitmap.width.toDouble() / bitmap.height.coerceAtLeast(1).toDouble()
+        return SignatureTelemetry(
+            strokeCount = 1,
+            liftOffCount = 0,
+            totalDurationMs = 1000L,
+            averageVelocityPxPerSec = 0.0,
+            baselineSlantDeg = 0.0,
+            slantLabel = "Paper Photo",
+            aspectRatio = aspect,
+            finaleDirection = "Paper ink visual analysis"
+        )
     }
 
     data class MakeoverMatchFeedback(

@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -45,15 +45,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
 import com.example.R
 import com.example.domain.engine.FiveElement
+import com.example.domain.engine.NumerologyEngine
 import com.example.domain.engine.ZodiacElement
 import com.example.ui.components.CelestialCard
+import com.example.ui.components.CosmicCalendarCard
 import com.example.ui.components.FengShuiCompassSection
+import com.example.ui.components.InteractiveNatalWheel
 import com.example.ui.components.MetricProgressBar
-import com.example.ui.components.NatalWheelCanvas
 import com.example.ui.components.StaggeredReveal
 import com.example.ui.theme.AstralViolet
 import com.example.ui.theme.BorderGoldSubtle
@@ -72,13 +74,6 @@ import com.example.ui.theme.ObsidianNight
 import com.example.ui.theme.RoseQuartz
 import com.example.ui.viewmodel.HolisticChartBundle
 
-private data class SystemHarmonyCardModel(
-    val name: String,
-    val badge: String,
-    val pillarLens: String,
-    val liveInsight: String
-)
-
 @Composable
 fun ChartsScreen(
     bundle: HolisticChartBundle,
@@ -89,14 +84,29 @@ fun ChartsScreen(
         stringResource(R.string.charts_tab_bazi),
         stringResource(R.string.charts_tab_compass),
         stringResource(R.string.charts_tab_num),
-        stringResource(R.string.charts_tab_matrix)
+        stringResource(R.string.charts_tab_forecast)
     )
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val weekForecast = remember(
+        bundle.profile.birthYear,
+        bundle.profile.birthMonth,
+        bundle.profile.birthDay,
+        bundle.bazi.dayMaster.name
+    ) {
+        NumerologyEngine.calculateSevenDayForecast(
+            birthYear = bundle.profile.birthYear,
+            birthMonth = bundle.profile.birthMonth,
+            birthDay = bundle.profile.birthDay,
+            astrology = bundle.astrology,
+            bazi = bundle.bazi,
+            numerology = bundle.numerology
+        )
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianNight)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -138,16 +148,20 @@ fun ChartsScreen(
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "100% local astronomical & calendrical math · ${bundle.profile.birthYear}-${bundle.profile.birthMonth.toString().padStart(2, '0')}-${bundle.profile.birthDay.toString().padStart(2, '0')} (${bundle.profile.birthHour}:00)",
+                text = stringResource(
+                    R.string.charts_local_math_format,
+                    "${bundle.profile.birthYear}-${bundle.profile.birthMonth.toString().padStart(2, '0')}-${bundle.profile.birthDay.toString().padStart(2, '0')}",
+                    bundle.profile.birthHour
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MutedStarlight
             )
         }
 
-        PrimaryScrollableTabRow(
+        ScrollableTabRow(
             selectedTabIndex = selectedTab,
-            containerColor = DeepCelestial,
-            contentColor = ChampagneGold,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary,
             edgePadding = 16.dp
         ) {
             tabs.forEachIndexed { idx, title ->
@@ -159,7 +173,7 @@ fun ChartsScreen(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selectedTab == idx) LuminousAmber else MutedStarlight
+                            color = if (selectedTab == idx) MaterialTheme.colorScheme.onPrimaryContainer else MutedStarlight
                         )
                     }
                 )
@@ -208,7 +222,7 @@ fun ChartsScreen(
                                     color = MutedStarlight
                                 )
                                 Spacer(Modifier.height(6.dp))
-                                NatalWheelCanvas(chart = bundle.astrology)
+                                InteractiveNatalWheel(chart = bundle.astrology)
                             }
                         }
                     }
@@ -235,7 +249,11 @@ fun ChartsScreen(
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
                             Text(stringResource(R.string.charts_planets), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Text(
-                                text = "Birth Moon Phase: ${bundle.astrology.moonPhaseName} · Dominant Element: ${bundle.astrology.dominantElement.label}",
+                                text = stringResource(
+                                    R.string.charts_birth_moon_dominant_format,
+                                    bundle.astrology.moonPhaseName,
+                                    bundle.astrology.dominantElement.label
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
@@ -304,7 +322,12 @@ fun ChartsScreen(
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp), highlighted = true) {
                             Text(stringResource(R.string.charts_bazi_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Text(
-                                text = "Solar-Term (Tiết Khí) accurate · Day Master: ${bundle.bazi.dayMaster.name} ${bundle.bazi.dayMaster.element.label} (${bundle.bazi.dayMaster.viName})",
+                                text = stringResource(
+                                    R.string.charts_bazi_solar_daymaster_format,
+                                    bundle.bazi.dayMaster.name,
+                                    bundle.bazi.dayMaster.element.label,
+                                    bundle.bazi.dayMaster.viName
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
@@ -364,7 +387,12 @@ fun ChartsScreen(
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
                             Text(stringResource(R.string.charts_five_elements), style = MaterialTheme.typography.headlineSmall, color = IvoryInk)
                             Text(
-                                text = "Strongest: ${bundle.bazi.strongestElement.label} · Balancing Element (Dụng Thần): ${bundle.bazi.balancingElement.label} (${bundle.bazi.balancingElement.luckyColor})",
+                                text = stringResource(
+                                    R.string.charts_bazi_elements_summary_format,
+                                    bundle.bazi.strongestElement.label,
+                                    bundle.bazi.balancingElement.label,
+                                    bundle.bazi.balancingElement.luckyColor
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
@@ -394,7 +422,7 @@ fun ChartsScreen(
                             Text(stringResource(R.string.charts_tuvi_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                text = "Main Star (Chính Tinh): ${bundle.bazi.tuViMainStar}",
+                                text = stringResource(R.string.charts_tuvi_main_star_format, bundle.bazi.tuViMainStar),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = IvoryInk
                             )
@@ -408,12 +436,19 @@ fun ChartsScreen(
                             HorizontalDivider(color = BorderGoldSubtle)
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                text = "Kua Number ${bundle.bazi.kuaNumber} · ${bundle.bazi.kuaGroup}",
+                                text = stringResource(
+                                    R.string.charts_kua_summary_format,
+                                    bundle.bazi.kuaNumber,
+                                    bundle.bazi.kuaGroup
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = JadeEmerald
                             )
                             Text(
-                                text = "Favorable Desk / Room Directions: ${bundle.bazi.luckyDirections.joinToString(" · ")}",
+                                text = stringResource(
+                                    R.string.charts_kua_directions_format,
+                                    bundle.bazi.luckyDirections.joinToString(" · ")
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
@@ -445,17 +480,17 @@ fun ChartsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                NumStatCard("LIFE PATH", "${bundle.numerology.lifePath}", bundle.numerology.lifePathTitle, Modifier.weight(1.3f))
-                                NumStatCard("DESTINY", "${bundle.numerology.destinyNumber}", "Expression", Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_life_path), "${bundle.numerology.lifePath}", bundle.numerology.lifePathTitle, Modifier.weight(1.3f))
+                                NumStatCard(stringResource(R.string.charts_num_destiny), "${bundle.numerology.destinyNumber}", stringResource(R.string.charts_num_expression), Modifier.weight(1f))
                             }
                             Spacer(Modifier.height(10.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                NumStatCard("SOUL", "${bundle.numerology.soulUrge}", "Inner", Modifier.weight(1f))
-                                NumStatCard("PERSONA", "${bundle.numerology.personalityNumber}", "Outer", Modifier.weight(1f))
-                                NumStatCard("CHALDEAN", "${bundle.numerology.chaldeanCompound}/${bundle.numerology.chaldeanRoot}", "Root", Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_soul), "${bundle.numerology.soulUrge}", stringResource(R.string.charts_num_inner), Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_persona), "${bundle.numerology.personalityNumber}", stringResource(R.string.charts_num_outer), Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_chaldean), "${bundle.numerology.chaldeanCompound}/${bundle.numerology.chaldeanRoot}", stringResource(R.string.charts_num_root), Modifier.weight(1f))
                             }
                         }
                         }
@@ -470,9 +505,9 @@ fun ChartsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                NumStatCard("YEAR", "${bundle.numerology.personalYear}", "Macro Theme", Modifier.weight(1f))
-                                NumStatCard("MONTH", "${bundle.numerology.personalMonth}", "Monthly", Modifier.weight(1f))
-                                NumStatCard("DAY", "${bundle.numerology.personalDay}", "Today's Cue", Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_personal_year), "${bundle.numerology.personalYear}", stringResource(R.string.charts_num_macro_theme), Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_personal_month), "${bundle.numerology.personalMonth}", stringResource(R.string.charts_num_monthly_rhythm), Modifier.weight(1f))
+                                NumStatCard(stringResource(R.string.charts_num_personal_day), "${bundle.numerology.personalDay}", stringResource(R.string.charts_num_today_cue), Modifier.weight(1f))
                             }
                         }
                         }
@@ -480,91 +515,120 @@ fun ChartsScreen(
                 }
 
                 else -> {
-                    // Personalized 5-System Harmony Blueprint derived from the user's live chart
-                    val systems = listOf(
-                        SystemHarmonyCardModel(
-                            name = "1. Western Astrology",
-                            badge = "${bundle.astrology.sun.sign.symbol} ${bundle.astrology.sun.sign.displayName} Sun",
-                            pillarLens = "Emotional Psychology · Daily Transits · ${bundle.astrology.dominantElement.label} Dominant",
-                            liveInsight = "Your ${bundle.astrology.sun.sign.displayName} Sun, ${bundle.astrology.moon.sign.displayName} Moon, and ${bundle.astrology.rising.sign.displayName} Rising align under today's ${bundle.astrology.todayTransit.transitBody} ${bundle.astrology.todayTransit.aspectName} ${bundle.astrology.todayTransit.natalBody}."
-                        ),
-                        SystemHarmonyCardModel(
-                            name = "2. Eastern BaZi & Tử Vi",
-                            badge = "${bundle.bazi.dayMaster.hanzi} ${bundle.bazi.dayMaster.element.label}",
-                            pillarLens = "Four Pillars · Five Elements · Kua ${bundle.bazi.kuaNumber}",
-                            liveInsight = "${bundle.bazi.dayMaster.name} ${bundle.bazi.dayMaster.element.label} (${bundle.bazi.dayMaster.viName}) Day Master paired with ${bundle.bazi.tuViMainStar}. Strengthen equilibrium with ${bundle.bazi.balancingElement.label} (${bundle.bazi.balancingElement.luckyColor}) and face ${bundle.bazi.luckyDirections.firstOrNull() ?: "East"} for key work."
-                        ),
-                        SystemHarmonyCardModel(
-                            name = "3. Numerology & Biorhythm",
-                            badge = "LP ${bundle.numerology.lifePath}",
-                            pillarLens = "${bundle.numerology.lifePathTitle} · Personal Year ${bundle.numerology.personalYear} · Day ${bundle.numerology.personalDay}",
-                            liveInsight = "Today's deterministic rhythm reaches ${bundle.dailyEnergy.overallScore}/100 (${bundle.dailyEnergy.focusHeadline}), with peak clarity during ${bundle.dailyEnergy.deepWorkWindow}."
-                        ),
-                        SystemHarmonyCardModel(
-                            name = "4. Signature Graphology",
-                            badge = "Ink Studio",
-                            pillarLens = "Stroke Velocity · Baseline Slant · Feng Shui Makeover",
-                            liveInsight = "Capture your natural signature in Ink Studio to measure stroke dynamics, Big Five behavioral cues, and practice muscle-memory makeover overlays."
-                        ),
-                        SystemHarmonyCardModel(
-                            name = "5. Tarot, I Ching & Dreams",
-                            badge = "Decision Oracle",
-                            pillarLens = "3-Card Major Arcana · 64 Hexagrams · Jungian Dream Decoder",
-                            liveInsight = "Use the Oracle tab whenever facing a real-life crossroads—every reading weaves directly into your ${bundle.astrology.sun.sign.displayName} & ${bundle.bazi.dayMaster.name} ${bundle.bazi.dayMaster.element.label} blueprint."
-                        )
-                    )
+                    val peakDay = weekForecast.maxByOrNull { it.forecast.overallScore }
+                    val avgScore = weekForecast.map { it.forecast.overallScore }.average().toInt()
 
                     item {
                         StaggeredReveal(delayMillis = 0) {
+                            CosmicCalendarCard(
+                                bundle = bundle,
+                                modifier = Modifier.widthIn(max = 620.dp)
+                            )
+                        }
+                    }
+
+                    item {
+                        StaggeredReveal(delayMillis = 60) {
                             CelestialCard(modifier = Modifier.widthIn(max = 620.dp), highlighted = true) {
-                                Text(stringResource(R.string.charts_matrix_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
+                                Text(
+                                    text = stringResource(R.string.forecast_title),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = LuminousAmber
+                                )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    text = "Astral Ink weaves five timeless self-reflection traditions around ${bundle.profile.displayName}'s birth blueprint—combining local astronomical & calendrical engines with behavioral graphology and situational oracles.",
+                                    text = stringResource(R.string.forecast_desc),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = IvoryInk
                                 )
+                                Spacer(Modifier.height(10.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    NumStatCard(
+                                        label = stringResource(R.string.forecast_peak_day),
+                                        value = peakDay?.weekdayShort ?: "—",
+                                        sub = peakDay?.let { "${it.forecast.overallScore}/100" } ?: "",
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    NumStatCard(
+                                        label = stringResource(R.string.forecast_weekly_avg),
+                                        value = "$avgScore",
+                                        sub = bundle.bazi.balancingElement.luckyColor,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
                             }
                         }
                     }
 
-                    items(systems.size) { index ->
-                        val item = systems[index]
-                        CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
+                    items(weekForecast.size, key = { weekForecast[it].dateIso }) { index ->
+                        val entry = weekForecast[index]
+                        val score = entry.forecast.overallScore
+                        val isPeak = peakDay?.dateIso == entry.dateIso
+                        val scoreColor = when {
+                            score >= 80 -> JadeEmerald
+                            score >= 65 -> LuminousAmber
+                            else -> AstralViolet
+                        }
+                        CelestialCard(
+                            modifier = Modifier
+                                .widthIn(max = 620.dp)
+                                .testTag("forecast_day_${entry.dayOffset}"),
+                            highlighted = isPeak
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = item.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = IvoryInk,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (entry.dayOffset == 0) {
+                                            "${stringResource(R.string.nav_today)} · ${entry.weekdayShort} (${entry.dateIso})"
+                                        } else {
+                                            "${entry.weekdayShort} · ${entry.dateIso}"
+                                        },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = if (isPeak) LuminousAmber else IvoryInk
+                                    )
+                                    Text(
+                                        text = "${entry.forecast.todayBaZiPillar.title} (${entry.forecast.todayBaZiPillar.stem.element.label}) · ${stringResource(R.string.forecast_day_num, entry.forecast.personalDayNumber)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = ChampagneGold
+                                    )
+                                }
                                 Surface(
-                                    color = ChampagneGold.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(8.dp)
+                                    color = scoreColor.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, scoreColor.copy(alpha = 0.45f))
                                 ) {
                                     Text(
-                                        text = item.badge,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = LuminousAmber,
+                                        text = "$score/100",
+                                        style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        color = scoreColor,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
                             }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = item.pillarLens,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = JadeEmerald
+                            Spacer(Modifier.height(8.dp))
+                            MetricProgressBar(
+                                label = stringResource(R.string.today_energy_label),
+                                score = score,
+                                barColor = scoreColor
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = item.liveInsight,
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = entry.forecast.deepWorkWindow,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = JadeEmerald
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = entry.forecast.negotiationAdvice,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
                         }
@@ -620,15 +684,10 @@ private fun NumStatCard(
             modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight, maxLines = 1)
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "lnum"),
-                color = LuminousAmber,
-                maxLines = 1
-            )
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = IvoryInk.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(value, style = MaterialTheme.typography.headlineLarge, color = LuminousAmber)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = IvoryInk.copy(alpha = 0.8f), maxLines = 1)
         }
     }
 }

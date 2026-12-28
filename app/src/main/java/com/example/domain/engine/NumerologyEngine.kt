@@ -31,6 +31,13 @@ data class DailyEnergyForecast(
     val personalDayNumber: Int
 )
 
+data class ForecastDayEntry(
+    val dayOffset: Int,
+    val dateIso: String,
+    val weekdayShort: String,
+    val forecast: DailyEnergyForecast
+)
+
 object NumerologyEngine {
 
     private val pythagoreanMap = mapOf(
@@ -202,6 +209,50 @@ object NumerologyEngine {
             todayBaZiPillar = todayPillar,
             personalDayNumber = numerology.personalDay
         )
+    }
+
+    fun calculateSevenDayForecast(
+        birthYear: Int,
+        birthMonth: Int,
+        birthDay: Int,
+        astrology: WesternAstrologyChart,
+        bazi: BaZiChart,
+        numerology: NumerologyProfile,
+        startCalendar: Calendar = Calendar.getInstance()
+    ): List<ForecastDayEntry> {
+        val weekdayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+        return (0 until 7).map { offset ->
+            val dayCal = (startCalendar.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, offset)
+            }
+            val year = dayCal.get(Calendar.YEAR)
+            val month = dayCal.get(Calendar.MONTH) + 1
+            val day = dayCal.get(Calendar.DAY_OF_MONTH)
+            val personalYear = reduce(birthMonth + birthDay + reduce(year, false), false)
+            val personalMonth = reduce(personalYear + month, false)
+            val personalDay = reduce(personalMonth + day, false)
+            val dayNumerology = numerology.copy(
+                personalYear = personalYear,
+                personalMonth = personalMonth,
+                personalDay = personalDay
+            )
+            val forecast = calculateDailyEnergy(
+                birthYear = birthYear,
+                birthMonth = birthMonth,
+                birthDay = birthDay,
+                astrology = astrology,
+                bazi = bazi,
+                numerology = dayNumerology,
+                today = dayCal
+            )
+            val dateIso = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month, day)
+            ForecastDayEntry(
+                dayOffset = offset,
+                dateIso = dateIso,
+                weekdayShort = weekdayFormat.format(dayCal.time),
+                forecast = forecast
+            )
+        }
     }
 
     fun lifePathCompatibility(lpA: Int, lpB: Int): Int {

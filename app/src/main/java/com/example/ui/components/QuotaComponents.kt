@@ -53,10 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiLanguage
@@ -133,7 +130,7 @@ fun QuotaStatusPill(
         ) {
             Icon(
                 imageVector = if (quota.byokActive) Icons.Rounded.Key else if (quota.ecoLiteMode) Icons.Rounded.Eco else Icons.Rounded.Bolt,
-                contentDescription = "AI quota status",
+                contentDescription = stringResource(R.string.cd_ai_quota_status),
                 tint = tint,
                 modifier = Modifier.size(14.dp)
             )
@@ -267,18 +264,16 @@ fun SmartQuotaRecoveryDialog(
                     }
                 }
 
-                // Option 2: Retry with Eco Lite AI (only when rate-limited or credits remain so it never loops on 0 credits)
-                if (recovery.isRateLimited || quota.remaining > 0) {
-                    OutlinedButton(
-                        onClick = { recovery.onRetryEcoLite() },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.7f)),
-                        modifier = Modifier.fillMaxWidth().testTag("recovery_eco_lite_button")
-                    ) {
-                        Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
-                    }
+                // Option 2: Retry with Eco Lite AI
+                OutlinedButton(
+                    onClick = { recovery.onRetryEcoLite() },
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.7f)),
+                    modifier = Modifier.fillMaxWidth().testTag("recovery_eco_lite_button")
+                ) {
+                    Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
                 }
 
                 // Option 3: Zero-Quota Local Reflex Fallback (0 cloud credits)
@@ -323,20 +318,14 @@ fun AiPlanAndByokDialog(
     selectedLanguage: AiLanguage,
     byokVerifyStatus: String?,
     byokVerifying: Boolean,
-    onSelectLanguage: (AiLanguage) -> Unit,
+    onOpenLanguagePicker: () -> Unit,
     onToggleEcoLite: (Boolean) -> Unit,
     onClaimGrace: () -> Unit,
     onVerifyByokKey: (String?) -> Unit,
     onSaveByokKey: (String?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val byokFieldState = rememberTextFieldState()
-    val byokInput = byokFieldState.text.toString()
-    LaunchedEffect(byokInput) {
-        if (byokInput.length > 120) {
-            byokFieldState.edit { replace(120, length, "") }
-        }
-    }
+    var byokInput by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -415,29 +404,18 @@ fun AiPlanAndByokDialog(
                         Icon(Icons.Rounded.Translate, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.plan_language), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    OutlinedButton(
+                        onClick = onOpenLanguagePicker,
+                        border = BorderStroke(1.dp, BorderGoldSubtle),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("plan_open_language_picker_button")
                     ) {
-                        AiLanguage.entries.forEach { lang ->
-                            FilterChip(
-                                selected = selectedLanguage == lang,
-                                onClick = { onSelectLanguage(lang) },
-                                label = {
-                                    Text(
-                                        text = "${lang.shortLabel} · ${lang.displayLabel}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = ChampagneGold.copy(alpha = 0.24f),
-                                    selectedLabelColor = LuminousAmber
-                                ),
-                                modifier = Modifier.testTag("ai_lang_${lang.code.lowercase()}")
-                            )
-                        }
+                        Text(
+                            text = "${selectedLanguage.shortLabel} · ${selectedLanguage.displayLabel}",
+                            color = LuminousAmber,
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
 
@@ -452,9 +430,12 @@ fun AiPlanAndByokDialog(
                     )
                 }
 
-                OutlinedSecureTextField(
-                    state = byokFieldState,
+                OutlinedTextField(
+                    value = byokInput,
+                    onValueChange = { if (it.length <= 120) byokInput = it },
                     label = { Text(stringResource(R.string.plan_byok_label)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("byok_key_input")
                 )
 
@@ -496,7 +477,7 @@ fun AiPlanAndByokDialog(
                         onClick = {
                             if (byokInput.isNotBlank()) {
                                 onSaveByokKey(byokInput.trim())
-                                byokFieldState.clearText()
+                                byokInput = ""
                             }
                         },
                         enabled = byokInput.isNotBlank(),
@@ -510,7 +491,7 @@ fun AiPlanAndByokDialog(
                 if (quota.byokActive) {
                     OutlinedButton(
                         onClick = {
-                            byokFieldState.clearText()
+                            byokInput = ""
                             onSaveByokKey(null)
                         },
                         modifier = Modifier.fillMaxWidth().testTag("clear_byok_key_button")

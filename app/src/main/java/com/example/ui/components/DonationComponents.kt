@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -39,13 +38,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
@@ -62,9 +61,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -127,70 +126,57 @@ fun HeaderSupportAction(
     )
 
     if (isActiveSupporter) {
-        Box(
+        Surface(
+            color = JadeEmerald.copy(alpha = 0.18f),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.65f)),
             modifier = modifier
-                .defaultMinSize(minHeight = 48.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick)
-                .testTag("active_supporter_badge"),
-            contentAlignment = Alignment.Center
+                .testTag("active_supporter_badge")
         ) {
-            Surface(
-                color = JadeEmerald.copy(alpha = 0.18f),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.65f))
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Verified,
-                        contentDescription = stringResource(R.string.support_active_badge),
-                        tint = JadeEmerald,
-                        modifier = Modifier
-                            .size(14.dp)
-                            .scale(heartScale)
-                    )
-                    Text(
-                        text = stringResource(R.string.support_active_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = IvoryInk,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Rounded.Verified,
+                    contentDescription = stringResource(R.string.support_active_badge),
+                    tint = JadeEmerald,
+                    modifier = Modifier
+                        .size(15.dp)
+                        .scale(heartScale)
+                )
+                Text(
+                    text = stringResource(R.string.support_active_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = IvoryInk,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     } else {
-        Box(
+        Surface(
+            color = DeepCelestial.copy(alpha = 0.88f),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, RoseQuartz.copy(alpha = 0.55f)),
             modifier = modifier
-                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .size(48.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick)
-                .testTag("header_support_button"),
-            contentAlignment = Alignment.Center
+                .testTag("header_support_button")
         ) {
-            Surface(
-                color = DeepCelestial.copy(alpha = 0.88f),
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, RoseQuartz.copy(alpha = 0.55f))
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Coffee,
-                        contentDescription = stringResource(R.string.support_dev_title),
-                        tint = RoseQuartz,
-                        modifier = Modifier
-                            .size(15.dp)
-                            .scale(heartScale)
-                    )
-                }
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.Coffee,
+                    contentDescription = stringResource(R.string.support_dev_title),
+                    tint = RoseQuartz,
+                    modifier = Modifier
+                        .size(19.dp)
+                        .scale(heartScale)
+                )
             }
         }
     }
@@ -469,7 +455,6 @@ fun SettingsSupportDevelopmentCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -482,12 +467,9 @@ fun SettingsSupportDevelopmentCard(
                 Text(
                     text = stringResource(R.string.support_dev_title),
                     style = MaterialTheme.typography.titleMedium,
-                    color = LuminousAmber,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = LuminousAmber
                 )
             }
-            Spacer(Modifier.width(8.dp))
             Surface(
                 color = if (isActiveSupporter) JadeEmerald.copy(alpha = 0.18f) else DeepCelestial,
                 shape = RoundedCornerShape(10.dp),
@@ -497,24 +479,21 @@ fun SettingsSupportDevelopmentCard(
                 )
             ) {
                 Text(
-                    text = if (isActiveSupporter) stringResource(R.string.support_active_badge) else "100% Ad-Free",
+                    text = if (isActiveSupporter) stringResource(R.string.support_active_badge) else stringResource(R.string.support_banner_title),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isActiveSupporter) JadeEmerald else ChampagneGold,
-                    maxLines = 1,
-                    softWrap = false,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
         }
 
         Spacer(Modifier.height(6.dp))
-        val descText = when {
-            isActiveSupporter -> stringResource(R.string.support_dev_thanks)
-            DonationConfig.isPayPalConfigured || DonationConfig.isKofiConfigured -> stringResource(R.string.support_dev_desc)
-            else -> "100% ad-free & privacy-first. Support independent development via Google Play."
-        }
         Text(
-            text = descText,
+            text = if (isActiveSupporter) {
+                stringResource(R.string.support_dev_thanks)
+            } else {
+                stringResource(R.string.support_dev_desc)
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MutedStarlight
         )
@@ -563,7 +542,7 @@ fun DonationAutoPromptDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Coffee,
-                        contentDescription = "Support Astral Ink",
+                        contentDescription = stringResource(R.string.support_dialog_title),
                         tint = RoseQuartz,
                         modifier = Modifier.padding(8.dp).size(22.dp)
                     )
@@ -643,7 +622,6 @@ fun DonationDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val methods = remember { DonationConfig.availableMethods }
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedPreset by remember { mutableStateOf(PayPalPreset.FIVE) }
     var customAmountStr by remember { mutableStateOf("") }
@@ -656,19 +634,15 @@ fun DonationDialog(
     val kofiUrl = remember { DonationConfig.buildKofiUrl() }
 
     val qrBitmap = remember(paypalUrl) {
-        if (paypalUrl.isBlank()) {
-            null
-        } else {
-            runCatching {
-                QrCodeGenerator.renderQrBitmap(
-                    content = paypalUrl,
-                    targetPixels = 480,
-                    quietZoneModules = 4,
-                    darkColor = AndroidColor.parseColor("#0B1021"),
-                    lightColor = AndroidColor.WHITE
-                ).asImageBitmap()
-            }.getOrNull()
-        }
+        runCatching {
+            QrCodeGenerator.renderQrBitmap(
+                content = paypalUrl,
+                targetPixels = 480,
+                quietZoneModules = 4,
+                darkColor = AndroidColor.parseColor("#0B1021"),
+                lightColor = AndroidColor.WHITE
+            ).asImageBitmap()
+        }.getOrNull()
     }
 
     AlertDialog(
@@ -736,59 +710,56 @@ fun DonationDialog(
                     }
                 }
 
-                if (methods.size > 1) {
-                    PrimaryTabRow(
-                        selectedTabIndex = selectedTab.coerceIn(0, methods.lastIndex),
-                        containerColor = ObsidianNight,
-                        contentColor = ChampagneGold
-                    ) {
-                        methods.forEachIndexed { idx, method ->
-                            Tab(
-                                selected = selectedTab == idx,
-                                onClick = {
-                                    selectedTab = idx
-                                    localFeedback = null
-                                    onLogEvent(AppEventType.DONATION_METHOD_SELECTED, method.key)
-                                },
-                                modifier = Modifier.testTag("donation_tab_${method.key}"),
-                                text = {
-                                    Text(
-                                        text = when (method) {
-                                            DonationMethod.PAYPAL -> "PayPal QR"
-                                            DonationMethod.KOFI -> "Ko-fi"
-                                            DonationMethod.GOOGLE_PLAY -> "Play Store"
-                                        },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (selectedTab == idx) LuminousAmber else MutedStarlight,
-                                        maxLines = 1
-                                    )
-                                }
-                            )
-                        }
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = ObsidianNight,
+                    contentColor = ChampagneGold
+                ) {
+                    DonationMethod.entries.forEachIndexed { idx, method ->
+                        Tab(
+                            selected = selectedTab == idx,
+                            onClick = {
+                                selectedTab = idx
+                                localFeedback = null
+                                onLogEvent(AppEventType.DONATION_METHOD_SELECTED, method.key)
+                            },
+                            modifier = Modifier.testTag("donation_tab_${method.key}"),
+                            text = {
+                                Text(
+                                    text = when (method) {
+                                        DonationMethod.PAYPAL -> stringResource(R.string.support_tab_paypal_qr)
+                                        DonationMethod.KOFI -> "Ko-fi"
+                                        DonationMethod.GOOGLE_PLAY -> stringResource(R.string.support_tab_play)
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selectedTab == idx) LuminousAmber else MutedStarlight,
+                                    maxLines = 1
+                                )
+                            }
+                        )
                     }
                 }
 
-                val activeMethod = methods[selectedTab.coerceIn(0, methods.lastIndex)]
                 AnimatedContent(
-                    targetState = activeMethod,
+                    targetState = selectedTab,
                     transitionSpec = {
-                        val dir = if (methods.indexOf(targetState) > methods.indexOf(initialState)) 1 else -1
+                        val dir = if (targetState > initialState) 1 else -1
                         (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
                             slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { it / 8 * dir }) togetherWith
                             (fadeOut(tween(160)) +
                                 slideOutHorizontally(tween(160)) { -it / 8 * dir })
                     },
                     label = "donation_channel_transition"
-                ) { currentMethod ->
+                ) { activeTab ->
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        when (currentMethod) {
-                    DonationMethod.PAYPAL -> {
+                        when (activeTab) {
+                    0 -> {
                         // PayPal & Live QR Code Channel
                         Text(
-                            text = "Select a coffee preset to update the live PayPal QR code & deep link:",
+                            text = stringResource(R.string.support_paypal_preset_prompt),
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStarlight
                         )
@@ -819,8 +790,8 @@ fun DonationDialog(
                             OutlinedTextField(
                                 value = customAmountStr,
                                 onValueChange = { if (it.length <= 3) customAmountStr = it.filter(Char::isDigit) },
-                                label = { Text("Optional USD amount (leave blank for any)") },
-                                placeholder = { Text("e.g. 15") },
+                                label = { Text(stringResource(R.string.support_paypal_amount_label)) },
+                                placeholder = { Text(stringResource(R.string.support_paypal_amount_hint)) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier
@@ -863,7 +834,7 @@ fun DonationDialog(
                                     ) {
                                         Image(
                                             bitmap = qrBitmap,
-                                            contentDescription = "Live PayPal donation QR code for $paypalUrl",
+                                            contentDescription = stringResource(R.string.cd_paypal_qr),
                                             filterQuality = FilterQuality.None,
                                             modifier = Modifier
                                                 .size(178.dp)
@@ -897,12 +868,14 @@ fun DonationDialog(
                                         IconButton(
                                             onClick = {
                                                 val copied = DonationLauncher.copyToClipboard(context, "PayPal Link", paypalUrl)
-                                                localFeedback = if (copied) "PayPal link copied!" else "Could not copy link."
+                                                localFeedback = context.getString(
+                                                    if (copied) R.string.support_msg_link_copied else R.string.support_msg_unable_copy
+                                                )
                                                 onLogEvent(AppEventType.DONATION_LINK_LAUNCHED, "paypal_copy")
                                             },
                                             modifier = Modifier.size(48.dp).testTag("paypal_copy_button")
                                         ) {
-                                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy PayPal link", tint = ChampagneGold, modifier = Modifier.size(17.dp))
+                                            Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.support_copy_link_cd), tint = ChampagneGold, modifier = Modifier.size(17.dp))
                                         }
                                         IconButton(
                                             onClick = {
@@ -912,7 +885,7 @@ fun DonationDialog(
                                             },
                                             modifier = Modifier.size(48.dp).testTag("paypal_share_button")
                                         ) {
-                                            Icon(Icons.Rounded.Share, contentDescription = "Share PayPal link", tint = RoseQuartz, modifier = Modifier.size(17.dp))
+                                            Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.cd_share_support_link), tint = RoseQuartz, modifier = Modifier.size(17.dp))
                                         }
                                     }
                                 }
@@ -939,7 +912,7 @@ fun DonationDialog(
                                         .heightIn(min = 48.dp)
                                         .testTag("paypal_open_button")
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(R.string.support_paypal_open, selectedPreset.label),
@@ -950,7 +923,7 @@ fun DonationDialog(
                         }
                     }
 
-                    DonationMethod.KOFI -> {
+                    1 -> {
                         // Ko-fi Web Platform Channel
                         Surface(
                             color = ObsidianNight.copy(alpha = 0.72f),
@@ -967,10 +940,10 @@ fun DonationDialog(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(Icons.Rounded.Coffee, null, tint = RoseQuartz, modifier = Modifier.size(20.dp))
-                                    Text("Ko-fi Indie Tip Jar", style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
+                                    Text(stringResource(R.string.support_kofi_title), style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
                                 }
                                 Text(
-                                    text = "Familiar tip jar for open-source & independent mobile supporters. Opens directly in your browser (with automatic clipboard backup if no browser is present).",
+                                    text = stringResource(R.string.support_kofi_desc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedStarlight
                                 )
@@ -993,12 +966,14 @@ fun DonationDialog(
                                         IconButton(
                                             onClick = {
                                                 val ok = DonationLauncher.copyToClipboard(context, "Ko-fi Link", kofiUrl)
-                                                localFeedback = if (ok) "Ko-fi link copied!" else "Unable to copy Ko-fi link."
+                                                localFeedback = context.getString(
+                                                    if (ok) R.string.support_msg_link_copied else R.string.support_msg_unable_copy
+                                                )
                                                 onLogEvent(AppEventType.DONATION_LINK_LAUNCHED, "kofi_copy")
                                             },
                                             modifier = Modifier.size(48.dp).testTag("kofi_copy_button")
                                         ) {
-                                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy Ko-fi URL", tint = ChampagneGold, modifier = Modifier.size(17.dp))
+                                            Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.support_copy_link_cd), tint = ChampagneGold, modifier = Modifier.size(17.dp))
                                         }
                                     }
                                 }
@@ -1021,7 +996,7 @@ fun DonationDialog(
                                         .heightIn(min = 48.dp)
                                         .testTag("kofi_open_button")
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.support_kofi_open), fontWeight = FontWeight.Bold)
                                 }
@@ -1029,7 +1004,7 @@ fun DonationDialog(
                         }
                     }
 
-                    DonationMethod.GOOGLE_PLAY -> {
+                    else -> {
                         // Activity-Safe Google Play Support & Active Supporter Verification
                         Surface(
                             color = ObsidianNight.copy(alpha = 0.72f),
@@ -1046,10 +1021,10 @@ fun DonationDialog(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Icon(Icons.Rounded.Shop, null, tint = JadeEmerald, modifier = Modifier.size(20.dp))
-                                    Text("Google Play Store Support", style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
+                                    Text(stringResource(R.string.support_play_title), style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
                                 }
                                 Text(
-                                    text = "Opens Astral Ink directly on Google Play to leave a review or support independent ad-free development.",
+                                    text = stringResource(R.string.support_play_desc),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MutedStarlight
                                 )
@@ -1067,7 +1042,7 @@ fun DonationDialog(
                                         .heightIn(min = 48.dp)
                                         .testTag("play_store_support_button")
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
+                                    Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.support_play_open), fontWeight = FontWeight.Bold)
                                 }
@@ -1096,7 +1071,7 @@ fun DonationDialog(
                     ) {
                         Icon(Icons.Rounded.Shield, null, tint = JadeEmerald, modifier = Modifier.size(16.dp))
                         Text(
-                            text = "Completed a tip or Play review? Unlock your Active Supporter badge & silence all reminders:",
+                            text = stringResource(R.string.support_unlock_prompt),
                             style = MaterialTheme.typography.labelSmall,
                             color = MutedStarlight,
                             modifier = Modifier.weight(1f)
@@ -1104,9 +1079,10 @@ fun DonationDialog(
                     }
                     OutlinedButton(
                         onClick = {
-                            val channelLabel = DonationMethod.entries.getOrNull(selectedTab)?.displayName ?: "Community"
+                            val channelLabel = DonationMethod.entries.getOrNull(selectedTab)?.displayName
+                                ?: context.getString(R.string.support_channel_community)
                             onSupporterActivated(channelLabel)
-                            localFeedback = "Active Supporter badge unlocked! Thank you."
+                            localFeedback = context.getString(R.string.support_unlock_feedback)
                         },
                         border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.65f)),
                         modifier = Modifier

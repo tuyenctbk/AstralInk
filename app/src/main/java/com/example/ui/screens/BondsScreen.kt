@@ -22,20 +22,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,21 +55,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.ai.QuotaSnapshot
 import com.example.data.model.CompatibilityRecord
 import com.example.domain.engine.BondType
 import com.example.domain.engine.MultiLayerCompatibility
 import com.example.domain.share.ShareCardRenderer
 import com.example.ui.components.AiResponseCard
+import com.example.ui.components.BirthDatePickerDialog
 import com.example.ui.components.CelestialCard
 import com.example.ui.components.MetricProgressBar
 import com.example.ui.components.PostOperationSupportCard
-import com.example.ui.components.QuotaStatusPill
 import com.example.ui.components.ScoreRingGauge
-import com.example.ui.components.SettingsSupportDevelopmentCard
 import com.example.ui.components.StaggeredReveal
 import com.example.ui.components.maxDaysInMonth
 import com.example.ui.theme.AstralViolet
@@ -88,43 +85,54 @@ import com.example.ui.viewmodel.DataUiState
 @Composable
 fun BondsScreen(
     userName: String,
-    userEmail: String?,
-    isGuestMode: Boolean = false,
-    quota: QuotaSnapshot,
     activeBond: MultiLayerCompatibility?,
     bondAiState: AiStreamState,
     historyState: DataUiState<List<CompatibilityRecord>>,
     onEvaluateBond: (String, Int, Int, Int, BondType, Boolean) -> Unit,
-    onEvaluateBondLocal: (String, Int, Int, Int, BondType) -> Unit = { _, _, _, _, _ -> },
     onLoadSavedBond: (CompatibilityRecord) -> Unit,
     onDeleteSavedBond: (String) -> Unit,
-    onOpenAiPlan: () -> Unit,
-    onEditProfile: () -> Unit,
-    onPinDailyWidget: () -> Unit = {},
-    onSignInWithGoogle: () -> Unit = {},
-    onSignOut: () -> Unit,
     onFlagAi: (reason: String, excerpt: String) -> Unit,
-    onOpenEngagementInspector: () -> Unit = {},
     onCardShared: () -> Unit = {},
-    isActiveSupporter: Boolean = false,
-    supporterChannel: String = "",
     showPostOpSupportCard: Boolean = false,
     onOpenDonationDialog: () -> Unit = {},
     onDismissPostOpSupport: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var partnerName by rememberSaveable { mutableStateOf("") }
-    var yearStr by rememberSaveable { mutableStateOf("") }
-    var monthStr by rememberSaveable { mutableStateOf("") }
-    var dayStr by rememberSaveable { mutableStateOf("") }
+    val defaultCal = remember {
+        java.util.Calendar.getInstance().apply { add(java.util.Calendar.YEAR, -30) }
+    }
+    var yearStr by rememberSaveable { mutableStateOf(defaultCal.get(java.util.Calendar.YEAR).toString()) }
+    var monthStr by rememberSaveable { mutableStateOf((defaultCal.get(java.util.Calendar.MONTH) + 1).toString()) }
+    var dayStr by rememberSaveable { mutableStateOf(defaultCal.get(java.util.Calendar.DAY_OF_MONTH).toString()) }
     var selectedBondName by rememberSaveable { mutableStateOf(BondType.ROMANTIC.name) }
     var validationError by rememberSaveable { mutableStateOf<String?>(null) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
+    var bondSearchQuery by rememberSaveable { mutableStateOf("") }
+    var bondFilterType by rememberSaveable { mutableStateOf("ALL") }
+    var sortByHighestScore by rememberSaveable { mutableStateOf(false) }
     val selectedBond = BondType.entries.firstOrNull { it.name == selectedBondName } ?: BondType.ROMANTIC
+
+    fun validateAndRun(requestAi: Boolean) {
+        val y = yearStr.toIntOrNull()
+        val m = monthStr.toIntOrNull()
+        val d = dayStr.toIntOrNull()
+        when {
+            partnerName.isBlank() -> validationError = context.getString(R.string.err_enter_name)
+            y == null || y !in 1900..2100 -> validationError = context.getString(R.string.err_invalid_year)
+            m == null || m !in 1..12 -> validationError = context.getString(R.string.err_invalid_month)
+            d == null || d !in 1..maxDaysInMonth(y, m) -> validationError = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
+            else -> {
+                validationError = null
+                onEvaluateBond(partnerName.trim(), y, m, d, selectedBond, requestAi)
+            }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianNight),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -152,12 +160,27 @@ fun BondsScreen(
                     modifier = Modifier.fillMaxWidth().testTag("bond_partner_name_input")
                 )
                 Spacer(Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = { showDatePicker = true },
+                    border = BorderStroke(1.dp, BorderGoldSubtle),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("bond_pick_date_button")
+                ) {
+                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.action_pick_birth_date),
+                        color = LuminousAmber
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = yearStr,
                         onValueChange = { if (it.length <= 4) yearStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_year)) },
-                        placeholder = { Text("YYYY") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1.3f).testTag("bond_year_input")
@@ -166,7 +189,6 @@ fun BondsScreen(
                         value = monthStr,
                         onValueChange = { if (it.length <= 2) monthStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_month)) },
-                        placeholder = { Text("MM") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bond_month_input")
@@ -175,7 +197,6 @@ fun BondsScreen(
                         value = dayStr,
                         onValueChange = { if (it.length <= 2) dayStr = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.label_day)) },
-                        placeholder = { Text("DD") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f).testTag("bond_day_input")
@@ -203,24 +224,8 @@ fun BondsScreen(
                     Text(validationError!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
                 Spacer(Modifier.height(12.dp))
-                val isBondBusy = bondAiState is AiStreamState.Loading || bondAiState is AiStreamState.Streaming
                 Button(
-                    onClick = {
-                        val y = yearStr.toIntOrNull()
-                        val m = monthStr.toIntOrNull()
-                        val d = dayStr.toIntOrNull()
-                        when {
-                            partnerName.isBlank() -> validationError = context.getString(R.string.err_enter_name)
-                            y == null || y !in 1900..2100 -> validationError = context.getString(R.string.err_invalid_year)
-                            m == null || m !in 1..12 -> validationError = context.getString(R.string.err_invalid_month)
-                            d == null || d !in 1..maxDaysInMonth(y, m) -> validationError = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
-                            else -> {
-                                validationError = null
-                                onEvaluateBond(partnerName.trim(), y, m, d, selectedBond, true)
-                            }
-                        }
-                    },
-                    enabled = !isBondBusy,
+                    onClick = { validateAndRun(requestAi = true) },
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ChampagneGold,
@@ -234,6 +239,20 @@ fun BondsScreen(
                     Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.bonds_evaluate), fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = { validateAndRun(requestAi = false) },
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("preview_bond_offline_button")
+                ) {
+                    Icon(Icons.Rounded.Bolt, contentDescription = null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.bonds_offline_preview), color = JadeEmerald, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -303,22 +322,16 @@ fun BondsScreen(
             }
 
             item {
-                Column(modifier = Modifier.widthIn(max = 620.dp)) {
+                Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
                     AiResponseCard(
                         title = stringResource(R.string.bonds_playbook_title),
                         state = bondAiState,
                         featureSource = "COMPATIBILITY",
                         onRetry = {
-                            val y = (yearStr.toIntOrNull() ?: activeBond.partnerBirthYear).coerceIn(1900, 2100)
-                            val m = (monthStr.toIntOrNull() ?: activeBond.partnerBirthMonth).coerceIn(1, 12)
-                            val d = (dayStr.toIntOrNull() ?: activeBond.partnerBirthDay).coerceIn(1, maxDaysInMonth(y, m))
+                            val y = (yearStr.toIntOrNull() ?: 1994).coerceIn(1900, 2100)
+                            val m = (monthStr.toIntOrNull() ?: 5).coerceIn(1, 12)
+                            val d = (dayStr.toIntOrNull() ?: 18).coerceIn(1, maxDaysInMonth(y, m))
                             onEvaluateBond(partnerName.trim().ifBlank { activeBond.partnerName }, y, m, d, selectedBond, true)
-                        },
-                        onUseLocalReflex = {
-                            val y = (yearStr.toIntOrNull() ?: activeBond.partnerBirthYear).coerceIn(1900, 2100)
-                            val m = (monthStr.toIntOrNull() ?: activeBond.partnerBirthMonth).coerceIn(1, 12)
-                            val d = (dayStr.toIntOrNull() ?: activeBond.partnerBirthDay).coerceIn(1, maxDaysInMonth(y, m))
-                            onEvaluateBondLocal(partnerName.trim().ifBlank { activeBond.partnerName }, y, m, d, selectedBond)
                         },
                         onFlagContent = onFlagAi,
                         onShare = { text ->
@@ -363,9 +376,110 @@ fun BondsScreen(
                                 )
                             }
                         } else {
+                            val allBonds = historyState.data
+                            val trimmedQuery = bondSearchQuery.trim()
+                            val filteredBonds = allBonds.filter { bond ->
+                                val matchesType = bondFilterType == "ALL" || bond.bondType.equals(bondFilterType, ignoreCase = true)
+                                val matchesQuery = trimmedQuery.isEmpty() ||
+                                    bond.partnerName.contains(trimmedQuery, ignoreCase = true) ||
+                                    bond.resonanceTitle.contains(trimmedQuery, ignoreCase = true)
+                                matchesType && matchesQuery
+                            }.let { list ->
+                                if (sortByHighestScore) list.sortedByDescending { it.overallScore } else list
+                            }
+
+                            OutlinedTextField(
+                                value = bondSearchQuery,
+                                onValueChange = { bondSearchQuery = it },
+                                singleLine = true,
+                                placeholder = { Text(stringResource(R.string.bonds_search_hint)) },
+                                leadingIcon = {
+                                    Icon(Icons.Rounded.Search, contentDescription = null, tint = ChampagneGold)
+                                },
+                                trailingIcon = {
+                                    if (bondSearchQuery.isNotEmpty()) {
+                                        IconButton(
+                                            onClick = { bondSearchQuery = "" },
+                                            modifier = Modifier.testTag("bonds_search_clear")
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = stringResource(R.string.action_clear),
+                                                tint = MutedStarlight
+                                            )
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("bonds_search_input")
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                val filterOptions = listOf("ALL" to stringResource(R.string.oracle_journal_filter_all)) +
+                                    BondType.entries.map { it.name to it.name.lowercase().replaceFirstChar(Char::uppercase) }
+                                filterOptions.forEach { (code, label) ->
+                                    val count = if (code == "ALL") allBonds.size else allBonds.count { it.bondType.equals(code, ignoreCase = true) }
+                                    FilterChip(
+                                        selected = bondFilterType == code,
+                                        onClick = { bondFilterType = code },
+                                        label = {
+                                            Text(
+                                                text = if (count > 0) "$label ($count)" else label,
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = ChampagneGold.copy(alpha = 0.22f),
+                                            selectedLabelColor = LuminousAmber
+                                        ),
+                                        modifier = Modifier.testTag("bonds_filter_${code.lowercase()}")
+                                    )
+                                }
+                                FilterChip(
+                                    selected = sortByHighestScore,
+                                    onClick = { sortByHighestScore = !sortByHighestScore },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.SwapVert,
+                                            contentDescription = null,
+                                            tint = if (sortByHighestScore) LuminousAmber else ChampagneGold,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = stringResource(
+                                                if (sortByHighestScore) R.string.bonds_sort_score else R.string.bonds_sort_recent
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = JadeEmerald.copy(alpha = 0.20f),
+                                        selectedLabelColor = JadeEmerald
+                                    ),
+                                    modifier = Modifier.testTag("bonds_sort_toggle")
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
+
+                            if (filteredBonds.isEmpty()) {
+                                CelestialCard {
+                                    Text(
+                                        text = stringResource(R.string.bonds_no_match),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MutedStarlight
+                                    )
+                                }
+                            } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                historyState.data.take(8).forEachIndexed { idx, bond ->
-                                    StaggeredReveal(delayMillis = idx * 45) {
+                                filteredBonds.take(12).forEachIndexed { idx, bond ->
+                                    StaggeredReveal(delayMillis = idx * 40) {
                                         CelestialCard(
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(20.dp))
@@ -421,149 +535,27 @@ fun BondsScreen(
                                     }
                                 }
                             }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Account, AI Usage Plan, BYOK & Compliance Card
-        item {
-            CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Shield, null, tint = ChampagneGold, modifier = Modifier.size(18.dp))
-                        Text(stringResource(R.string.settings_account_title), style = MaterialTheme.typography.titleMedium, color = LuminousAmber)
-                    }
-                    QuotaStatusPill(quota = quota, onClick = onOpenAiPlan)
-                }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = if (isGuestMode) {
-                        stringResource(R.string.settings_guest_mode)
-                    } else {
-                        stringResource(R.string.settings_signed_in, userEmail ?: userName)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = IvoryInk
-                )
-                if (isGuestMode) {
-                    Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = onSignInWithGoogle,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ChampagneGold,
-                            contentColor = ObsidianNight
-                        ),
-                        modifier = Modifier.fillMaxWidth().testTag("settings_google_sign_in_button")
-                    ) {
-                        Text(stringResource(R.string.sign_in_with_google), fontWeight = FontWeight.Bold)
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "${quota.valueReceiptSummary()} · ${quota.resetCountdownLabel()}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = JadeEmerald
-                )
-                Spacer(Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = onOpenAiPlan,
-                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.6f)),
-                    modifier = Modifier.fillMaxWidth().testTag("account_open_ai_plan_button")
-                ) {
-                    Icon(Icons.Rounded.AutoAwesome, null, tint = ChampagneGold, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.settings_manage_ai), color = LuminousAmber)
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = onOpenEngagementInspector,
-                    border = BorderStroke(1.dp, BorderGoldSubtle),
-                    modifier = Modifier.fillMaxWidth().testTag("open_engagement_inspector_button")
-                ) {
-                    Icon(Icons.Rounded.Analytics, null, tint = JadeEmerald, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.settings_engagement), color = IvoryInk)
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(R.string.ai_privacy_notice),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedStarlight
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.disclaimer_short),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MutedStarlight
-                )
-                Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.6f))
-                Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = onPinDailyWidget,
-                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("pin_daily_energy_widget_button")
-                ) {
-                    Icon(Icons.Rounded.Widgets, null, tint = ChampagneGold, modifier = Modifier.size(17.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_add_widget), color = LuminousAmber)
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onEditProfile,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f).testTag("account_edit_profile_button")
-                    ) {
-                        Icon(Icons.Rounded.Edit, null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            text = stringResource(R.string.settings_edit_chart),
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = onSignOut,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                        modifier = Modifier.weight(1f).testTag("sign_out_button")
-                    ) {
-                        Icon(Icons.AutoMirrored.Rounded.Logout, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(
-                            text = stringResource(if (isGuestMode) R.string.exit_guest_mode else R.string.sign_out),
-                            color = MaterialTheme.colorScheme.error,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
+    }
 
-        // Dedicated Permanent Support Development Section
-        item {
-            SettingsSupportDevelopmentCard(
-                isActiveSupporter = isActiveSupporter,
-                supporterChannel = supporterChannel,
-                onOpenDonationDialog = onOpenDonationDialog,
-                modifier = Modifier.widthIn(max = 620.dp)
-            )
-        }
+    if (showDatePicker) {
+        BirthDatePickerDialog(
+            initialYear = (yearStr.toIntOrNull() ?: 1994).coerceIn(1900, 2100),
+            initialMonth = (monthStr.toIntOrNull() ?: 5).coerceIn(1, 12),
+            initialDay = (dayStr.toIntOrNull() ?: 18).coerceIn(1, 31),
+            onDismiss = { showDatePicker = false },
+            onDateSelected = { y, m, d ->
+                yearStr = y.toString()
+                monthStr = m.toString()
+                dayStr = d.toString()
+                showDatePicker = false
+            }
+        )
     }
 }

@@ -349,7 +349,7 @@ fun TalismanStudioSection(
                         ) {
                             Image(
                                 bitmap = state.bitmap.asImageBitmap(),
-                                contentDescription = "Generated personalized ${state.intention} talisman artwork",
+                                contentDescription = stringResource(R.string.cd_talisman_artwork, state.intention),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .fillMaxSize()

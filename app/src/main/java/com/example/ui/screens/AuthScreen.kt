@@ -25,18 +25,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,12 +60,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
+import com.example.data.ai.AiLanguage
 import com.example.data.firebase.attemptAutoSignIn
 import com.example.data.firebase.onGoogleSignInClicked
+import com.example.data.locale.AppLocaleManager
 import com.example.ui.components.CelestialCard
+import com.example.ui.components.LanguagePickerDialog
+import com.example.ui.components.PrivacyPolicyDialog
 import com.example.ui.components.StaggeredReveal
 import com.example.ui.theme.BorderGoldSubtle
 import com.example.ui.theme.ChampagneGold
+import com.example.ui.theme.DeepCelestial
 import com.example.ui.theme.IvoryInk
 import com.example.ui.theme.LuminousAmber
 import com.example.ui.theme.MutedStarlight
@@ -73,8 +80,7 @@ import com.example.ui.theme.SlateVelvet
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit,
-    onContinueAsGuest: () -> Unit = {}
+    onAuthSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -82,6 +88,10 @@ fun AuthScreen(
 
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
+    val activeLocaleTag = remember(showLanguageDialog) { AppLocaleManager.getSelectedLocaleTag(context) }
+    val activeAiLanguage = remember(showLanguageDialog) { AiLanguage.resolveForApp(context) }
 
     // Silent auto-sign-in attempt on startup with single GetGoogleIdOption
     LaunchedEffect(Unit) {
@@ -135,7 +145,47 @@ fun AuthScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Spacer(modifier = Modifier.height(64.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        onClick = { showLanguageDialog = true },
+                        color = DeepCelestial.copy(alpha = 0.85f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("auth_language_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Translate,
+                                contentDescription = stringResource(R.string.settings_language_title),
+                                tint = ChampagneGold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = activeAiLanguage.shortLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = LuminousAmber,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.ExpandMore,
+                                contentDescription = null,
+                                tint = MutedStarlight,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(28.dp))
                 StaggeredReveal(delayMillis = 40) {
                     Column {
                         Surface(
@@ -210,6 +260,24 @@ fun AuthScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = IvoryInk.copy(alpha = 0.85f)
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        TextButton(
+                            onClick = { showPrivacyDialog = true },
+                            modifier = Modifier.testTag("auth_privacy_policy_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PrivacyTip,
+                                contentDescription = null,
+                                tint = ChampagneGold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.privacy_policy_title),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = LuminousAmber
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -269,45 +337,26 @@ fun AuthScreen(
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedButton(
-                        onClick = onContinueAsGuest,
-                        enabled = !isLoading,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                            .testTag("continue_as_guest_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Explore,
-                            contentDescription = null,
-                            tint = LuminousAmber,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.continue_as_guest),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = LuminousAmber,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.auth_guest_hint),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MutedStarlight,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
             }
+        }
+
+        if (showLanguageDialog) {
+            LanguagePickerDialog(
+                selectedTag = activeLocaleTag,
+                onSelectLocale = { tag ->
+                    showLanguageDialog = false
+                    AppLocaleManager.applyLocale(context, tag)
+                },
+                onDismiss = { showLanguageDialog = false }
+            )
+        }
+
+        if (showPrivacyDialog) {
+            PrivacyPolicyDialog(
+                onDismiss = { showPrivacyDialog = false }
+            )
         }
     }
 }

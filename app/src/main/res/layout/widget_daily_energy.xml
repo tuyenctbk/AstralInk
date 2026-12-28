@@ -75,9 +75,10 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/widget_energy_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ENERGY"
+                android:text="@string/widget_energy_label"
                 android:textColor="#FFC9D2E8"
                 android:textSize="9sp"
                 android:textStyle="bold" />
@@ -122,6 +123,19 @@
                 android:text=""
                 android:textColor="#FFB8C4DF"
                 android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/widget_mood_streak"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text=""
+                android:textColor="#FFF3C969"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 

@@ -50,20 +50,26 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.NightlightRound
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.core.content.ContextCompat
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,7 +80,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -106,18 +112,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.OracleReading
 import com.example.domain.engine.DrawnTarotCard
 import com.example.domain.engine.IChingCastResult
+import com.example.domain.engine.JournalInsightsEngine
 import com.example.domain.share.ShareCardRenderer
 import com.example.ui.components.AiResponseCard
 import com.example.ui.components.CelestialCard
 import com.example.ui.components.LocalAiLanguage
 import com.example.ui.components.LocalVoiceNarrator
+import com.example.ui.components.MajorArcanaGuideSheet
 import com.example.ui.components.PostOperationSupportCard
 import com.example.ui.components.StaggeredReveal
 import com.example.ui.components.TalismanGenState
@@ -153,16 +159,14 @@ fun OracleScreen(
     oracleHistory: DataUiState<List<OracleReading>>,
     onDrawTarot: () -> Unit,
     onInterpretTarot: (String) -> Unit,
-    onInterpretTarotLocal: (String) -> Unit = {},
     onCastIChingLine: () -> Unit,
     onCastFullIChing: () -> Unit,
     onResetIChing: () -> Unit,
     onInterpretIChing: (String) -> Unit,
-    onInterpretIChingLocal: (String) -> Unit = {},
     onInterpretDream: (dreamText: String, moodTag: String) -> Unit,
-    onInterpretDreamLocal: (dreamText: String, moodTag: String) -> Unit = { _, _ -> },
     onGenerateTalisman: (intention: String, style: String) -> Unit,
     onOpenByokSettings: () -> Unit,
+    onToggleFavorite: (readingId: String, favorite: Boolean) -> Unit,
     onDeleteReading: (String) -> Unit,
     onFlagAi: (source: String, reason: String, excerpt: String) -> Unit,
     onCardShared: () -> Unit = {},
@@ -181,6 +185,9 @@ fun OracleScreen(
     var lastShakeMs by remember { mutableLongStateOf(0L) }
     var expandedJournalId by remember { mutableStateOf<String?>(null) }
     var journalFilter by rememberSaveable { mutableStateOf("ALL") }
+    var journalDreamMoodFilter by rememberSaveable { mutableStateOf("ALL") }
+    var journalSearchQuery by rememberSaveable { mutableStateOf("") }
+    var showTarotGuide by rememberSaveable { mutableStateOf(false) }
 
     val speechAvailable = remember(context) { SpeechRecognizer.isRecognitionAvailable(context) }
     val speechRecognizer = remember(context, speechAvailable) {
@@ -191,7 +198,7 @@ fun OracleScreen(
         speechRecognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 isListeningDream = true
-                voiceStatusNote = "Listening on-device... speak your dream clearly."
+                voiceStatusNote = context.getString(R.string.oracle_voice_listening)
             }
             override fun onBeginningOfSpeech() = Unit
             override fun onRmsChanged(rmsdB: Float) = Unit
@@ -199,52 +206,37 @@ fun OracleScreen(
             override fun onEndOfSpeech() { isListeningDream = false }
             override fun onError(error: Int) {
                 isListeningDream = false
-                voiceStatusNote = "Voice capture paused — you can retry or type your dream directly."
+                voiceStatusNote = context.getString(R.string.oracle_voice_paused)
             }
             override fun onResults(results: Bundle?) {
                 isListeningDream = false
                 val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
                 if (spoken.isNotEmpty()) {
                     dreamText = if (dreamText.isBlank()) spoken else "$dreamText $spoken".take(1000)
-                    voiceStatusNote = "Transcribed on-device (0 cloud audio cost)."
+                    voiceStatusNote = context.getString(R.string.oracle_voice_transcribed)
                 }
             }
             override fun onPartialResults(partialResults: Bundle?) = Unit
             override fun onEvent(eventType: Int, params: Bundle?) = Unit
         })
         onDispose {
-            try {
-                speechRecognizer?.destroy()
-            } catch (_: Exception) {
-                // Ignore teardown error on OEM speech backends
-            }
-        }
-    }
-
-    LaunchedEffect(selectedTab) {
-        if (selectedTab != 2 && isListeningDream) {
-            try {
-                speechRecognizer?.stopListening()
-            } catch (_: Exception) {
-                // Ignore stop error when leaving Dreams tab
-            }
-            isListeningDream = false
+            runCatching { speechRecognizer?.destroy() }
         }
     }
 
     val startVoiceCapture: () -> Unit = {
         if (speechRecognizer == null) {
-            voiceStatusNote = "On-device speech service is unavailable on this device — type your dream below."
+            voiceStatusNote = context.getString(R.string.oracle_voice_unavailable)
         } else {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                putExtra(RecognizerIntent.EXTRA_PROMPT, "Describe your dream...")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.oracle_voice_prompt))
             }
             runCatching { speechRecognizer.startListening(intent) }
                 .onFailure {
                     isListeningDream = false
-                    voiceStatusNote = "Could not start microphone — type your dream directly."
+                    voiceStatusNote = context.getString(R.string.oracle_voice_mic_error)
                 }
         }
     }
@@ -255,7 +247,7 @@ fun OracleScreen(
         if (granted) {
             startVoiceCapture()
         } else {
-            voiceStatusNote = "Microphone permission declined — you can still type your dream below."
+            voiceStatusNote = context.getString(R.string.oracle_voice_permission_denied)
         }
     }
 
@@ -300,7 +292,7 @@ fun OracleScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ObsidianNight)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Atmospheric Oracle Banner
         Box(
@@ -310,16 +302,17 @@ fun OracleScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_oracle_banner),
-                contentDescription = "I Ching and Tarot Oracle header artwork",
+                contentDescription = stringResource(R.string.cd_oracle_header),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
+            val bg = MaterialTheme.colorScheme.background
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(ObsidianNight.copy(alpha = 0.2f), ObsidianNight.copy(alpha = 0.85f))
+                            listOf(bg.copy(alpha = 0.2f), bg.copy(alpha = 0.85f))
                         )
                     )
             )
@@ -328,15 +321,15 @@ fun OracleScreen(
                     .align(Alignment.BottomStart)
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
-                Text(stringResource(R.string.oracle_kicker), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
+                Text(stringResource(R.string.oracle_kicker), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.oracle_title), style = MaterialTheme.typography.headlineLarge, color = IvoryInk)
             }
         }
 
-        PrimaryScrollableTabRow(
+        ScrollableTabRow(
             selectedTabIndex = selectedTab,
-            containerColor = DeepCelestial,
-            contentColor = ChampagneGold,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary,
             edgePadding = 12.dp
         ) {
             listOf(
@@ -426,17 +419,34 @@ fun OracleScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(stringResource(R.string.oracle_tarot_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
-                                OutlinedButton(
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        onDrawTarot()
-                                    },
-                                    modifier = Modifier.testTag("draw_tarot_button")
-                                ) {
-                                    Icon(Icons.Rounded.Style, null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(stringResource(if (drawnTarot.isEmpty()) R.string.oracle_draw_cards else R.string.oracle_redraw))
+                                Text(
+                                    text = stringResource(R.string.oracle_tarot_title),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = LuminousAmber,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    IconButton(
+                                        onClick = { showTarotGuide = true },
+                                        modifier = Modifier.testTag("oracle_tarot_guide_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.MenuBook,
+                                            contentDescription = stringResource(R.string.tarot_guide_title),
+                                            tint = ChampagneGold
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            onDrawTarot()
+                                        },
+                                        modifier = Modifier.testTag("draw_tarot_button")
+                                    ) {
+                                        Icon(Icons.Rounded.Style, null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(stringResource(if (drawnTarot.isEmpty()) R.string.oracle_draw_cards else R.string.oracle_redraw))
+                                    }
                                 }
                             }
                             Spacer(Modifier.height(14.dp))
@@ -456,7 +466,7 @@ fun OracleScreen(
                                         ) {
                                             Image(
                                                 painter = painterResource(id = R.drawable.img_tarot_card_back),
-                                                contentDescription = "Tap to draw $pos card",
+                                                contentDescription = stringResource(R.string.cd_draw_card, pos),
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -494,7 +504,7 @@ fun OracleScreen(
                             Spacer(Modifier.height(14.dp))
                             Button(
                                 onClick = { onInterpretTarot(dilemma) },
-                                enabled = drawnTarot.isNotEmpty() && tarotAiState !is AiStreamState.Streaming,
+                                enabled = drawnTarot.isNotEmpty(),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = ChampagneGold,
@@ -514,13 +524,12 @@ fun OracleScreen(
                     }
 
                     item {
-                        Column(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_tarot_card_title),
                                 state = tarotAiState,
                                 featureSource = "TAROT",
                                 onRetry = { onInterpretTarot(dilemma) },
-                                onUseLocalReflex = { onInterpretTarotLocal(dilemma) },
                                 onFlagContent = { reason, excerpt -> onFlagAi("TAROT", reason, excerpt) },
                                 onShare = { text ->
                                     val summary = drawnTarot.joinToString(" · ") { "${it.card.name}${if (it.reversed) " (R)" else ""}" }
@@ -723,7 +732,11 @@ fun OracleScreen(
                                         if (iChingResult.relatingHexagram != null) {
                                             Spacer(Modifier.height(8.dp))
                                             Text(
-                                                text = "Changing Lines (${iChingResult.changingLineIndices.joinToString(", ")}) → ${iChingResult.relatingHexagram.unicode} #${iChingResult.relatingHexagram.number} ${iChingResult.relatingHexagram.name}",
+                                                text = stringResource(
+                                                    R.string.oracle_iching_changing_lines,
+                                                    iChingResult.changingLineIndices.joinToString(", "),
+                                                    "${iChingResult.relatingHexagram.unicode} #${iChingResult.relatingHexagram.number} ${iChingResult.relatingHexagram.name}"
+                                                ),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = ChampagneGold
                                             )
@@ -733,7 +746,6 @@ fun OracleScreen(
                                 Spacer(Modifier.height(12.dp))
                                 Button(
                                     onClick = { onInterpretIChing(dilemma) },
-                                    enabled = iChingAiState !is AiStreamState.Streaming,
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = ChampagneGold,
@@ -753,13 +765,12 @@ fun OracleScreen(
                     }
 
                     item {
-                        Column(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_iching_card_title),
                                 state = iChingAiState,
                                 featureSource = "ICHING",
                                 onRetry = { onInterpretIChing(dilemma) },
-                                onUseLocalReflex = { onInterpretIChingLocal(dilemma) },
                                 onFlagContent = { reason, excerpt -> onFlagAi("ICHING", reason, excerpt) },
                                 onShare = { text ->
                                     val summary = iChingResult?.let { c ->
@@ -800,32 +811,20 @@ fun OracleScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Row(
-                                        modifier = Modifier.weight(1f),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(Icons.Rounded.NightlightRound, null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
                                         Column {
                                             Text(stringResource(R.string.oracle_dream_title), style = MaterialTheme.typography.headlineSmall, color = LuminousAmber)
-                                            Text(
-                                                text = stringResource(R.string.oracle_dream_sub),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MutedStarlight,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
+                                            Text(stringResource(R.string.oracle_dream_sub), style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
                                         }
                                     }
-                                    Spacer(Modifier.width(10.dp))
                                     OutlinedButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             if (isListeningDream) {
-                                                try {
-                                                    speechRecognizer?.stopListening()
-                                                } catch (_: Exception) {
-                                                    // Ignore stop error on OEM speech backends
-                                                }
+                                                runCatching { speechRecognizer?.stopListening() }
                                                 isListeningDream = false
                                             } else {
                                                 val hasPerm = ContextCompat.checkSelfPermission(
@@ -840,7 +839,6 @@ fun OracleScreen(
                                             }
                                         },
                                         border = BorderStroke(1.dp, if (isListeningDream) RoseQuartz else JadeEmerald),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                         modifier = Modifier.testTag("dream_voice_record_button")
                                     ) {
                                         Icon(
@@ -852,9 +850,7 @@ fun OracleScreen(
                                         Spacer(Modifier.width(5.dp))
                                         Text(
                                             text = stringResource(if (isListeningDream) R.string.action_stop else R.string.oracle_dictate),
-                                            color = if (isListeningDream) RoseQuartz else JadeEmerald,
-                                            maxLines = 1,
-                                            softWrap = false
+                                            color = if (isListeningDream) RoseQuartz else JadeEmerald
                                         )
                                     }
                                 }
@@ -881,11 +877,17 @@ fun OracleScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    listOf("Vivid", "Peaceful", "Anxious", "Mystical", "Recurring").forEach { mood ->
+                                    listOf(
+                                        "Vivid" to R.string.dream_mood_vivid,
+                                        "Peaceful" to R.string.dream_mood_peaceful,
+                                        "Anxious" to R.string.dream_mood_anxious,
+                                        "Mystical" to R.string.dream_mood_mystical,
+                                        "Recurring" to R.string.dream_mood_recurring
+                                    ).forEach { (moodKey, labelRes) ->
                                         FilterChip(
-                                            selected = dreamMood == mood,
-                                            onClick = { dreamMood = mood },
-                                            label = { Text(mood, style = MaterialTheme.typography.bodySmall) },
+                                            selected = dreamMood == moodKey,
+                                            onClick = { dreamMood = moodKey },
+                                            label = { Text(stringResource(labelRes), style = MaterialTheme.typography.bodySmall) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = ChampagneGold.copy(alpha = 0.22f),
                                                 selectedLabelColor = LuminousAmber
@@ -897,7 +899,7 @@ fun OracleScreen(
                                 Spacer(Modifier.height(12.dp))
                                 Button(
                                     onClick = { onInterpretDream(dreamText, dreamMood) },
-                                    enabled = dreamText.trim().length >= 8 && dreamAiState !is AiStreamState.Streaming,
+                                    enabled = dreamText.trim().length >= 8,
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = ChampagneGold,
@@ -917,13 +919,12 @@ fun OracleScreen(
                     }
 
                     item {
-                        Column(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_dream_card_title),
                                 state = dreamAiState,
                                 featureSource = "DREAM",
                                 onRetry = { onInterpretDream(dreamText, dreamMood) },
-                                onUseLocalReflex = { onInterpretDreamLocal(dreamText, dreamMood) },
                                 onFlagContent = { reason, excerpt -> onFlagAi("DREAM", reason, excerpt) },
                                 onShare = { text ->
                                     ShareCardRenderer.shareOracleCard(
@@ -977,10 +978,53 @@ fun OracleScreen(
                         }
                         is DataUiState.Success -> {
                             val allEntries = oracleHistory.data
-                            val filteredEntries = if (journalFilter == "ALL") {
-                                allEntries
+                            val trimmedQuery = journalSearchQuery.trim()
+                            val moodCounts = JournalInsightsEngine.moodCounts(allEntries)
+                            val recurringSymbols = JournalInsightsEngine.findRecurringSymbols(allEntries, maxSymbols = 8)
+                            val effectiveMoodFilter = if (journalFilter == "ALL" || journalFilter == "DREAM" || journalFilter == "FAVORITES") {
+                                journalDreamMoodFilter
                             } else {
-                                allEntries.filter { it.mode.equals(journalFilter, ignoreCase = true) }
+                                "ALL"
+                            }
+                            val filteredEntries = JournalInsightsEngine.filterEntries(
+                                entries = allEntries,
+                                modeFilter = journalFilter,
+                                dreamMoodFilter = effectiveMoodFilter,
+                                searchQuery = trimmedQuery
+                            )
+
+                            item {
+                                OutlinedTextField(
+                                    value = journalSearchQuery,
+                                    onValueChange = { journalSearchQuery = it },
+                                    singleLine = true,
+                                    placeholder = { Text(stringResource(R.string.oracle_journal_search)) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Search,
+                                            contentDescription = null,
+                                            tint = ChampagneGold
+                                        )
+                                    },
+                                    trailingIcon = {
+                                        if (journalSearchQuery.isNotEmpty()) {
+                                            IconButton(
+                                                onClick = { journalSearchQuery = "" },
+                                                modifier = Modifier.testTag("journal_search_clear")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Close,
+                                                    contentDescription = stringResource(R.string.action_clear),
+                                                    tint = MutedStarlight
+                                                )
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .widthIn(max = 620.dp)
+                                        .fillMaxWidth()
+                                        .testTag("journal_search_input")
+                                )
                             }
 
                             item {
@@ -990,17 +1034,32 @@ fun OracleScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     listOf(
-                                        "ALL" to "${allEntries.size}",
+                                        "ALL" to stringResource(R.string.oracle_journal_filter_all),
+                                        "FAVORITES" to stringResource(R.string.oracle_journal_filter_saved),
                                         "TAROT" to stringResource(R.string.oracle_tab_tarot),
                                         "ICHING" to stringResource(R.string.oracle_tab_iching),
                                         "DREAM" to stringResource(R.string.oracle_tab_dreams),
                                         "SYNTHESIS" to "AI"
                                     ).forEach { (code, label) ->
-                                        val count = if (code == "ALL") allEntries.size else allEntries.count { it.mode.equals(code, ignoreCase = true) }
-                                        val chipText = if (code == "ALL") "All ($count)" else if (count == 0) label else "$label ($count)"
+                                        val count = when (code) {
+                                            "ALL" -> allEntries.size
+                                            "FAVORITES" -> allEntries.count { it.favorite }
+                                            else -> allEntries.count { it.mode.equals(code, ignoreCase = true) }
+                                        }
+                                        val chipText = if (code == "ALL" || count > 0) "$label ($count)" else label
                                         FilterChip(
                                             selected = journalFilter == code,
                                             onClick = { journalFilter = code },
+                                            leadingIcon = if (code == "FAVORITES") {
+                                                {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Bookmark,
+                                                        contentDescription = null,
+                                                        tint = if (journalFilter == code) LuminousAmber else ChampagneGold,
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                }
+                                            } else null,
                                             label = { Text(chipText, style = MaterialTheme.typography.bodySmall) },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = ChampagneGold.copy(alpha = 0.22f),
@@ -1012,11 +1071,123 @@ fun OracleScreen(
                                 }
                             }
 
+                            if (moodCounts.isNotEmpty() && (journalFilter == "DREAM" || journalFilter == "ALL" || journalFilter == "FAVORITES")) {
+                                item {
+                                    Column(
+                                        modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.journal_mood_filter_label),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MutedStarlight
+                                        )
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            val allMoodSelected = journalDreamMoodFilter == "ALL"
+                                            FilterChip(
+                                                selected = allMoodSelected,
+                                                onClick = { journalDreamMoodFilter = "ALL" },
+                                                label = { Text(stringResource(R.string.oracle_journal_filter_all), style = MaterialTheme.typography.labelSmall) },
+                                                colors = FilterChipDefaults.filterChipColors(
+                                                    selectedContainerColor = JadeEmerald.copy(alpha = 0.22f),
+                                                    selectedLabelColor = JadeEmerald
+                                                ),
+                                                modifier = Modifier.testTag("journal_mood_filter_all")
+                                            )
+                                            JournalInsightsEngine.DREAM_MOOD_KEYS.forEach { moodKey ->
+                                                val mCount = moodCounts[moodKey] ?: 0
+                                                if (mCount > 0 || journalDreamMoodFilter == moodKey) {
+                                                    val moodLabelRes = when (moodKey) {
+                                                        "Vivid" -> R.string.dream_mood_vivid
+                                                        "Peaceful" -> R.string.dream_mood_peaceful
+                                                        "Anxious" -> R.string.dream_mood_anxious
+                                                        "Mystical" -> R.string.dream_mood_mystical
+                                                        else -> R.string.dream_mood_recurring
+                                                    }
+                                                    FilterChip(
+                                                        selected = journalDreamMoodFilter == moodKey,
+                                                        onClick = {
+                                                            journalDreamMoodFilter = if (journalDreamMoodFilter == moodKey) "ALL" else moodKey
+                                                        },
+                                                        label = {
+                                                            Text(
+                                                                text = "${stringResource(moodLabelRes)} ($mCount)",
+                                                                style = MaterialTheme.typography.labelSmall
+                                                            )
+                                                        },
+                                                        colors = FilterChipDefaults.filterChipColors(
+                                                            selectedContainerColor = JadeEmerald.copy(alpha = 0.22f),
+                                                            selectedLabelColor = JadeEmerald
+                                                        ),
+                                                        modifier = Modifier.testTag("journal_mood_filter_${moodKey.lowercase()}")
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (recurringSymbols.isNotEmpty()) {
+                                item {
+                                    CelestialCard(
+                                        modifier = Modifier
+                                            .widthIn(max = 620.dp)
+                                            .testTag("journal_recurring_symbols_card")
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.journal_symbols_title),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = LuminousAmber
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.journal_symbols_desc),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MutedStarlight
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            recurringSymbols.forEach { symbol ->
+                                                val isActive = journalSearchQuery.equals(symbol.keyword, ignoreCase = true)
+                                                FilterChip(
+                                                    selected = isActive,
+                                                    onClick = {
+                                                        journalSearchQuery = if (isActive) "" else symbol.keyword
+                                                    },
+                                                    label = {
+                                                        Text(
+                                                            text = "${symbol.keyword} ×${symbol.count}",
+                                                            style = MaterialTheme.typography.labelSmall
+                                                        )
+                                                    },
+                                                    colors = FilterChipDefaults.filterChipColors(
+                                                        selectedContainerColor = ChampagneGold.copy(alpha = 0.24f),
+                                                        selectedLabelColor = LuminousAmber
+                                                    ),
+                                                    modifier = Modifier.testTag("journal_symbol_chip_${symbol.keyword.lowercase()}")
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
                             if (filteredEntries.isEmpty()) {
                                 item {
                                     CelestialCard(modifier = Modifier.widthIn(max = 620.dp)) {
+                                        val emptyRes = when {
+                                            allEntries.isEmpty() -> R.string.oracle_journal_empty
+                                            trimmedQuery.isNotEmpty() -> R.string.oracle_journal_no_match
+                                            else -> R.string.oracle_journal_empty_filter
+                                        }
                                         Text(
-                                            text = stringResource(if (allEntries.isEmpty()) R.string.oracle_journal_empty else R.string.oracle_journal_empty_filter),
+                                            text = stringResource(emptyRes),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MutedStarlight
                                         )
@@ -1027,6 +1198,7 @@ fun OracleScreen(
                                     val entry = filteredEntries[index]
                                     val isExpanded = expandedJournalId == entry.id
                                     CelestialCard(
+                                        highlighted = entry.favorite,
                                         modifier = Modifier
                                             .widthIn(max = 620.dp)
                                             .animateContentSize(animationSpec = tween(240, easing = FastOutSlowInEasing))
@@ -1040,7 +1212,19 @@ fun OracleScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text(entry.mode, style = MaterialTheme.typography.labelMedium, color = ChampagneGold)
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(entry.mode, style = MaterialTheme.typography.labelMedium, color = ChampagneGold)
+                                                if (entry.favorite) {
+                                                    Text(
+                                                        text = stringResource(R.string.oracle_journal_pinned_badge),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = LuminousAmber
+                                                    )
+                                                }
+                                            }
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 val narrator = LocalVoiceNarrator.current
                                                 val lang = LocalAiLanguage.current
@@ -1059,12 +1243,32 @@ fun OracleScreen(
                                                         modifier = Modifier.size(48.dp)
                                                     ) {
                                                         Icon(
-                                                            imageVector = if (speakingEntry) Icons.Rounded.StopCircle else Icons.AutoMirrored.Rounded.VolumeUp,
-                                                            contentDescription = if (speakingEntry) "Stop narrating journal entry" else "Listen to journal entry",
+                                                            imageVector = if (speakingEntry) Icons.Rounded.StopCircle else Icons.Rounded.VolumeUp,
+                                                            contentDescription = stringResource(
+                                                                if (speakingEntry) R.string.cd_stop_narration else R.string.cd_listen_journal
+                                                            ),
                                                             tint = if (speakingEntry) RoseQuartz else JadeEmerald,
                                                             modifier = Modifier.size(19.dp)
                                                         )
                                                     }
+                                                }
+                                                IconButton(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                        onToggleFavorite(entry.id, !entry.favorite)
+                                                    },
+                                                    modifier = Modifier
+                                                        .size(48.dp)
+                                                        .testTag("journal_favorite_${entry.id}")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (entry.favorite) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                                        contentDescription = stringResource(
+                                                            if (entry.favorite) R.string.cd_unsave_reading else R.string.cd_save_reading
+                                                        ),
+                                                        tint = if (entry.favorite) LuminousAmber else MutedStarlight,
+                                                        modifier = Modifier.size(20.dp)
+                                                    )
                                                 }
                                                 IconButton(
                                                     onClick = {
@@ -1077,13 +1281,17 @@ fun OracleScreen(
                                                         )
                                                         onCardShared()
                                                     },
-                                                    modifier = Modifier.size(48.dp)
+                                                    modifier = Modifier
+                                                        .size(48.dp)
+                                                        .testTag("journal_share_card_${entry.id}")
                                                 ) {
-                                                    Icon(Icons.Rounded.Share, contentDescription = "Share journal card", tint = ChampagneGold, modifier = Modifier.size(19.dp))
+                                                    Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.cd_share_journal_card), tint = ChampagneGold, modifier = Modifier.size(19.dp))
                                                 }
                                                 Icon(
                                                     imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                                    contentDescription = if (isExpanded) "Collapse reading" else "Expand reading",
+                                                    contentDescription = stringResource(
+                                                        if (isExpanded) R.string.cd_collapse_reading else R.string.cd_expand_reading
+                                                    ),
                                                     tint = MutedStarlight,
                                                     modifier = Modifier.size(20.dp)
                                                 )
@@ -1091,7 +1299,7 @@ fun OracleScreen(
                                                     onClick = { onDeleteReading(entry.id) },
                                                     modifier = Modifier.size(48.dp)
                                                 ) {
-                                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete reading", tint = MutedStarlight, modifier = Modifier.size(20.dp))
+                                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.cd_delete_reading), tint = MutedStarlight, modifier = Modifier.size(20.dp))
                                                 }
                                             }
                                         }
@@ -1102,16 +1310,97 @@ fun OracleScreen(
                                             text = entry.interpretation,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MutedStarlight,
-                                            maxLines = if (isExpanded) Int.MAX_VALUE else 4,
-                                            overflow = TextOverflow.Ellipsis
+                                            maxLines = if (isExpanded) Int.MAX_VALUE else 4
                                         )
-                                        if (!isExpanded && entry.interpretation.length > 180) {
-                                            Spacer(Modifier.height(4.dp))
-                                            Text(
-                                                text = stringResource(R.string.oracle_tap_expand),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = ChampagneGold
-                                            )
+                                        Spacer(Modifier.height(8.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (!isExpanded && entry.interpretation.length > 180) {
+                                                Text(
+                                                    text = stringResource(R.string.oracle_tap_expand),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = ChampagneGold
+                                                )
+                                            } else {
+                                                Spacer(Modifier.width(1.dp))
+                                            }
+                                            val shareTextTitle = stringResource(R.string.oracle_journal_share_text)
+                                            val shareCardTitle = stringResource(R.string.oracle_journal_share_card)
+                                            val appName = stringResource(R.string.app_name)
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                OutlinedButton(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                        ShareCardRenderer.shareOracleCard(
+                                                            context = context,
+                                                            modeTitle = entry.mode,
+                                                            drawnSummary = entry.drawnSummary,
+                                                            question = entry.question,
+                                                            excerpt = entry.interpretation
+                                                        )
+                                                        onCardShared()
+                                                    },
+                                                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                    modifier = Modifier.testTag("journal_share_card_btn_${entry.id}")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Image,
+                                                        contentDescription = null,
+                                                        tint = ChampagneGold,
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                    Spacer(Modifier.width(5.dp))
+                                                    Text(
+                                                        text = shareCardTitle,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = ChampagneGold
+                                                    )
+                                                }
+                                                OutlinedButton(
+                                                    onClick = {
+                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                        val body = buildString {
+                                                            appendLine("$appName · ${entry.mode}")
+                                                            if (entry.question.isNotBlank()) appendLine(entry.question)
+                                                            if (entry.drawnSummary.isNotBlank()) appendLine(entry.drawnSummary)
+                                                            appendLine()
+                                                            append(entry.interpretation)
+                                                        }
+                                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                            type = "text/plain"
+                                                            putExtra(Intent.EXTRA_SUBJECT, "$appName · ${entry.mode}")
+                                                            putExtra(Intent.EXTRA_TEXT, body)
+                                                        }
+                                                        runCatching {
+                                                            context.startActivity(Intent.createChooser(sendIntent, shareTextTitle))
+                                                        }
+                                                        onCardShared()
+                                                    },
+                                                    border = BorderStroke(1.dp, BorderGoldSubtle),
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                    modifier = Modifier.testTag("journal_share_text_${entry.id}")
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Share,
+                                                        contentDescription = null,
+                                                        tint = LuminousAmber,
+                                                        modifier = Modifier.size(15.dp)
+                                                    )
+                                                    Spacer(Modifier.width(5.dp))
+                                                    Text(
+                                                        text = shareTextTitle,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = LuminousAmber
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -1122,7 +1411,13 @@ fun OracleScreen(
             }
         }
     }
-}
+    }
+
+    if (showTarotGuide) {
+        MajorArcanaGuideSheet(
+            onDismiss = { showTarotGuide = false }
+        )
+    }
 }
 
 @Composable
@@ -1190,8 +1485,7 @@ private fun TarotFlipCard(
                         text = drawn.position.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MutedStarlight,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 1
                     )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
@@ -1205,24 +1499,24 @@ private fun TarotFlipCard(
                             style = MaterialTheme.typography.titleSmall,
                             color = IvoryInk,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 2
                         )
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = if (drawn.reversed) "REVERSED" else "UPRIGHT",
+                            text = stringResource(
+                                if (drawn.reversed) R.string.daily_tarot_reversed else R.string.daily_tarot_upright
+                            ).uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (drawn.reversed) RoseQuartz else JadeEmerald
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = if (drawn.reversed) drawn.card.reversedKeywords else drawn.card.uprightKeywords,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp, lineHeight = 13.5.sp),
+                            style = MaterialTheme.typography.labelSmall,
                             color = MutedStarlight,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 2
                         )
                     }
                 }

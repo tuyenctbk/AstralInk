@@ -34,3 +34,68 @@ val ElementFire = Color(0xFFF07B67)
 val ElementEarth = Color(0xFFE3B866)
 val ElementMetal = Color(0xFFC8D2E3)
 val ElementWater = Color(0xFF5FA8F5)
+
+// Selectable Obsidian Accent Variants
+val AmethystPrimary = Color(0xFFC4A7FF)
+val AmethystHighlight = Color(0xFFE0D1FF)
+val AmethystContainer = Color(0xFF2B1F4D)
+val AmethystBg = Color(0xFF0C0A1B)
+val AmethystSurface = Color(0xFF14112B)
+val AmethystSurfaceVariant = Color(0xFF1E1A3D)
+val AmethystOutline = Color(0xFF3E3563)
+
+val JadePrimary = Color(0xFF59DFB5)
+val JadeHighlight = Color(0xFF9AF2D4)
+val JadeContainer = Color(0xFF103A2E)
+val JadeBg = Color(0xFF081412)
+val JadeSurface = Color(0xFF0F201D)
+val JadeSurfaceVariant = Color(0xFF172D29)
+val JadeOutline = Color(0xFF2D4F48)
+
+enum class AstralAccentPalette(
+    val key: String,
+    val primary: Color,
+    val highlight: Color,
+    val container: Color,
+    val background: Color,
+    val surface: Color,
+    val surfaceVariant: Color,
+    val outline: Color
+) {
+    GOLD(
+        key = "GOLD",
+        primary = ChampagneGold,
+        highlight = LuminousAmber,
+        container = DeepBronze,
+        background = ObsidianNight,
+        surface = DeepCelestial,
+        surfaceVariant = SlateVelvet,
+        outline = BorderGoldSubtle
+    ),
+    AMETHYST(
+        key = "AMETHYST",
+        primary = AmethystPrimary,
+        highlight = AmethystHighlight,
+        container = AmethystContainer,
+        background = AmethystBg,
+        surface = AmethystSurface,
+        surfaceVariant = AmethystSurfaceVariant,
+        outline = AmethystOutline
+    ),
+    JADE(
+        key = "JADE",
+        primary = JadePrimary,
+        highlight = JadeHighlight,
+        container = JadeContainer,
+        background = JadeBg,
+        surface = JadeSurface,
+        surfaceVariant = JadeSurfaceVariant,
+        outline = JadeOutline
+    );
+
+    companion object {
+        fun fromKey(key: String?): AstralAccentPalette =
+            entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: GOLD
+    }
+}
+

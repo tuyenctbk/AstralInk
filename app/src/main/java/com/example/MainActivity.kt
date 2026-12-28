@@ -1,38 +1,43 @@
 package com.example
 
+import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Draw
@@ -43,8 +48,12 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -53,11 +62,13 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -94,23 +105,27 @@ import com.example.data.ai.AiLanguage
 import com.example.data.ai.AstralAiService
 import com.example.data.analytics.AppEventType
 import com.example.data.analytics.AutoSuggestionType
+import com.example.data.export.UserDataExporter
 import com.example.data.firebase.configureAppCheck
-import com.example.data.firebase.onGoogleSignInClicked
 import com.example.data.firebase.performSignOut
+import com.example.data.locale.AppLocaleManager
 import com.example.data.repository.AstralRepository
-import com.example.data.repository.LocalGuestStore
+import com.example.data.security.AppLockManager
 import com.example.domain.engagement.AppActionLauncher
 import com.example.ui.components.AiPlanAndByokDialog
 import com.example.ui.components.AnimatedSplashOverlay
+import com.example.ui.components.AppLockOverlay
 import com.example.ui.components.AutoSuggestionDialog
 import com.example.ui.components.BirthProfileDialog
-import com.example.ui.components.BirthProfileOnboardingScreen
 import com.example.ui.components.DonationAutoPromptDialog
 import com.example.ui.components.DonationDialog
 import com.example.ui.components.EngagementInspectorDialog
+import com.example.ui.components.HeaderSupportAction
+import com.example.ui.components.LanguagePickerDialog
 import com.example.ui.components.LocalAiLanguage
 import com.example.ui.components.LocalVoiceNarrator
 import com.example.ui.components.PulsingCosmicLoader
+import com.example.ui.components.QuotaStatusPill
 import com.example.ui.components.SmartQuotaRecoveryDialog
 import com.example.widget.DailyEnergyWidgetProvider
 import com.example.ui.screens.AuthScreen
@@ -118,17 +133,17 @@ import com.example.ui.screens.BondsScreen
 import com.example.ui.screens.ChartsScreen
 import com.example.ui.screens.InkStudioScreen
 import com.example.ui.screens.OracleScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.AstralInkTheme
 import com.example.ui.theme.BorderGoldSubtle
 import com.example.ui.theme.ChampagneGold
 import com.example.ui.theme.DeepBronze
 import com.example.ui.theme.DeepCelestial
-import com.example.ui.theme.ElevatedIndigo
-import com.example.ui.theme.IvoryInk
 import com.example.ui.theme.LuminousAmber
 import com.example.ui.theme.MutedStarlight
 import com.example.ui.theme.ObsidianNight
+import com.example.ui.theme.ThemePreferenceManager
 import com.example.ui.viewmodel.AstralViewModel
 import com.example.ui.viewmodel.DataUiState
 import com.google.firebase.Firebase
@@ -136,6 +151,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.delay
+
+private const val ROUTE_SETTINGS = "settings"
 
 private enum class AstralRoute(
     val route: String,
@@ -151,11 +168,19 @@ private enum class AstralRoute(
 }
 
 class MainActivity : ComponentActivity() {
+    private val pendingShortcutRoute = mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // STEP 1: Configure Firebase App Check with launch intent before any UI, ViewModels, or Firebase calls
         configureAppCheck(this, intent)
+        pendingShortcutRoute.value = intent?.getStringExtra("shortcut_route")
+        ThemePreferenceManager.load(this)
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
@@ -163,7 +188,8 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            AstralInkTheme {
+            val selectedAccent by ThemePreferenceManager.accentFlow.collectAsStateWithLifecycle()
+            AstralInkTheme(accent = selectedAccent) {
                 var showSplash by rememberSaveable { mutableStateOf(true) }
                 LaunchedEffect(showSplash) {
                     if (showSplash) {
@@ -174,10 +200,15 @@ class MainActivity : ComponentActivity() {
 
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = ObsidianNight
+                    color = MaterialTheme.colorScheme.background
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        AppContent(isSplashVisible = showSplash)
+                        val shortcutRoute by pendingShortcutRoute
+                        AppContent(
+                            isSplashVisible = showSplash,
+                            pendingShortcutRoute = shortcutRoute,
+                            onShortcutHandled = { pendingShortcutRoute.value = null }
+                        )
                         AnimatedVisibility(
                             visible = showSplash,
                             exit = fadeOut(animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)) +
@@ -193,98 +224,58 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra("shortcut_route")?.let { route ->
+            pendingShortcutRoute.value = route
+        }
+    }
 }
 
 @Composable
-private fun AppContent(isSplashVisible: Boolean) {
-    val context = LocalContext.current
-    val firebaseAuth = remember { runCatching { Firebase.auth }.getOrNull() }
-    var currentUser by remember { mutableStateOf(firebaseAuth?.currentUser) }
-    var isGuestMode by remember { mutableStateOf(LocalGuestStore.isGuestSessionEnabled(context)) }
+private fun AppContent(
+    isSplashVisible: Boolean,
+    pendingShortcutRoute: String? = null,
+    onShortcutHandled: () -> Unit = {}
+) {
+    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
-    DisposableEffect(firebaseAuth) {
-        if (firebaseAuth == null) {
-            onDispose { }
-        } else {
-            val listener = FirebaseAuth.AuthStateListener { auth ->
-                currentUser = auth.currentUser
-                if (auth.currentUser != null) {
-                    LocalGuestStore.setGuestSessionEnabled(context, false)
-                    isGuestMode = false
-                }
-            }
-            firebaseAuth.addAuthStateListener(listener)
-            onDispose { firebaseAuth.removeAuthStateListener(listener) }
+    DisposableEffect(Unit) {
+        val listener = FirebaseAuth.AuthStateListener { auth ->
+            currentUser = auth.currentUser
         }
+        Firebase.auth.addAuthStateListener(listener)
+        onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
     val user = currentUser
-    when {
-        user != null -> {
-            key(user.uid) {
-                AstralMainShell(
-                    currentUserId = user.uid,
-                    userDisplayName = user.displayName.orEmpty(),
-                    userEmail = user.email,
-                    isGuestMode = false,
-                    isSplashVisible = isSplashVisible,
-                    onExitGuestMode = {
-                        LocalGuestStore.setGuestSessionEnabled(context, false)
-                        isGuestMode = false
-                    },
-                    onSignedIn = {
-                        currentUser = firebaseAuth?.currentUser
-                    }
-                )
-            }
-        }
-        isGuestMode -> {
-            key(LocalGuestStore.GUEST_USER_ID) {
-                AstralMainShell(
-                    currentUserId = LocalGuestStore.GUEST_USER_ID,
-                    userDisplayName = "",
-                    userEmail = null,
-                    isGuestMode = true,
-                    isSplashVisible = isSplashVisible,
-                    onExitGuestMode = {
-                        LocalGuestStore.setGuestSessionEnabled(context, false)
-                        isGuestMode = false
-                    },
-                    onSignedIn = {
-                        currentUser = firebaseAuth?.currentUser
-                        if (currentUser != null) {
-                            LocalGuestStore.setGuestSessionEnabled(context, false)
-                            isGuestMode = false
-                        }
-                    }
-                )
-            }
-        }
-        else -> {
-            AuthScreen(
-                onAuthSuccess = {
-                    currentUser = firebaseAuth?.currentUser
-                    LocalGuestStore.setGuestSessionEnabled(context, false)
-                    isGuestMode = false
-                },
-                onContinueAsGuest = {
-                    LocalGuestStore.setGuestSessionEnabled(context, true)
-                    isGuestMode = true
-                }
+    if (user == null) {
+        AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
+    } else {
+        key(user.uid) {
+            AstralMainShell(
+                currentUserId = user.uid,
+                userDisplayName = user.displayName.orEmpty(),
+                userEmail = user.email,
+                isSplashVisible = isSplashVisible,
+                pendingShortcutRoute = pendingShortcutRoute,
+                onShortcutHandled = onShortcutHandled
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AstralMainShell(
     currentUserId: String,
     userDisplayName: String,
     userEmail: String?,
-    isGuestMode: Boolean,
     isSplashVisible: Boolean,
-    onExitGuestMode: () -> Unit,
-    onSignedIn: () -> Unit
+    pendingShortcutRoute: String? = null,
+    onShortcutHandled: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -296,13 +287,11 @@ private fun AstralMainShell(
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) { "APPLICATION_KEY missing" }
-                val databaseId = app.getString(R.string.firestore_database_id).trim()
-                val db = if (isGuestMode || databaseId.isBlank()) null else runCatching { FirebaseFirestore.getInstance(databaseId) }.getOrNull()
-                val auth = runCatching { Firebase.auth }.getOrNull()
-                val guestStore = LocalGuestStore(app.applicationContext)
+                val databaseId = app.getString(R.string.firestore_database_id)
+                val db = FirebaseFirestore.getInstance(databaseId)
                 AstralViewModel(
                     appContext = app.applicationContext,
-                    repository = AstralRepository(db = db, auth = auth, localGuestStore = guestStore),
+                    repository = AstralRepository(db),
                     aiService = AstralAiService(),
                     currentUserId = currentUserId,
                     defaultDisplayName = userDisplayName
@@ -316,6 +305,7 @@ private fun AstralMainShell(
     val signatureHistory by viewModel.signatureHistory.collectAsStateWithLifecycle()
     val oracleHistory by viewModel.oracleHistory.collectAsStateWithLifecycle()
     val compatibilityHistory by viewModel.compatibilityHistory.collectAsStateWithLifecycle()
+    val moodCheckIns by viewModel.moodCheckIns.collectAsStateWithLifecycle()
     val synthesisState by viewModel.synthesisState.collectAsStateWithLifecycle()
     val signatureAiState by viewModel.signatureAiState.collectAsStateWithLifecycle()
     val drawnTarot by viewModel.drawnTarot.collectAsStateWithLifecycle()
@@ -331,6 +321,7 @@ private fun AstralMainShell(
     val quotaRecovery by viewModel.quotaRecovery.collectAsStateWithLifecycle()
     val snackbarMessage by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val aiLanguage by viewModel.aiLanguage.collectAsStateWithLifecycle()
+    val isDeletingAccount by viewModel.isDeletingAccount.collectAsStateWithLifecycle()
     val ritualStreakDays by viewModel.ritualStreakDays.collectAsStateWithLifecycle()
     val byokVerifyStatus by viewModel.byokVerifyStatus.collectAsStateWithLifecycle()
     val byokVerifying by viewModel.byokVerifying.collectAsStateWithLifecycle()
@@ -338,6 +329,7 @@ private fun AstralMainShell(
     val recentAppEvents by viewModel.recentAppEvents.collectAsStateWithLifecycle()
     val lastSuggestionDecision by viewModel.lastSuggestionDecision.collectAsStateWithLifecycle()
     val activeAutoSuggestion by viewModel.activeAutoSuggestion.collectAsStateWithLifecycle()
+    val simulateUpdateAvailable by viewModel.simulateUpdateAvailable.collectAsStateWithLifecycle()
     val donationPlacement by viewModel.donationPlacement.collectAsStateWithLifecycle()
     val showDonationAutoPrompt by viewModel.showDonationAutoPrompt.collectAsStateWithLifecycle()
     val activeMilestone by viewModel.activeMilestone.collectAsStateWithLifecycle()
@@ -365,22 +357,75 @@ private fun AstralMainShell(
     val snackbarHostState = remember { SnackbarHostState() }
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showAiPlanDialog by remember { mutableStateOf(false) }
+    var showLanguagePickerDialog by remember { mutableStateOf(false) }
     var showEngagementInspector by remember { mutableStateOf(false) }
     var showDonationDialog by remember { mutableStateOf(false) }
+    var hasPromptedOnboarding by rememberSaveable(currentUserId) { mutableStateOf(false) }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isAppUnlocked by rememberSaveable(currentUserId) {
+        mutableStateOf(!(AppLockManager.isLockEnabled(context) && AppLockManager.isDeviceSecure(context)))
+    }
+    var launchUnlockRequested by remember { mutableStateOf(false) }
+
+    val unlockLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            isAppUnlocked = true
+        }
+    }
+
+    val requestDeviceUnlock: () -> Unit = {
+        val intent = AppLockManager.createUnlockIntent(
+            context = context,
+            title = context.getString(R.string.app_lock_prompt_title),
+            description = context.getString(R.string.app_lock_prompt_desc)
+        )
+        if (intent != null) {
+            runCatching { unlockLauncher.launch(intent) }
+        } else {
+            isAppUnlocked = true
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                if (AppLockManager.isLockEnabled(context) && AppLockManager.isDeviceSecure(context)) {
+                    isAppUnlocked = false
+                    launchUnlockRequested = false
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(isAppUnlocked, isSplashVisible) {
+        if (!isAppUnlocked && !isSplashVisible && !launchUnlockRequested) {
+            launchUnlockRequested = true
+            requestDeviceUnlock()
+        }
+    }
+
+    val applyAppAndAiLocale: (String) -> Unit = { tag ->
+        viewModel.syncAiLanguageFromLocaleTag(tag)
+        AppLocaleManager.applyLocale(context, tag)
+    }
 
     val openDonationSheet: (String) -> Unit = { source ->
         showDonationDialog = true
         viewModel.logDonationEvent(AppEventType.DONATION_SHEET_OPENED, source)
     }
 
-    val hasConfiguredProfile = (chartBundleState as? DataUiState.Success)?.data != null
-
     val hasAnyModalOpen = showEditProfileDialog ||
         showAiPlanDialog ||
+        showLanguagePickerDialog ||
         quotaRecovery != null ||
         showEngagementInspector ||
         showDonationDialog ||
-        !hasConfiguredProfile
+        !isAppUnlocked
 
     LaunchedEffect(currentRoute, hasAnyModalOpen, isSplashVisible) {
         viewModel.updateUiEngagementState(
@@ -388,6 +433,14 @@ private fun AstralMainShell(
             hasModalOpen = hasAnyModalOpen,
             isSplashVisible = isSplashVisible
         )
+    }
+
+    val bundleForOnboarding = (chartBundleState as? DataUiState.Success)?.data
+    LaunchedEffect(bundleForOnboarding?.profile?.createdAt) {
+        if (bundleForOnboarding != null && bundleForOnboarding.profile.createdAt == null && !hasPromptedOnboarding) {
+            hasPromptedOnboarding = true
+            showEditProfileDialog = true
+        }
     }
 
     LaunchedEffect(snackbarMessage) {
@@ -408,74 +461,120 @@ private fun AstralMainShell(
         }
     }
 
+    LaunchedEffect(pendingShortcutRoute, chartBundleState is DataUiState.Success) {
+        val target = pendingShortcutRoute ?: return@LaunchedEffect
+        if (chartBundleState !is DataUiState.Success) return@LaunchedEffect
+        val dest = AstralRoute.entries.firstOrNull { it.route == target }
+        if (dest != null) {
+            navigateTo(dest)
+        }
+        onShortcutHandled()
+    }
+
     CompositionLocalProvider(
         LocalVoiceNarrator provides viewModel.voiceNarrator,
         LocalAiLanguage provides aiLanguage
     ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(ObsidianNight)) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         val useRail = maxWidth >= 600.dp
+        val isSettingsScreen = currentRoute == ROUTE_SETTINGS
+        val activeMainRoute = AstralRoute.entries.firstOrNull { it.route == currentRoute }
 
         Scaffold(
-            containerColor = ObsidianNight,
+            containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
-            snackbarHost = {
-                SnackbarHost(snackbarHostState) { data ->
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
-                        color = ElevatedIndigo,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    ) {
-                        Snackbar(
-                            snackbarData = data,
-                            containerColor = ElevatedIndigo,
-                            contentColor = IvoryInk,
-                            actionColor = LuminousAmber,
-                            shape = RoundedCornerShape(14.dp)
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                if (!isSettingsScreen) {
+                    Column {
+                        TopAppBar(
+                            title = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.app_name),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                    if (activeMainRoute != null) {
+                                        Text(
+                                            text = "· ${stringResource(activeMainRoute.labelRes)}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MutedStarlight
+                                        )
+                                    }
+                                }
+                            },
+                            actions = {
+                                HeaderSupportAction(
+                                    isActiveSupporter = engagementStats.donationState.isActiveSupporter,
+                                    onClick = { openDonationSheet("top_bar") }
+                                )
+                                QuotaStatusPill(
+                                    quota = quotaState,
+                                    onClick = { showAiPlanDialog = true }
+                                )
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        navController.navigate(ROUTE_SETTINGS) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("top_bar_settings_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Settings,
+                                        contentDescription = stringResource(R.string.settings_title),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
                         )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                     }
                 }
             },
             bottomBar = {
-                if (!useRail && hasConfiguredProfile) {
-                    Column {
-                        HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.45f), thickness = 0.8.dp)
-                        NavigationBar(
-                            containerColor = DeepCelestial,
-                            windowInsets = WindowInsets.navigationBars
-                        ) {
-                            AstralRoute.entries.forEach { dest ->
-                                val selected = currentRoute == dest.route
-                                val destLabel = stringResource(dest.labelRes)
-                                val iconScale by animateFloatAsState(
-                                    targetValue = if (selected) 1.12f else 1.0f,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMedium
-                                    ),
-                                    label = "nav_icon_scale_${dest.route}"
-                                )
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { navigateTo(dest) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = destLabel,
-                                            modifier = Modifier.scale(iconScale)
-                                        )
-                                    },
-                                    label = { Text(destLabel, style = MaterialTheme.typography.labelSmall) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = LuminousAmber,
-                                        selectedTextColor = LuminousAmber,
-                                        indicatorColor = DeepBronze,
-                                        unselectedIconColor = MutedStarlight,
-                                        unselectedTextColor = MutedStarlight
-                                    ),
-                                    modifier = Modifier.testTag("nav_${dest.route}")
-                                )
-                            }
+                if (!useRail && !isSettingsScreen) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        windowInsets = WindowInsets.navigationBars
+                    ) {
+                        AstralRoute.entries.forEach { dest ->
+                            val selected = currentRoute == dest.route
+                            val destLabel = stringResource(dest.labelRes)
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateTo(dest) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                                        contentDescription = destLabel
+                                    )
+                                },
+                                label = { Text(destLabel, style = MaterialTheme.typography.labelSmall) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MutedStarlight,
+                                    unselectedTextColor = MutedStarlight
+                                ),
+                                modifier = Modifier.testTag("nav_${dest.route}")
+                            )
                         }
                     }
                 }
@@ -486,11 +585,25 @@ private fun AstralMainShell(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (useRail && hasConfiguredProfile) {
+                if (useRail && !isSettingsScreen) {
                     NavigationRail(
-                        containerColor = DeepCelestial,
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        header = {
+                            IconButton(
+                                onClick = { navigateTo(AstralRoute.TODAY) },
+                                modifier = Modifier.padding(top = 8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = stringResource(R.string.app_name),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        },
                         modifier = Modifier.statusBarsPadding()
                     ) {
+                        Spacer(Modifier.height(6.dp))
                         AstralRoute.entries.forEach { dest ->
                             val selected = currentRoute == dest.route
                             val destLabel = stringResource(dest.labelRes)
@@ -505,16 +618,39 @@ private fun AstralMainShell(
                                 },
                                 label = { Text(destLabel) },
                                 colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = LuminousAmber,
-                                    selectedTextColor = LuminousAmber,
-                                    indicatorColor = DeepBronze,
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                     unselectedIconColor = MutedStarlight,
                                     unselectedTextColor = MutedStarlight
                                 ),
                                 modifier = Modifier.testTag("rail_${dest.route}")
                             )
                         }
+                        Spacer(Modifier.weight(1f))
+                        NavigationRailItem(
+                            selected = false,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                navController.navigate(ROUTE_SETTINGS) { launchSingleTop = true }
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = stringResource(R.string.settings_title)
+                                )
+                            },
+                            label = { Text(stringResource(R.string.settings_title), maxLines = 1) },
+                            colors = NavigationRailItemDefaults.colors(
+                                unselectedIconColor = MaterialTheme.colorScheme.primary,
+                                unselectedTextColor = MutedStarlight
+                            ),
+                            modifier = Modifier
+                                .padding(bottom = 10.dp)
+                                .testTag("rail_settings")
+                        )
                     }
+                    VerticalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
                 }
 
                 Box(modifier = Modifier.weight(1f).fillMaxSize()) {
@@ -535,23 +671,6 @@ private fun AstralMainShell(
                         }
                         is DataUiState.Success -> {
                             val bundle = state.data
-                            if (bundle == null) {
-                                BirthProfileOnboardingScreen(
-                                    initialDisplayName = userDisplayName,
-                                    isGuestMode = isGuestMode,
-                                    onSave = { name, year, month, day, hour ->
-                                        viewModel.updateBirthProfile(name, year, month, day, hour)
-                                    },
-                                    onSwitchAccount = {
-                                        viewModel.voiceNarrator.stop()
-                                        if (isGuestMode) {
-                                            onExitGuestMode()
-                                        } else {
-                                            performSignOut(credentialManager, scope)
-                                        }
-                                    }
-                                )
-                            } else {
                             NavHost(
                                 navController = navController,
                                 startDestination = AstralRoute.TODAY.route,
@@ -567,17 +686,14 @@ private fun AstralMainShell(
                                         quota = quotaState,
                                         aiLanguage = aiLanguage,
                                         ritualStreakDays = ritualStreakDays,
+                                        moodCheckIns = moodCheckIns,
+                                        onSaveMoodCheckIn = viewModel::saveDailyMoodCheckIn,
                                         synthesisState = synthesisState,
                                         chatMessages = chatMessages,
                                         chatLoading = chatLoading,
                                         onEditProfile = { showEditProfileDialog = true },
-                                        onToggleLanguage = {
-                                            viewModel.setAiLanguage(
-                                                if (aiLanguage == AiLanguage.EN) AiLanguage.VI else AiLanguage.EN
-                                            )
-                                        },
+                                        onOpenLanguagePicker = { showLanguagePickerDialog = true },
                                         onRunSynthesis = { q -> viewModel.runCrossSystemSynthesis(q) },
-                                        onRunLocalSynthesis = { q -> viewModel.runCrossSystemSynthesis(q, forceLocal = true) },
                                         onSendChatMessage = { m -> viewModel.sendAstralChatMessage(m) },
                                         onClearChat = viewModel::clearAstralChat,
                                         onEnableEcoLite = { viewModel.setEcoLiteMode(true) },
@@ -588,7 +704,6 @@ private fun AstralMainShell(
                                             viewModel.submitAiFlag("SYNTHESIS", reason, excerpt)
                                         },
                                         onCardShared = { viewModel.recordCardShared("synthesis") },
-                                        isActiveSupporter = engagementStats.donationState.isActiveSupporter,
                                         showHomeDonationBanner = donationPlacement.showHomeBanner,
                                         showPostOpSupportCard = donationPlacement.showPostOperationCard,
                                         activeMilestone = activeMilestone,
@@ -612,9 +727,7 @@ private fun AstralMainShell(
                                         onAnalyzeSignature = { strokes, w, h ->
                                             viewModel.analyzeSignature(strokes, w, h)
                                         },
-                                        onAnalyzeSignatureLocal = { strokes, w, h ->
-                                            viewModel.analyzeSignature(strokes, w, h, forceLocal = true)
-                                        },
+                                        onAnalyzeSignaturePhoto = viewModel::analyzeSignaturePhoto,
                                         onDeleteSignature = viewModel::deleteSignatureReading,
                                         onFlagAi = { reason, excerpt ->
                                             viewModel.submitAiFlag("SIGNATURE", reason, excerpt)
@@ -645,16 +758,14 @@ private fun AstralMainShell(
                                         oracleHistory = oracleHistory,
                                         onDrawTarot = viewModel::drawTarotSpread,
                                         onInterpretTarot = { d -> viewModel.interpretTarot(d) },
-                                        onInterpretTarotLocal = { d -> viewModel.interpretTarot(d, forceLocal = true) },
                                         onCastIChingLine = viewModel::castIChingCoinLine,
                                         onCastFullIChing = viewModel::castFullIChingHexagram,
                                         onResetIChing = viewModel::resetIChing,
                                         onInterpretIChing = { d -> viewModel.interpretIChing(d) },
-                                        onInterpretIChingLocal = { d -> viewModel.interpretIChing(d, forceLocal = true) },
                                         onInterpretDream = { text, mood -> viewModel.interpretDream(text, mood) },
-                                        onInterpretDreamLocal = { text, mood -> viewModel.interpretDream(text, mood, forceLocal = true) },
                                         onGenerateTalisman = viewModel::generateVisualTalisman,
                                         onOpenByokSettings = { showAiPlanDialog = true },
+                                        onToggleFavorite = viewModel::toggleOracleFavorite,
                                         onDeleteReading = viewModel::deleteOracleReading,
                                         onFlagAi = viewModel::submitAiFlag,
                                         onCardShared = { viewModel.recordCardShared("oracle") },
@@ -666,50 +777,85 @@ private fun AstralMainShell(
                                 composable(AstralRoute.BONDS.route) {
                                     BondsScreen(
                                         userName = bundle.profile.displayName,
-                                        userEmail = userEmail,
-                                        isGuestMode = isGuestMode,
-                                        quota = quotaState,
                                         activeBond = activeBond,
                                         bondAiState = bondAiState,
                                         historyState = compatibilityHistory,
                                         onEvaluateBond = { name, y, m, d, type, ai ->
                                             viewModel.evaluateBond(name, y, m, d, type, ai)
                                         },
-                                        onEvaluateBondLocal = { name, y, m, d, type ->
-                                            viewModel.evaluateBond(name, y, m, d, type, requestAiSynthesis = true, forceLocal = true)
-                                        },
                                         onLoadSavedBond = viewModel::loadSavedBond,
                                         onDeleteSavedBond = viewModel::deleteCompatibility,
-                                        onOpenAiPlan = { showAiPlanDialog = true },
-                                        onEditProfile = { showEditProfileDialog = true },
-                                        onPinDailyWidget = pinDailyEnergyWidget,
-                                        onSignInWithGoogle = {
-                                            onGoogleSignInClicked(
-                                                context = context,
-                                                credentialManager = credentialManager,
-                                                onAuthSuccess = onSignedIn,
-                                                onAuthError = { msg -> viewModel.showSnackbarMessage(msg) },
-                                                scope = scope
-                                            )
-                                        },
-                                        onSignOut = {
-                                            viewModel.voiceNarrator.stop()
-                                            if (isGuestMode) {
-                                                onExitGuestMode()
-                                            } else {
-                                                performSignOut(credentialManager, scope)
-                                            }
-                                        },
                                         onFlagAi = { reason, excerpt ->
                                             viewModel.submitAiFlag("COMPATIBILITY", reason, excerpt)
                                         },
-                                        onOpenEngagementInspector = { showEngagementInspector = true },
                                         onCardShared = { viewModel.recordCardShared("compatibility") },
+                                        showPostOpSupportCard = donationPlacement.showPostOperationCard,
+                                        onOpenDonationDialog = { openDonationSheet("bonds") },
+                                        onDismissPostOpSupport = viewModel::dismissPostOperationSupportNudge
+                                    )
+                                }
+                                composable(ROUTE_SETTINGS) {
+                                    val selectedAccent by ThemePreferenceManager.accentFlow.collectAsStateWithLifecycle()
+                                    SettingsScreen(
+                                        profile = bundle.profile,
+                                        userEmail = userEmail,
+                                        quota = quotaState,
                                         isActiveSupporter = engagementStats.donationState.isActiveSupporter,
                                         supporterChannel = engagementStats.donationState.supporterChannel,
-                                        showPostOpSupportCard = donationPlacement.showPostOperationCard,
-                                        onOpenDonationDialog = { openDonationSheet("settings_bonds") },
-                                        onDismissPostOpSupport = viewModel::dismissPostOperationSupportNudge
+                                        isDeletingAccount = isDeletingAccount,
+                                        onBack = { navController.popBackStack() },
+                                        onLocaleSelected = applyAppAndAiLocale,
+                                        selectedAccent = selectedAccent,
+                                        onSelectAccent = { palette ->
+                                            ThemePreferenceManager.setAccent(context, palette)
+                                        },
+                                        onOpenAiPlan = { showAiPlanDialog = true },
+                                        onEditProfile = { showEditProfileDialog = true },
+                                        onPinDailyWidget = pinDailyEnergyWidget,
+                                        onCheckUpdate = {
+                                            viewModel.recordManualSuggestionAction(AutoSuggestionType.UPDATE_APP)
+                                            AppActionLauncher.openPlayStoreListing(context)
+                                        },
+                                        onShareApp = {
+                                            viewModel.recordManualSuggestionAction(AutoSuggestionType.SHARE_APP)
+                                            AppActionLauncher.shareApp(context)
+                                        },
+                                        onRateApp = {
+                                            viewModel.recordManualSuggestionAction(AutoSuggestionType.RATE_APP)
+                                            AppActionLauncher.openPlayStoreListing(context)
+                                        },
+                                        onOpenEngagementInspector = { showEngagementInspector = true },
+                                        onOpenDonationDialog = { openDonationSheet("settings") },
+                                        onStatusMessage = viewModel::showSnackbarMessage,
+                                        onExportData = {
+                                            val json = UserDataExporter.buildExportJson(
+                                                profile = bundle.profile,
+                                                moodCheckIns = moodCheckIns,
+                                                savedBonds = (compatibilityHistory as? DataUiState.Success)?.data.orEmpty(),
+                                                oracleReadings = (oracleHistory as? DataUiState.Success)?.data.orEmpty(),
+                                                signatureReadings = (signatureHistory as? DataUiState.Success)?.data.orEmpty()
+                                            )
+                                            val ok = UserDataExporter.exportAndShare(
+                                                context = context,
+                                                jsonContent = json,
+                                                chooserTitle = context.getString(R.string.settings_export_chooser)
+                                            )
+                                            viewModel.showSnackbarMessage(
+                                                context.getString(
+                                                    if (ok) R.string.settings_export_success else R.string.settings_export_error
+                                                )
+                                            )
+                                        },
+                                        onRestoreBackup = viewModel::restoreBackupBundle,
+                                        onDeleteAccount = {
+                                            viewModel.deleteAccountAndData {
+                                                performSignOut(credentialManager, scope)
+                                            }
+                                        },
+                                        onSignOut = {
+                                            viewModel.voiceNarrator.stop()
+                                            performSignOut(credentialManager, scope)
+                                        }
                                     )
                                 }
                             }
@@ -743,7 +889,10 @@ private fun AstralMainShell(
                                     selectedLanguage = aiLanguage,
                                     byokVerifyStatus = byokVerifyStatus,
                                     byokVerifying = byokVerifying,
-                                    onSelectLanguage = viewModel::setAiLanguage,
+                                    onOpenLanguagePicker = {
+                                        showAiPlanDialog = false
+                                        showLanguagePickerDialog = true
+                                    },
                                     onToggleEcoLite = viewModel::setEcoLiteMode,
                                     onClaimGrace = viewModel::claimGraceCreditsAndRetry,
                                     onVerifyByokKey = viewModel::verifyByokKey,
@@ -755,12 +904,25 @@ private fun AstralMainShell(
                                 )
                             }
 
+                            if (showLanguagePickerDialog) {
+                                LanguagePickerDialog(
+                                    selectedTag = AppLocaleManager.getSelectedLocaleTag(context),
+                                    onSelectLocale = { tag ->
+                                        showLanguagePickerDialog = false
+                                        applyAppAndAiLocale(tag)
+                                    },
+                                    onDismiss = { showLanguagePickerDialog = false }
+                                )
+                            }
+
                             if (showEngagementInspector) {
                                 EngagementInspectorDialog(
                                     stats = engagementStats,
                                     decision = lastSuggestionDecision,
                                     recentEvents = recentAppEvents,
                                     updateInfo = viewModel.currentUpdateAvailability(),
+                                    simulateUpdateAvailable = simulateUpdateAvailable,
+                                    onToggleSimulateUpdate = viewModel::toggleSimulateUpdateAvailable,
                                     onManualCheckUpdate = {
                                         viewModel.recordManualSuggestionAction(AutoSuggestionType.UPDATE_APP)
                                         AppActionLauncher.openPlayStoreListing(context)
@@ -819,10 +981,12 @@ private fun AstralMainShell(
                                     onDismiss = { showDonationDialog = false }
                                 )
                             }
-                            }
                         }
                     }
                 }
+            }
+            if (!isAppUnlocked && !isSplashVisible) {
+                AppLockOverlay(onUnlockClick = requestDeviceUnlock)
             }
         }
     }

@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.analytics.AutoSuggestionType
 import com.example.data.analytics.EngagementStatsSnapshot
@@ -199,11 +201,14 @@ fun EngagementInspectorDialog(
     decision: SuggestionDecision,
     recentEvents: List<LoggedAppEvent>,
     updateInfo: AppUpdateAvailability,
+    simulateUpdateAvailable: Boolean,
+    onToggleSimulateUpdate: (Boolean) -> Unit,
     onManualCheckUpdate: () -> Unit,
     onManualShareApp: () -> Unit,
     onManualRateApp: () -> Unit,
     onRunEvaluationCheck: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    showDebugControls: Boolean = BuildConfig.DEBUG
 ) {
     val timeFormatter = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
     val nowMs = System.currentTimeMillis()
@@ -262,70 +267,102 @@ fun EngagementInspectorDialog(
                     }
                 }
 
-                HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.5f))
+                if (showDebugControls) {
+                    HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.5f))
 
-                Surface(
-                    color = ObsidianNight.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, BorderGoldSubtle)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    Surface(
+                        color = ObsidianNight.copy(alpha = 0.65f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, BorderGoldSubtle)
                     ) {
-                        Text(stringResource(R.string.inspector_scheduler), style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
-                        Text(
-                            text = "v${updateInfo.installedVersionName} · #${stats.sessionCount} · ${elapsedSec}s · ${stats.distinctActiveDaysCount}d",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = IvoryInk
-                        )
-                        Text(
-                            text = "Ops: ${stats.totalPositiveActions} (${stats.currentSessionPositiveActions}) · 30d: ${stats.promptsInLast30Days(nowMs)}/${AutoSuggestionEngine.MAX_PROMPTS_PER_30_DAYS}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MutedStarlight
-                        )
-                        val gateSummary = decision.globalBlockReason
-                            ?: decision.selectedSuggestion?.let { "${it.displayName} (${decision.selectedScore}/100)" }
-                            ?: decision.selectedReason
-                        Text(
-                            text = gateSummary,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (decision.selectedSuggestion != null) JadeEmerald else LuminousAmber
-                        )
-                        decision.channelBreakdown.forEach { ch ->
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(stringResource(R.string.inspector_scheduler), style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
                             Text(
-                                text = "• ${ch.type.displayName}: ${if (ch.eligible) "${ch.score}" else "blocked"} (${ch.reason})",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = "v${updateInfo.installedVersionName} · #${stats.sessionCount} · ${elapsedSec}s · ${stats.distinctActiveDaysCount}d",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = IvoryInk
+                            )
+                            Text(
+                                text = "Ops: ${stats.totalPositiveActions} (${stats.currentSessionPositiveActions}) · 30d: ${stats.promptsInLast30Days(nowMs)}/${AutoSuggestionEngine.MAX_PROMPTS_PER_30_DAYS}",
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MutedStarlight
                             )
-                        }
-                    }
-                }
-
-                OutlinedButton(
-                    onClick = onRunEvaluationCheck,
-                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
-                    modifier = Modifier.fillMaxWidth().testTag("evaluate_scheduler_button")
-                ) {
-                    Text(stringResource(R.string.inspector_run_check), color = LuminousAmber)
-                }
-
-                HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.5f))
-                Text(stringResource(R.string.inspector_events, recentEvents.size), style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
-                if (recentEvents.isEmpty()) {
-                    Text(stringResource(R.string.inspector_no_events), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        recentEvents.take(25).forEach { ev ->
-                            val timeStr = timeFormatter.format(Date(ev.timestampMs))
-                            val metricText = ev.scoreOrMetric?.let { " [$it]" } ?: ""
+                            val gateSummary = decision.globalBlockReason
+                                ?: decision.selectedSuggestion?.let { "${it.displayName} (${decision.selectedScore}/100)" }
+                                ?: decision.selectedReason
                             Text(
-                                text = "$timeStr · ${ev.type.wireName}$metricText${if (ev.detail.isNotBlank()) " — ${ev.detail}" else ""}",
+                                text = gateSummary,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = IvoryInk.copy(alpha = 0.88f)
+                                color = if (decision.selectedSuggestion != null) JadeEmerald else LuminousAmber
                             )
+                            decision.channelBreakdown.forEach { ch ->
+                                Text(
+                                    text = "• ${ch.type.displayName}: ${if (ch.eligible) "${ch.score}" else "blocked"} (${ch.reason})",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MutedStarlight
+                                )
+                            }
                         }
                     }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.inspector_sim_update),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = IvoryInk,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = simulateUpdateAvailable,
+                            onCheckedChange = onToggleSimulateUpdate,
+                            modifier = Modifier.testTag("simulate_update_switch")
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onRunEvaluationCheck,
+                        border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
+                        modifier = Modifier.fillMaxWidth().testTag("evaluate_scheduler_button")
+                    ) {
+                        Text(stringResource(R.string.inspector_run_check), color = LuminousAmber)
+                    }
+
+                    HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.5f))
+                    Text(stringResource(R.string.inspector_events, recentEvents.size), style = MaterialTheme.typography.titleSmall, color = ChampagneGold)
+                    if (recentEvents.isEmpty()) {
+                        Text(stringResource(R.string.inspector_no_events), style = MaterialTheme.typography.bodySmall, color = MutedStarlight)
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            recentEvents.take(25).forEach { ev ->
+                                val timeStr = timeFormatter.format(Date(ev.timestampMs))
+                                val metricText = ev.scoreOrMetric?.let { " [$it]" } ?: ""
+                                Text(
+                                    text = "$timeStr · ${ev.type.wireName}$metricText${if (ev.detail.isNotBlank()) " — ${ev.detail}" else ""}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = IvoryInk.copy(alpha = 0.88f)
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.5f))
+                    Text(
+                        text = stringResource(R.string.settings_version, updateInfo.installedVersionName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = IvoryInk
+                    )
+                    Text(
+                        text = stringResource(R.string.suggest_min_freq),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MutedStarlight
+                    )
                 }
             }
         },

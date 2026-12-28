@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,7 +31,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.OfflineBolt
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
@@ -66,7 +70,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.SignatureMakeoverBlueprint
@@ -81,6 +84,7 @@ import com.example.ui.components.MetricProgressBar
 import com.example.ui.components.PostOperationSupportCard
 import com.example.ui.components.PulsingCosmicLoader
 import com.example.ui.components.ScoreRingGauge
+import com.example.ui.components.SignatureComparisonCard
 import com.example.ui.components.StaggeredReveal
 import com.example.ui.theme.AstralViolet
 import com.example.ui.theme.BorderGoldSubtle
@@ -102,7 +106,7 @@ fun InkStudioScreen(
     signatureAiState: SignatureAiState,
     historyState: DataUiState<List<SignatureReading>>,
     onAnalyzeSignature: (List<List<TimedStrokePoint>>, Float, Float) -> Unit,
-    onAnalyzeSignatureLocal: (List<List<TimedStrokePoint>>, Float, Float) -> Unit = { _, _, _ -> },
+    onAnalyzeSignaturePhoto: (Uri) -> Unit = {},
     onDeleteSignature: (String) -> Unit,
     onFlagAi: (reason: String, excerpt: String) -> Unit,
     onDrawingStateChanged: (Boolean) -> Unit = {},
@@ -123,6 +127,16 @@ fun InkStudioScreen(
     var celebratedGuideTitle by remember { mutableStateOf<String?>(null) }
     var showFlagDialog by remember { mutableStateOf(false) }
 
+    // Zero-permission Android Photo Picker for paper signature analysis
+    val signaturePhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            onAnalyzeSignaturePhoto(uri)
+        }
+    }
+
     LaunchedEffect(isDrawing) {
         onDrawingStateChanged(isDrawing)
     }
@@ -136,7 +150,7 @@ fun InkStudioScreen(
         derivedStateOf { SignatureCanvasEngine.extractTelemetry(allStrokes) }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(ObsidianNight)) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             // Prevent parent LazyColumn from hijacking vertical calligraphy strokes while signing
@@ -335,9 +349,8 @@ fun InkStudioScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            val slantDisplay = if (liveTelemetry.strokeCount == 0) "—" else liveTelemetry.slantLabel.substringBefore(" ")
-                            TelemetryChip(stringResource(R.string.ink_strokes), "${liveTelemetry.strokeCount}", Modifier.weight(0.75f))
-                            TelemetryChip(stringResource(R.string.ink_slant), slantDisplay, Modifier.weight(1.1f))
+                            TelemetryChip(stringResource(R.string.ink_strokes), "${liveTelemetry.strokeCount}", Modifier.weight(0.8f))
+                            TelemetryChip(stringResource(R.string.ink_slant), liveTelemetry.slantLabel.substringBefore(" "), Modifier.weight(1f))
                             TelemetryChip(stringResource(R.string.ink_velocity), "${liveTelemetry.averageVelocityPxPerSec.toInt()} px/s", Modifier.weight(1.1f))
                         }
 
@@ -443,6 +456,43 @@ fun InkStudioScreen(
                                 Text(stringResource(R.string.ink_analyze_cta), fontWeight = FontWeight.Bold)
                             }
                         }
+
+                        Spacer(Modifier.height(10.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                signaturePhotoPicker.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            enabled = signatureAiState !is SignatureAiState.Loading,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("import_signature_photo_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PhotoLibrary,
+                                contentDescription = null,
+                                tint = LuminousAmber,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.ink_import_photo),
+                                color = LuminousAmber,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.ink_import_photo_desc),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MutedStarlight
+                        )
                     }
                 }
             }
@@ -457,18 +507,6 @@ fun InkStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Icon(Icons.Rounded.ErrorOutline, null, tint = MaterialTheme.colorScheme.error)
                                 Text(signatureAiState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                            }
-                            if (allStrokes.isNotEmpty()) {
-                                Spacer(Modifier.height(10.dp))
-                                OutlinedButton(
-                                    onClick = { onAnalyzeSignatureLocal(allStrokes, canvasWidth, canvasHeight) },
-                                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.6f)),
-                                    modifier = Modifier.testTag("signature_local_reflex_button")
-                                ) {
-                                    Icon(Icons.Rounded.OfflineBolt, contentDescription = null, tint = LuminousAmber, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(stringResource(R.string.recovery_local_reflex), color = LuminousAmber)
-                                }
                             }
                         }
                     }
@@ -487,7 +525,7 @@ fun InkStudioScreen(
                                 ) {
                                     ScoreRingGauge(
                                         score = res.fengShuiScore,
-                                        label = "Feng Shui",
+                                        label = stringResource(R.string.ink_score_gauge_label),
                                         size = 104.dp
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
@@ -513,11 +551,11 @@ fun InkStudioScreen(
                                 Text(stringResource(R.string.ink_big_five), style = MaterialTheme.typography.labelSmall, color = ChampagneGold)
                                 Spacer(Modifier.height(8.dp))
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    MetricProgressBar("Openness", res.opennessScore, AstralViolet)
-                                    MetricProgressBar("Conscientiousness", res.conscientiousnessScore, JadeEmerald)
-                                    MetricProgressBar("Extraversion", res.extraversionScore, ChampagneGold)
-                                    MetricProgressBar("Agreeableness", res.agreeablenessScore, RoseQuartz)
-                                    MetricProgressBar("Emotional Stability", res.stabilityScore, Color(0xFF5FA8F5))
+                                    MetricProgressBar(stringResource(R.string.ink_trait_openness), res.opennessScore, AstralViolet)
+                                    MetricProgressBar(stringResource(R.string.ink_trait_conscientiousness), res.conscientiousnessScore, JadeEmerald)
+                                    MetricProgressBar(stringResource(R.string.ink_trait_extraversion), res.extraversionScore, ChampagneGold)
+                                    MetricProgressBar(stringResource(R.string.ink_trait_agreeableness), res.agreeablenessScore, RoseQuartz)
+                                    MetricProgressBar(stringResource(R.string.ink_trait_stability), res.stabilityScore, Color(0xFF5FA8F5))
                                 }
 
                                 Spacer(Modifier.height(16.dp))
@@ -646,6 +684,9 @@ fun InkStudioScreen(
                                 }
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (historyState.data.size >= 2) {
+                                        SignatureComparisonCard(history = historyState.data)
+                                    }
                                     historyState.data.take(6).forEach { item ->
                                         CelestialCard {
                                             Row(
@@ -660,14 +701,18 @@ fun InkStudioScreen(
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text("Score ${item.fengShuiScore}/100", style = MaterialTheme.typography.labelMedium, color = JadeEmerald)
+                                                    Text(
+                                                        text = stringResource(R.string.ink_score_format, item.fengShuiScore),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = JadeEmerald
+                                                    )
                                                     IconButton(
                                                         onClick = { onDeleteSignature(item.id) },
                                                         modifier = Modifier.size(48.dp).testTag("delete_signature_${item.id}")
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Rounded.DeleteOutline,
-                                                            contentDescription = "Delete signature scan",
+                                                            contentDescription = stringResource(R.string.action_delete),
                                                             tint = MutedStarlight,
                                                             modifier = Modifier.size(20.dp)
                                                         )
@@ -676,7 +721,7 @@ fun InkStudioScreen(
                                             }
                                             Spacer(Modifier.height(4.dp))
                                             Text(
-                                                text = "${item.slantLabel} · ${item.strokeCount} strokes",
+                                                text = stringResource(R.string.ink_strokes_format, item.slantLabel, item.strokeCount),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MutedStarlight
                                             )
@@ -715,8 +760,8 @@ private fun TelemetryChip(label: String, value: String, modifier: Modifier = Mod
         modifier = modifier
     ) {
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(value, style = MaterialTheme.typography.labelMedium, color = IvoryInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MutedStarlight)
+            Text(value, style = MaterialTheme.typography.labelMedium, color = IvoryInk, maxLines = 1)
         }
     }
 }

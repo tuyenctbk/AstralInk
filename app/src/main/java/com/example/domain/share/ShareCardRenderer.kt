@@ -7,10 +7,12 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.content.FileProvider
+import com.example.R
 import java.io.File
 import java.io.FileOutputStream
 
@@ -32,7 +34,6 @@ object ShareCardRenderer {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // Luxury midnight obsidian gradient
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, width.toFloat(), height.toFloat(),
@@ -43,17 +44,8 @@ object ShareCardRenderer {
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-        // Ornamental double gold frame
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(228, 190, 115)
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-        canvas.drawRoundRect(RectF(48f, 48f, width - 48f, height - 48f), 36f, 36f, borderPaint)
-        borderPaint.alpha = 90
-        canvas.drawRoundRect(RectF(66f, 66f, width - 66f, height - 66f), 28f, 28f, borderPaint)
+        drawOrnateFrame(canvas, width, height)
 
-        // Subtle astrolabe rings
         val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(38, 228, 190, 115)
             style = Paint.Style.STROKE
@@ -78,8 +70,14 @@ object ShareCardRenderer {
             typeface = Typeface.SANS_SERIF
         }
 
-        goldPaint.textSize = 34f
-        canvas.drawText("ASTRAL INK · SYNASTRY CARD", width / 2f, 150f, goldPaint)
+        val appName = context.getString(R.string.app_name).uppercase()
+        goldPaint.textSize = 32f
+        canvas.drawText(
+            "$appName · ${context.getString(R.string.share_card_synastry_header).uppercase()}",
+            width / 2f,
+            150f,
+            goldPaint
+        )
 
         val pairTitle = "${userName.take(20)}  ×  ${partnerName.take(20)}"
         ivoryPaint.textSize = 52f
@@ -92,7 +90,6 @@ object ShareCardRenderer {
         mutedPaint.textSize = 32f
         canvas.drawText(bondLabel.uppercase(), width / 2f, 288f, mutedPaint)
 
-        // Big score emblem
         goldPaint.textSize = 180f
         goldPaint.isFakeBoldText = true
         canvas.drawText("$overallScore%", width / 2f, 565f, goldPaint)
@@ -102,14 +99,13 @@ object ShareCardRenderer {
         ivoryPaint.typeface = Typeface.SERIF
         canvas.drawText(resonanceTitle, width / 2f, 650f, ivoryPaint)
 
-        // 3 Layer Pillars
         val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(170, 24, 32, 56)
         }
         val pillars = listOf(
-            Triple("WESTERN ASTROLOGY", "$astroScore%", 820f),
-            Triple("EASTERN BAZI", "$baziScore%", 955f),
-            Triple("NUMEROLOGY", "$numScore%", 1090f)
+            Triple(context.getString(R.string.charts_tab_astro).uppercase(), "$astroScore%", 820f),
+            Triple(context.getString(R.string.charts_tab_bazi).uppercase(), "$baziScore%", 955f),
+            Triple(context.getString(R.string.charts_tab_num).uppercase(), "$numScore%", 1090f)
         )
         for ((label, score, topY) in pillars) {
             canvas.drawRoundRect(RectF(120f, topY, width - 120f, topY + 104f), 22f, 22f, cardPaint)
@@ -129,9 +125,19 @@ object ShareCardRenderer {
         }
 
         mutedPaint.textSize = 24f
-        canvas.drawText("For self-reflection & cultural exploration · Astral Ink", width / 2f, height - 96f, mutedPaint)
+        canvas.drawText(
+            context.getString(R.string.share_card_footer, context.getString(R.string.app_name)),
+            width / 2f,
+            height - 96f,
+            mutedPaint
+        )
 
-        shareBitmap(context, bitmap, "astral_bond_card.png", "Share Compatibility Aura Card")
+        shareBitmap(
+            context,
+            bitmap,
+            "astral_bond_card.png",
+            context.getString(R.string.share_card_chooser_bond)
+        )
     }
 
     fun shareSignatureCard(
@@ -157,12 +163,7 @@ object ShareCardRenderer {
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(228, 190, 115)
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-        canvas.drawRoundRect(RectF(48f, 48f, width - 48f, height - 48f), 36f, 36f, borderPaint)
+        drawOrnateFrame(canvas, width, height)
 
         val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(228, 190, 115)
@@ -180,8 +181,14 @@ object ShareCardRenderer {
             typeface = Typeface.SANS_SERIF
         }
 
-        goldPaint.textSize = 34f
-        canvas.drawText("ASTRAL INK · SIGNATURE SCORECARD", width / 2f, 155f, goldPaint)
+        val appName = context.getString(R.string.app_name)
+        goldPaint.textSize = 32f
+        canvas.drawText(
+            "${appName.uppercase()} · ${context.getString(R.string.share_card_signature_header).uppercase()}",
+            width / 2f,
+            155f,
+            goldPaint
+        )
 
         ivoryPaint.textSize = 50f
         ivoryPaint.isFakeBoldText = true
@@ -196,7 +203,12 @@ object ShareCardRenderer {
         canvas.drawText("$fengShuiScore", width / 2f, 495f, goldPaint)
 
         mutedPaint.textSize = 30f
-        canvas.drawText("FENG SHUI SIGNATURE BALANCE", width / 2f, 555f, mutedPaint)
+        canvas.drawText(
+            context.getString(R.string.share_card_signature_subtitle).uppercase(),
+            width / 2f,
+            555f,
+            mutedPaint
+        )
 
         ivoryPaint.textSize = 44f
         ivoryPaint.typeface = Typeface.SERIF
@@ -207,9 +219,13 @@ object ShareCardRenderer {
         canvas.drawText(safeStyle, width / 2f, 660f, ivoryPaint)
 
         mutedPaint.textSize = 30f
-        canvas.drawText("Baseline Slant: $slantLabel", width / 2f, 725f, mutedPaint)
+        canvas.drawText(
+            context.getString(R.string.share_card_signature_slant, slantLabel),
+            width / 2f,
+            725f,
+            mutedPaint
+        )
 
-        // Wrap summary text cleanly
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(224, 219, 210)
             textSize = 32f
@@ -218,9 +234,19 @@ object ShareCardRenderer {
         drawWrappedCenteredText(canvas, summary.take(280), width / 2f, 845f, width - 220f, 46f, 1160f, bodyPaint)
 
         mutedPaint.textSize = 24f
-        canvas.drawText("AI Graphology & Self-Reflection · Astral Ink", width / 2f, height - 96f, mutedPaint)
+        canvas.drawText(
+            context.getString(R.string.share_card_footer, appName),
+            width / 2f,
+            height - 96f,
+            mutedPaint
+        )
 
-        shareBitmap(context, bitmap, "astral_signature_card.png", "Share Signature Scorecard")
+        shareBitmap(
+            context,
+            bitmap,
+            "astral_signature_card.png",
+            context.getString(R.string.share_card_chooser_signature)
+        )
     }
 
     fun shareOracleCard(
@@ -238,37 +264,44 @@ object ShareCardRenderer {
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, width.toFloat(), height.toFloat(),
-                intArrayOf(Color.rgb(9, 14, 28), Color.rgb(25, 22, 52), Color.rgb(11, 16, 30)),
+                intArrayOf(Color.rgb(8, 12, 26), Color.rgb(28, 22, 58), Color.rgb(11, 16, 30)),
                 null,
                 Shader.TileMode.CLAMP
             )
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(228, 190, 115)
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
+        // Ambient starfield accents
+        val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(95, 240, 214, 150)
         }
-        canvas.drawRoundRect(RectF(48f, 48f, width - 48f, height - 48f), 36f, 36f, borderPaint)
-        borderPaint.alpha = 85
-        canvas.drawRoundRect(RectF(66f, 66f, width - 66f, height - 66f), 28f, 28f, borderPaint)
+        listOf(
+            Triple(165f, 200f, 3.5f), Triple(910f, 240f, 4f), Triple(130f, 640f, 2.5f),
+            Triple(950f, 700f, 3f), Triple(210f, 1080f, 3f), Triple(870f, 1040f, 3.5f),
+            Triple(540f, 104f, 4.5f), Triple(310f, 310f, 2f), Triple(770f, 320f, 2f)
+        ).forEach { (cx, cy, r) -> canvas.drawCircle(cx, cy, r, starPaint) }
 
+        drawOrnateFrame(canvas, width, height)
+
+        // Concentric celestial emblem behind quote
         val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(34, 228, 190, 115)
+            color = Color.argb(38, 228, 190, 115)
             style = Paint.Style.STROKE
             strokeWidth = 2f
         }
-        canvas.drawCircle(width / 2f, 310f, 150f, ringPaint)
+        canvas.drawCircle(width / 2f, 330f, 165f, ringPaint)
+        ringPaint.alpha = 24
+        canvas.drawCircle(width / 2f, 330f, 210f, ringPaint)
 
+        val appName = context.getString(R.string.app_name)
         val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(228, 190, 115)
             textAlign = Paint.Align.CENTER
             typeface = Typeface.SERIF
-            textSize = 32f
+            textSize = 31f
         }
         val ivoryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(244, 240, 232)
+            color = Color.rgb(246, 242, 234)
             textAlign = Paint.Align.CENTER
             typeface = Typeface.SERIF
         }
@@ -276,11 +309,11 @@ object ShareCardRenderer {
             color = Color.rgb(86, 199, 163)
             textAlign = Paint.Align.CENTER
             typeface = Typeface.SANS_SERIF
-            textSize = 30f
+            textSize = 29f
             isFakeBoldText = true
         }
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(224, 219, 210)
+            color = Color.rgb(228, 223, 214)
             textAlign = Paint.Align.CENTER
             typeface = Typeface.SANS_SERIF
             textSize = 31f
@@ -292,51 +325,105 @@ object ShareCardRenderer {
             textSize = 24f
         }
 
-        canvas.drawText("ASTRAL INK · ${modeTitle.uppercase().take(26)}", width / 2f, 148f, goldPaint)
+        // Top header
+        canvas.drawText(
+            "${appName.uppercase()} · ${modeTitle.uppercase().take(26)}",
+            width / 2f,
+            152f,
+            goldPaint
+        )
 
+        // Drawn card / hexagram pill badge
         val cleanDrawn = drawnSummary.take(72)
-        while (emeraldPaint.measureText(cleanDrawn) > width - 170f && emeraldPaint.textSize > 22f) {
-            emeraldPaint.textSize -= 2f
+        if (cleanDrawn.isNotBlank()) {
+            while (emeraldPaint.measureText(cleanDrawn) > width - 220f && emeraldPaint.textSize > 20f) {
+                emeraldPaint.textSize -= 2f
+            }
+            val pillW = (emeraldPaint.measureText(cleanDrawn) + 76f).coerceAtMost(width - 140f)
+            val pillRect = RectF(
+                (width - pillW) / 2f,
+                192f,
+                (width + pillW) / 2f,
+                258f
+            )
+            val pillFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(46, 86, 199, 163)
+            }
+            val pillBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(135, 86, 199, 163)
+                style = Paint.Style.STROKE
+                strokeWidth = 2f
+            }
+            canvas.drawRoundRect(pillRect, 34f, 34f, pillFill)
+            canvas.drawRoundRect(pillRect, 34f, 34f, pillBorder)
+            canvas.drawText(cleanDrawn, width / 2f, 236f, emeraldPaint)
         }
-        canvas.drawText(cleanDrawn, width / 2f, 236f, emeraldPaint)
 
+        // Question quote
         ivoryPaint.textSize = 42f
         val qEndY = drawWrappedCenteredText(
             canvas,
             "“${question.trim().take(120)}”",
             width / 2f,
-            340f,
+            345f,
             width - 200f,
             54f,
-            500f,
+            520f,
             ivoryPaint
         )
 
+        // Ornamental diamond divider
+        val divY = (qEndY + 42f).coerceAtMost(565f)
         val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(120, 228, 190, 115)
+            color = Color.argb(130, 228, 190, 115)
             strokeWidth = 2f
         }
-        val divY = (qEndY + 34f).coerceAtMost(540f)
-        canvas.drawLine(240f, divY, width - 240f, divY, dividerPaint)
+        canvas.drawLine(200f, divY, width / 2f - 28f, divY, dividerPaint)
+        canvas.drawLine(width / 2f + 28f, divY, width - 200f, divY, dividerPaint)
+        drawDiamondStar(canvas, width / 2f, divY, 12f, Color.rgb(228, 190, 115))
+
+        // Interpretation card surface
+        val excerptTop = divY + 38f
+        val excerptBottom = height - 150f
+        val panelFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(120, 16, 22, 42)
+        }
+        val panelBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(65, 228, 190, 115)
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f
+        }
+        canvas.drawRoundRect(RectF(108f, excerptTop, width - 108f, excerptBottom), 28f, 28f, panelFill)
+        canvas.drawRoundRect(RectF(108f, excerptTop, width - 108f, excerptBottom), 28f, 28f, panelBorder)
 
         val sanitizedExcerpt = excerpt
             .replace(Regex("[#*`]+"), "")
             .replace(Regex("\\s+"), " ")
             .trim()
-            .take(440)
+            .take(460)
         drawWrappedCenteredText(
             canvas,
             sanitizedExcerpt,
             width / 2f,
-            divY + 72f,
-            width - 200f,
+            excerptTop + 72f,
+            width - 280f,
             46f,
-            1165f,
+            excerptBottom - 44f,
             bodyPaint
         )
 
-        canvas.drawText("For self-reflection & cultural exploration · Astral Ink", width / 2f, height - 96f, mutedPaint)
-        shareBitmap(context, bitmap, "astral_oracle_card.png", "Share Reflection Card")
+        canvas.drawText(
+            context.getString(R.string.share_card_footer, appName),
+            width / 2f,
+            height - 92f,
+            mutedPaint
+        )
+        shareBitmap(
+            context,
+            bitmap,
+            "astral_oracle_card.png",
+            context.getString(R.string.share_card_chooser_oracle)
+        )
     }
 
     fun shareTalismanArtwork(
@@ -361,21 +448,27 @@ object ShareCardRenderer {
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
 
+        drawOrnateFrame(canvas, width, height)
+
+        val appName = context.getString(R.string.app_name)
+        val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(228, 190, 115)
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.SERIF
+            textSize = 31f
+        }
+        canvas.drawText(
+            "${appName.uppercase()} · ${context.getString(R.string.share_card_talisman_header).uppercase()}",
+            width / 2f,
+            126f,
+            goldPaint
+        )
+
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(228, 190, 115)
             style = Paint.Style.STROKE
             strokeWidth = 3f
         }
-        canvas.drawRoundRect(RectF(44f, 44f, width - 44f, height - 44f), 36f, 36f, borderPaint)
-
-        val goldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(228, 190, 115)
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.SERIF
-            textSize = 32f
-        }
-        canvas.drawText("ASTRAL INK · PERSONAL TALISMAN", width / 2f, 126f, goldPaint)
-
         val artRect = RectF(100f, 166f, width - 100f, 1046f)
         canvas.drawBitmap(artwork, null, artRect, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         canvas.drawRect(artRect, borderPaint)
@@ -398,9 +491,54 @@ object ShareCardRenderer {
         canvas.drawText(subtitle.take(48), width / 2f, 1196f, subPaint)
 
         subPaint.textSize = 22f
-        canvas.drawText("Crafted via Astral Ink Visual Talisman Studio", width / 2f, height - 82f, subPaint)
+        canvas.drawText(
+            context.getString(R.string.share_card_footer, appName),
+            width / 2f,
+            height - 82f,
+            subPaint
+        )
 
-        shareBitmap(context, bitmap, "astral_talisman_card.png", "Share Personal Talisman")
+        shareBitmap(
+            context,
+            bitmap,
+            "astral_talisman_card.png",
+            context.getString(R.string.share_card_chooser_talisman)
+        )
+    }
+
+    private fun drawOrnateFrame(canvas: Canvas, width: Int, height: Int) {
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(228, 190, 115)
+            style = Paint.Style.STROKE
+            strokeWidth = 3f
+        }
+        canvas.drawRoundRect(RectF(48f, 48f, width - 48f, height - 48f), 36f, 36f, borderPaint)
+        borderPaint.alpha = 85
+        canvas.drawRoundRect(RectF(66f, 66f, width - 66f, height - 66f), 28f, 28f, borderPaint)
+
+        val cornerColor = Color.rgb(228, 190, 115)
+        drawDiamondStar(canvas, 86f, 86f, 8f, cornerColor)
+        drawDiamondStar(canvas, width - 86f, 86f, 8f, cornerColor)
+        drawDiamondStar(canvas, 86f, height - 86f, 8f, cornerColor)
+        drawDiamondStar(canvas, width - 86f, height - 86f, 8f, cornerColor)
+    }
+
+    private fun drawDiamondStar(canvas: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+        val path = Path().apply {
+            moveTo(cx, cy - r)
+            lineTo(cx + r * 0.35f, cy - r * 0.35f)
+            lineTo(cx + r, cy)
+            lineTo(cx + r * 0.35f, cy + r * 0.35f)
+            lineTo(cx, cy + r)
+            lineTo(cx - r * 0.35f, cy + r * 0.35f)
+            lineTo(cx - r, cy)
+            lineTo(cx - r * 0.35f, cy - r * 0.35f)
+            close()
+        }
+        canvas.drawPath(
+            path,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        )
     }
 
     private fun drawWrappedCenteredText(

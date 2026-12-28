@@ -5,6 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import com.example.data.locale.AppLocaleManager
 import java.security.KeyStore
 import java.util.Calendar
 import java.util.Locale
@@ -34,19 +35,192 @@ object AiModelConfig {
     const val REQUEST_TIMEOUT_MS = 60_000L
 }
 
-enum class AiLanguage(val code: String, val shortLabel: String, val displayLabel: String, val promptInstruction: String) {
+enum class AiLanguage(
+    val code: String,
+    val bcp47Tag: String,
+    val ttsLocaleTag: String,
+    val shortLabel: String,
+    val displayLabel: String,
+    val promptInstruction: String
+) {
     EN(
         code = "EN",
+        bcp47Tag = "en",
+        ttsLocaleTag = "en-US",
         shortLabel = "EN",
         displayLabel = "English",
         promptInstruction = "Write your entire response in natural, warm modern English."
     ),
     VI(
         code = "VI",
+        bcp47Tag = "vi",
+        ttsLocaleTag = "vi-VN",
         shortLabel = "VI",
         displayLabel = "Tiếng Việt",
         promptInstruction = "Write your entire response in natural, refined modern Vietnamese (Tiếng Việt), keeping standard Eastern terms (Bát Tự, Ngũ Hành, Dụng Thần, Tử Vi, Kinh Dịch) accurate and empowering."
-    )
+    ),
+    ES(
+        code = "ES",
+        bcp47Tag = "es",
+        ttsLocaleTag = "es-ES",
+        shortLabel = "ES",
+        displayLabel = "Español",
+        promptInstruction = "Write your entire response in natural, warm modern Spanish (Español)."
+    ),
+    FR(
+        code = "FR",
+        bcp47Tag = "fr",
+        ttsLocaleTag = "fr-FR",
+        shortLabel = "FR",
+        displayLabel = "Français",
+        promptInstruction = "Write your entire response in natural, refined modern French (Français)."
+    ),
+    DE(
+        code = "DE",
+        bcp47Tag = "de",
+        ttsLocaleTag = "de-DE",
+        shortLabel = "DE",
+        displayLabel = "Deutsch",
+        promptInstruction = "Write your entire response in natural, clear modern German (Deutsch)."
+    ),
+    PT(
+        code = "PT",
+        bcp47Tag = "pt",
+        ttsLocaleTag = "pt-BR",
+        shortLabel = "PT",
+        displayLabel = "Português",
+        promptInstruction = "Write your entire response in natural, warm modern Portuguese (Português)."
+    ),
+    IT(
+        code = "IT",
+        bcp47Tag = "it",
+        ttsLocaleTag = "it-IT",
+        shortLabel = "IT",
+        displayLabel = "Italiano",
+        promptInstruction = "Write your entire response in natural, expressive modern Italian (Italiano)."
+    ),
+    JA(
+        code = "JA",
+        bcp47Tag = "ja",
+        ttsLocaleTag = "ja-JP",
+        shortLabel = "JA",
+        displayLabel = "日本語",
+        promptInstruction = "Write your entire response in polite, natural modern Japanese (日本語), keeping astrological and Eastern philosophy terms (四柱推命, 五行, 易経) clear and thoughtful."
+    ),
+    KO(
+        code = "KO",
+        bcp47Tag = "ko",
+        ttsLocaleTag = "ko-KR",
+        shortLabel = "KO",
+        displayLabel = "한국어",
+        promptInstruction = "Write your entire response in warm, polite modern Korean (한국어), keeping Eastern terms (사주, 오행, 주역) natural and empowering."
+    ),
+    ZH_CN(
+        code = "ZH_CN",
+        bcp47Tag = "zh-CN",
+        ttsLocaleTag = "zh-CN",
+        shortLabel = "简中",
+        displayLabel = "简体中文",
+        promptInstruction = "Write your entire response in natural, graceful Simplified Chinese (简体中文), using accurate BaZi, Five Elements (五行), and I Ching (易经) terminology."
+    ),
+    ZH_TW(
+        code = "ZH_TW",
+        bcp47Tag = "zh-TW",
+        ttsLocaleTag = "zh-TW",
+        shortLabel = "繁中",
+        displayLabel = "繁體中文",
+        promptInstruction = "Write your entire response in natural, graceful Traditional Chinese (繁體中文), using accurate BaZi (八字), Five Elements (五行), Zi Wei Dou Shu (紫微斗數), and I Ching (易經) terminology."
+    ),
+    HI(
+        code = "HI",
+        bcp47Tag = "hi",
+        ttsLocaleTag = "hi-IN",
+        shortLabel = "HI",
+        displayLabel = "हिन्दी",
+        promptInstruction = "Write your entire response in natural, warm modern Hindi (हिन्दी)."
+    ),
+    ID(
+        code = "ID",
+        bcp47Tag = "id",
+        ttsLocaleTag = "id-ID",
+        shortLabel = "ID",
+        displayLabel = "Bahasa Indonesia",
+        promptInstruction = "Write your entire response in natural, friendly modern Indonesian (Bahasa Indonesia)."
+    ),
+    TH(
+        code = "TH",
+        bcp47Tag = "th",
+        ttsLocaleTag = "th-TH",
+        shortLabel = "TH",
+        displayLabel = "ไทย",
+        promptInstruction = "Write your entire response in natural, polite modern Thai (ภาษาไทย)."
+    ),
+    AR(
+        code = "AR",
+        bcp47Tag = "ar",
+        ttsLocaleTag = "ar-SA",
+        shortLabel = "AR",
+        displayLabel = "العربية",
+        promptInstruction = "Write your entire response in clear, warm Modern Standard Arabic (العربية)."
+    ),
+    TR(
+        code = "TR",
+        bcp47Tag = "tr",
+        ttsLocaleTag = "tr-TR",
+        shortLabel = "TR",
+        displayLabel = "Türkçe",
+        promptInstruction = "Write your entire response in natural, warm modern Turkish (Türkçe)."
+    ),
+    RU(
+        code = "RU",
+        bcp47Tag = "ru",
+        ttsLocaleTag = "ru-RU",
+        shortLabel = "RU",
+        displayLabel = "Русский",
+        promptInstruction = "Write your entire response in natural, thoughtful modern Russian (Русский)."
+    ),
+    PL(
+        code = "PL",
+        bcp47Tag = "pl",
+        ttsLocaleTag = "pl-PL",
+        shortLabel = "PL",
+        displayLabel = "Polski",
+        promptInstruction = "Write your entire response in natural, warm modern Polish (Polski)."
+    ),
+    NL(
+        code = "NL",
+        bcp47Tag = "nl",
+        ttsLocaleTag = "nl-NL",
+        shortLabel = "NL",
+        displayLabel = "Nederlands",
+        promptInstruction = "Write your entire response in natural, clear modern Dutch (Nederlands)."
+    ),
+    UK(
+        code = "UK",
+        bcp47Tag = "uk",
+        ttsLocaleTag = "uk-UA",
+        shortLabel = "UK",
+        displayLabel = "Українська",
+        promptInstruction = "Write your entire response in natural, warm modern Ukrainian (Українська)."
+    );
+
+    companion object {
+        fun fromBcp47Tag(tag: String?, fallbackSystemTag: String = Locale.getDefault().toLanguageTag()): AiLanguage {
+            val normalized = AppLocaleManager.normalizeTag(tag).ifEmpty {
+                AppLocaleManager.normalizeTag(fallbackSystemTag)
+            }
+            return entries.firstOrNull { it.bcp47Tag.equals(normalized, ignoreCase = true) } ?: EN
+        }
+
+        fun resolveForApp(context: Context): AiLanguage {
+            val savedTag = AppLocaleManager.getSelectedLocaleTag(context)
+            val effectiveTag = savedTag.ifEmpty {
+                context.resources.configuration.locales[0]?.toLanguageTag()
+                    ?: Locale.getDefault().toLanguageTag()
+            }
+            return fromBcp47Tag(effectiveTag)
+        }
+    }
 }
 
 enum class AiFeature(val label: String) {
@@ -212,6 +386,10 @@ class RitualAndPrefsStore(context: Context, userId: String) {
     }
 
     fun getStreakDays(): Int = prefs.getInt(KEY_STREAK_DAYS, 1).coerceAtLeast(1)
+
+    fun clearAll() {
+        prefs.edit().clear().apply()
+    }
 
     private fun formatIso(cal: Calendar): String = String.format(
         Locale.US,

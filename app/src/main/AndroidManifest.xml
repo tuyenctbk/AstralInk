@@ -4,6 +4,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -25,6 +27,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <provider
@@ -47,6 +52,15 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_daily_energy_info" />
+        </receiver>
+
+        <receiver
+            android:name=".domain.reminder.DailyBriefingReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.soloprono.astralink.ACTION_DAILY_BRIEFING_REMINDER" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
         </receiver>
     </application>
 
