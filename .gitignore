@@ -6,31 +6,56 @@ build/
 **/build/
 *.apk
 *.aab
+*.apks
+*.idsig
 *.ap_
 *.dex
 *.class
 *.hprof
 /captures/
+**/outputs/
 .externalNativeBuild/
 .cxx/
 .navigation/
+lint-results*.html
+lint-results*.xml
+hs_err_pid*.log
+replay_pid*.log
+.gradle-cache/
 
 # Local Config, Secrets & Signing Keys
 /local.properties
 local.properties
+local.defaults.properties
+key.properties
+signing.properties
 *.jks
 *.keystore
+*.bks
 *.p12
+*.pfx
+*.pk8
+*.key
+*.crt
+*.cer
+*.der
 *.pem
+*.gpg
+*.asc
 .env
 .env.local
 .env.*.local
 !.env.example
 google-services.json
 app/google-services.json
+GoogleService-Info.plist
+service-account*.json
+*firebase-adminsdk*.json
 
 # IDE / Android Studio / IntelliJ
 *.iml
+*.iws
+*.ipr
 /.idea/caches/
 /.idea/libraries/
 /.idea/modules.xml
@@ -47,6 +72,10 @@ app/google-services.json
 /.idea/encodings.xml
 /.idea/jarRepositories.xml
 /.idea/vcs.xml
+/.idea/shelf/
+/.idea/tasks.xml
+/.idea/usage.statistics.xml
+.fleet/
 .vscode/
 
 # Firebase & Cloud Functions / Node
@@ -58,11 +87,21 @@ ui-debug.log*
 node_modules/
 functions/node_modules/
 functions/lib/
+functions/.runtimeconfig.json
+functions/.env*
+!functions/.env.example
+*.tsbuildinfo
+coverage/
 
 # OS & Temp Files
 .DS_Store
 ._*
 Thumbs.db
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
 *.swp
 *.swo
 *~

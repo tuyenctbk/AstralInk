@@ -239,7 +239,7 @@ object AstrologyEngine {
         )
     }
 
-    private fun computeKeyTransit(
+    internal fun computeKeyTransit(
         todayJd: Double,
         natalSun: PlanetaryPlacement,
         natalMoon: PlanetaryPlacement

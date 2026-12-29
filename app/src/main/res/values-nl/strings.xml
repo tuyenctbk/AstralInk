@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Mijlpaal: %1$d lezingen</string>
     <string name="support_milestone_desc">Je hebt %1$d lezingen voltooid. Overweeg steun voor advertentievrije ontwikkeling.</string>
     <string name="support_dev_title">Ontwikkeling steunen</string>
-    <string name="support_dev_desc">100% advertentievrij &amp; privacygericht. Steun via PayPal QR, Ko-fi of Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% advertentievrij &amp; privacygericht. Steun via PayPal QR, Ko-fi of Play Store.</string>
     <string name="support_dev_thanks">Bedankt voor je steun aan Astral Ink! Alle meldingen zijn uitgeschakeld.</string>
     <string name="support_buy_coffee">Trakteer de ontwikkelaar op koffie</string>
     <string name="support_auto_title">Houd Astral Ink advertentievrij</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">Over &amp; privacy</string>
     <string name="settings_version">Versie %1$s</string>
     <string name="privacy_policy_title">Privacybeleid</string>
-    <string name="privacy_policy_summary">Astral Ink is 100% advertentievrij, verkoopt nooit persoonlijke gegevens en slaat geen ruwe handtekeningen op onze servers op.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink is 100% advertentievrij, verkoopt nooit persoonlijke gegevens en slaat geen ruwe handtekeningen op onze servers op.</string>
     <string name="privacy_sec_data_title">Account &amp; cloudsynchronisatie</string>
     <string name="privacy_sec_data_body">Google Sign-In synchroniseert je geboorteprofiel, relaties en dagboek privé met Firebase Firestore. Optionele BYOK-sleutels blijven AES-256 versleuteld op je apparaat.</string>
     <string name="privacy_sec_ai_title">AI-verwerking</string>

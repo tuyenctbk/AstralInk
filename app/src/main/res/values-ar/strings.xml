@@ -281,7 +281,7 @@
     <string name="support_milestone_title">إنجاز: %1$d قراءة</string>
     <string name="support_milestone_desc">أتممت %1$d قراءة. فكّر في دعم التطبيق الخالي من الإعلانات.</string>
     <string name="support_dev_title">دعم التطوير</string>
-    <string name="support_dev_desc">خالٍ من الإعلانات 100% ويحترم خصوصيتك. ادعم عبر PayPal QR أو Ko-fi أو Play Store.</string>
+    <string name="support_dev_desc" formatted="false">خالٍ من الإعلانات 100% ويحترم خصوصيتك. ادعم عبر PayPal QR أو Ko-fi أو Play Store.</string>
     <string name="support_dev_thanks">شكراً لدعمك Astral Ink! تم كتم جميع التنبيهات الترويجية.</string>
     <string name="support_buy_coffee">اشترِ قهوة للمطور</string>
     <string name="support_auto_title">حافظ على Astral Ink دون إعلانات</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">حول التطبيق والخصوصية</string>
     <string name="settings_version">الإصدار %1$s</string>
     <string name="privacy_policy_title">سياسة الخصوصية</string>
-    <string name="privacy_policy_summary">تطبيق Astral Ink خالٍ تماماً من الإعلانات، ولا يبيع بياناتك الشخصية أبداً، ولا يخزّن صور التوقيعات الخام على خوادمنا.</string>
+    <string name="privacy_policy_summary" formatted="false">تطبيق Astral Ink خالٍ تماماً من الإعلانات، ولا يبيع بياناتك الشخصية أبداً، ولا يخزّن صور التوقيعات الخام على خوادمنا.</string>
     <string name="privacy_sec_data_title">الحساب والمزامنة السحابية</string>
     <string name="privacy_sec_data_body">يزامن تسجيل الدخول عبر Google ملف ميلادك والروابط والمذكرات بخصوصية في Firebase Firestore، وتبقى مفاتيح BYOK مشفّرة محلياً بـ AES-256.</string>
     <string name="privacy_sec_ai_title">معالجة الذكاء الاصطناعي</string>

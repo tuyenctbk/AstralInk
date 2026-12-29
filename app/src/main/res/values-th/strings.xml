@@ -281,7 +281,7 @@
     <string name="support_milestone_title">ความสำเร็จ: %1$d คำอ่าน</string>
     <string name="support_milestone_desc">คุณใช้งานครบ %1$d คำอ่านแล้ว ร่วมสนับสนุนแอปปลอดโฆษณาได้ตามสะดวก</string>
     <string name="support_dev_title">สนับสนุนการพัฒนา</string>
-    <string name="support_dev_desc">ปลอดโฆษณา 100% และเคารพความเป็นส่วนตัว สนับสนุนผ่าน PayPal QR, Ko-fi หรือ Play Store</string>
+    <string name="support_dev_desc" formatted="false">ปลอดโฆษณา 100% และเคารพความเป็นส่วนตัว สนับสนุนผ่าน PayPal QR, Ko-fi หรือ Play Store</string>
     <string name="support_dev_thanks">ขอบคุณที่สนับสนุน Astral Ink! ปิดข้อความแจ้งเตือนทั้งหมดแล้ว</string>
     <string name="support_buy_coffee">เลี้ยงกาแฟนักพัฒนา</string>
     <string name="support_auto_title">ช่วยให้ Astral Ink ไร้โฆษณาต่อไป</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">เกี่ยวกับและความเป็นส่วนตัว</string>
     <string name="settings_version">เวอร์ชัน %1$s</string>
     <string name="privacy_policy_title">นโยบายความเป็นส่วนตัว</string>
-    <string name="privacy_policy_summary">Astral Ink ไม่มีโฆษณา 100% ไม่ขายข้อมูลส่วนบุคคล และไม่เก็บภาพลายเซ็นต้นฉบับไว้บนเซิร์ฟเวอร์</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink ไม่มีโฆษณา 100% ไม่ขายข้อมูลส่วนบุคคล และไม่เก็บภาพลายเซ็นต้นฉบับไว้บนเซิร์ฟเวอร์</string>
     <string name="privacy_sec_data_title">บัญชีและการซิงค์คลาวด์</string>
     <string name="privacy_sec_data_body">การเข้าสู่ระบบด้วย Google จะซิงค์โปรไฟล์วันเกิด ความสัมพันธ์ และบันทึกส่วนตัวไปยัง Firebase Firestore คีย์ BYOK เสริมจะเข้ารหัส AES-256 บนอุปกรณ์ของคุณเท่านั้น</string>
     <string name="privacy_sec_ai_title">การประมวลผล AI</string>

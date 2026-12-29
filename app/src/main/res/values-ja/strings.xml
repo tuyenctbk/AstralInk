@@ -281,7 +281,7 @@
     <string name="support_milestone_title">達成: %1$d回の鑑定</string>
     <string name="support_milestone_desc">%1$d回の鑑定を完了しました。広告なしの開発を応援しませんか。</string>
     <string name="support_dev_title">開発を支援する</string>
-    <string name="support_dev_desc">完全広告なし＆プライバシー重視。PayPal QR・Ko-fi・Playストアで応援できます。</string>
+    <string name="support_dev_desc" formatted="false">完全広告なし＆プライバシー重視。PayPal QR・Ko-fi・Playストアで応援できます。</string>
     <string name="support_dev_thanks">Astral Inkへのご支援ありがとうございます！案内表示はすべてオフになりました。</string>
     <string name="support_buy_coffee">開発者にコーヒーを贈る</string>
     <string name="support_auto_title">広告なしのAstral Inkを維持</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">アプリ情報とプライバシー</string>
     <string name="settings_version">バージョン %1$s</string>
     <string name="privacy_policy_title">プライバシーポリシー</string>
-    <string name="privacy_policy_summary">Astral Inkは100%広告なし、個人データの販売なし、生の署名画像をサーバーに保存しません。</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Inkは100%広告なし、個人データの販売なし、生の署名画像をサーバーに保存しません。</string>
     <string name="privacy_sec_data_title">アカウントとクラウド同期</string>
     <string name="privacy_sec_data_body">Googleログインにより、出生プロフィール・相性・ジャーナルはFirebase Firestoreに非公開で同期されます。任意のBYOKキーは端末内でAES-256暗号化されます。</string>
     <string name="privacy_sec_ai_title">AI処理</string>

@@ -11,11 +11,7 @@
 
     <!-- Shared Actions & Fields -->
     <string name="sign_in_with_google">Tiếp tục với Google</string>
-    <string name="continue_as_guest">Khám phá ngoại tuyến (Chế độ Khách)</string>
-    <string name="auth_guest_hint">Lá số, la bàn, phòng chữ ký và luận giải cục bộ hoạt động ngoại tuyến không cần đăng nhập.</string>
-    <string name="settings_guest_mode">Chế độ Khách ngoại tuyến (Lưu cục bộ trên thiết bị)</string>
     <string name="sign_out">Đăng xuất</string>
-    <string name="exit_guest_mode">Chuyển tài khoản</string>
     <string name="action_close">Đóng</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_done">Xong</string>
@@ -285,7 +281,7 @@
     <string name="support_milestone_title">Cột mốc: %1$d lần luận giải</string>
     <string name="support_milestone_desc">Bạn đã hoàn thành %1$d lần luận giải. Hãy cân nhắc ủng hộ ứng dụng không quảng cáo.</string>
     <string name="support_dev_title">Ủng hộ phát triển</string>
-    <string name="support_dev_desc">100% không quảng cáo &amp; tôn trọng quyền riêng tư. Ủng hộ qua PayPal QR, Ko-fi hoặc Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% không quảng cáo &amp; tôn trọng quyền riêng tư. Ủng hộ qua PayPal QR, Ko-fi hoặc Play Store.</string>
     <string name="support_dev_thanks">Cảm ơn bạn đã ủng hộ Astral Ink! Mọi lời nhắc đã được tắt.</string>
     <string name="support_buy_coffee">Mời nhà phát triển cà phê</string>
     <string name="support_auto_title">Giữ Astral Ink không quảng cáo</string>
@@ -306,7 +302,7 @@
     <string name="settings_about_title">Giới thiệu &amp; Quyền riêng tư</string>
     <string name="settings_version">Phiên bản %1$s</string>
     <string name="privacy_policy_title">Chính sách quyền riêng tư</string>
-    <string name="privacy_policy_summary">Astral Ink 100% không quảng cáo, không bán dữ liệu cá nhân và không lưu chữ ký gốc trên máy chủ.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink 100% không quảng cáo, không bán dữ liệu cá nhân và không lưu chữ ký gốc trên máy chủ.</string>
     <string name="privacy_sec_data_title">Tài khoản &amp; Đồng bộ đám mây</string>
     <string name="privacy_sec_data_body">Đăng nhập Google đồng bộ hồ sơ ngày sinh, kết nối đã lưu và nhật ký riêng tư lên Firebase Firestore. Khóa BYOK tùy chọn được mã hóa AES-256 trên thiết bị.</string>
     <string name="privacy_sec_ai_title">Xử lý AI</string>

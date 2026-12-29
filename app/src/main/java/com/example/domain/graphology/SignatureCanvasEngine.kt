@@ -158,22 +158,23 @@ object SignatureCanvasEngine {
 
         val safeW = max(canvasWidth, 1f)
         val safeH = max(canvasHeight, 1f)
-        val scaleX = targetW / safeW
-        val scaleY = targetH / safeH
+        val scale = min(targetW / safeW, targetH / safeH)
+        val offsetX = (targetW - safeW * scale) / 2f
+        val offsetY = (targetH - safeH * scale) / 2f
 
         for (stroke in strokes) {
             if (stroke.size < 2) continue
             val path = Path()
-            path.moveTo(stroke[0].x * scaleX, stroke[0].y * scaleY)
+            path.moveTo(stroke[0].x * scale + offsetX, stroke[0].y * scale + offsetY)
             for (i in 1 until stroke.size) {
                 val prev = stroke[i - 1]
                 val curr = stroke[i]
-                val midX = ((prev.x + curr.x) / 2f) * scaleX
-                val midY = ((prev.y + curr.y) / 2f) * scaleY
-                path.quadTo(prev.x * scaleX, prev.y * scaleY, midX, midY)
+                val midX = ((prev.x + curr.x) / 2f) * scale + offsetX
+                val midY = ((prev.y + curr.y) / 2f) * scale + offsetY
+                path.quadTo(prev.x * scale + offsetX, prev.y * scale + offsetY, midX, midY)
             }
             val last = stroke.last()
-            path.lineTo(last.x * scaleX, last.y * scaleY)
+            path.lineTo(last.x * scale + offsetX, last.y * scale + offsetY)
             canvas.drawPath(path, inkPaint)
         }
         return bmp
@@ -189,6 +190,7 @@ object SignatureCanvasEngine {
         uri: Uri,
         maxDimensionPx: Int = 768
     ): Bitmap? {
+        require(maxDimensionPx > 0) { "maxDimensionPx must be positive" }
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri)?.use { stream ->
@@ -281,7 +283,7 @@ object SignatureCanvasEngine {
             .coerceIn(18, 99)
 
         val hint = when {
-            total >= 86 -> "Aligned! Crisp +${"%.1f".format(telemetry.baselineSlantDeg)}° momentum & confident closing flow."
+            total >= 86 -> "Aligned! Crisp ${"%+.1f".format(java.util.Locale.US, telemetry.baselineSlantDeg)}° momentum & confident closing flow."
             slantDelta > 4.5 && telemetry.baselineSlantDeg < targetSlantDeg ->
                 "Angle your baseline slightly higher toward +${"%.0f".format(targetSlantDeg)}°."
             slantDelta > 4.5 ->

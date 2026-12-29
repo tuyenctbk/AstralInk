@@ -262,13 +262,17 @@ class ByokKeyStore(context: Context) {
         // Transparently migrate any legacy plaintext entry into Keystore-encrypted storage
         val legacy = prefs.getString(KEY_GEMINI_BYOK_LEGACY, null)?.trim()?.takeIf { it.isNotEmpty() }
         if (legacy != null) {
-            setApiKey(legacy)
-            return legacy
+            val migrated = setApiKeyInternal(legacy)
+            return if (migrated) legacy else null
         }
         return null
     }
 
     fun setApiKey(rawKey: String?) {
+        setApiKeyInternal(rawKey)
+    }
+
+    private fun setApiKeyInternal(rawKey: String?): Boolean {
         val cleaned = rawKey?.trim().orEmpty()
         if (cleaned.isEmpty()) {
             prefs.edit()
@@ -276,9 +280,9 @@ class ByokKeyStore(context: Context) {
                 .remove(KEY_GEMINI_BYOK_IV)
                 .remove(KEY_GEMINI_BYOK_LEGACY)
                 .apply()
-            return
+            return true
         }
-        runCatching { encrypt(cleaned) }
+        return runCatching { encrypt(cleaned) }
             .onSuccess { (cipherB64, ivB64) ->
                 prefs.edit()
                     .putString(KEY_GEMINI_BYOK_ENC, cipherB64)
@@ -287,8 +291,10 @@ class ByokKeyStore(context: Context) {
                     .apply()
             }
             .onFailure { err ->
+                prefs.edit().remove(KEY_GEMINI_BYOK_LEGACY).apply()
                 Log.w(TAG, "Keystore encryption unavailable; key not stored in plaintext", err)
             }
+            .isSuccess
     }
 
     fun hasCustomKey(): Boolean = getApiKey() != null
@@ -298,10 +304,10 @@ class ByokKeyStore(context: Context) {
         return if (key.length <= 10) "••••••••" else "${key.take(6)}••••${key.takeLast(4)}"
     }
 
-    private fun getOrCreateSecretKey(): SecretKey {
+    private fun getOrCreateSecretKey(): SecretKey = synchronized(KEYSTORE_LOCK) {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         val existing = keyStore.getKey(KEY_ALIAS, null) as? SecretKey
-        if (existing != null) return existing
+        if (existing != null) return@synchronized existing
 
         val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
         val spec = KeyGenParameterSpec.Builder(
@@ -313,7 +319,7 @@ class ByokKeyStore(context: Context) {
             .setKeySize(256)
             .build()
         keyGenerator.init(spec)
-        return keyGenerator.generateKey()
+        keyGenerator.generateKey()
     }
 
     private fun encrypt(plaintext: String): Pair<String, String> {
@@ -333,6 +339,7 @@ class ByokKeyStore(context: Context) {
     }
 
     private companion object {
+        val KEYSTORE_LOCK = Any()
         const val TAG = "ByokKeyStore"
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "astral_ink_byok_aes_gcm_v1"

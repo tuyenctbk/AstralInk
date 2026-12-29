@@ -1,6 +1,9 @@
 package com.example.domain.share
 
+import android.app.Activity
+import android.content.ClipData
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -11,6 +14,9 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import androidx.core.content.FileProvider
 import com.example.R
 import java.io.File
@@ -97,6 +103,9 @@ object ShareCardRenderer {
         ivoryPaint.textSize = 44f
         ivoryPaint.isFakeBoldText = false
         ivoryPaint.typeface = Typeface.SERIF
+        while (ivoryPaint.measureText(resonanceTitle) > width - 160f && ivoryPaint.textSize > 24f) {
+            ivoryPaint.textSize -= 2f
+        }
         canvas.drawText(resonanceTitle, width / 2f, 650f, ivoryPaint)
 
         val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -480,7 +489,11 @@ object ShareCardRenderer {
             textSize = 48f
             isFakeBoldText = true
         }
-        canvas.drawText(title.take(32), width / 2f, 1138f, titlePaint)
+        val cleanTitle = title.take(40)
+        while (titlePaint.measureText(cleanTitle) > width - 140f && titlePaint.textSize > 26f) {
+            titlePaint.textSize -= 2f
+        }
+        canvas.drawText(cleanTitle, width / 2f, 1138f, titlePaint)
 
         val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.rgb(168, 179, 207)
@@ -488,7 +501,16 @@ object ShareCardRenderer {
             typeface = Typeface.SANS_SERIF
             textSize = 30f
         }
-        canvas.drawText(subtitle.take(48), width / 2f, 1196f, subPaint)
+        drawWrappedCenteredText(
+            canvas = canvas,
+            text = subtitle.take(110),
+            centerX = width / 2f,
+            startY = 1172f,
+            maxWidth = width - 160f,
+            lineHeight = 36f,
+            maxY = 1236f,
+            paint = subPaint
+        )
 
         subPaint.textSize = 22f
         canvas.drawText(
@@ -551,24 +573,39 @@ object ShareCardRenderer {
         maxY: Float,
         paint: Paint
     ): Float {
-        val words = text.split(" ").filter { it.isNotBlank() }
-        var line = ""
-        var y = startY
-        for (word in words) {
-            val test = if (line.isEmpty()) word else "$line $word"
-            if (paint.measureText(test) > maxWidth && line.isNotEmpty()) {
-                canvas.drawText(line, centerX, y, paint)
-                line = word
-                y += lineHeight
-                if (y > maxY) return y
-            } else {
-                line = test
-            }
+        if (text.isBlank()) return startY
+        val tp = TextPaint(paint).apply {
+            textAlign = Paint.Align.LEFT
         }
-        if (line.isNotEmpty() && y <= maxY) {
-            canvas.drawText(line, centerX, y, paint)
+        val widthPx = maxWidth.toInt().coerceAtLeast(1)
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, tp, widthPx)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setIncludePad(false)
+            .build()
+        val maxHeight = (maxY - startY).coerceAtLeast(lineHeight)
+        val maxLines = (maxHeight / lineHeight).toInt().coerceAtLeast(1)
+        val linesToDraw = layout.lineCount.coerceAtMost(maxLines)
+        var y = startY
+        for (i in 0 until linesToDraw) {
+            val lineStart = layout.getLineStart(i)
+            val lineEnd = layout.getLineEnd(i)
+            val lineText = text.substring(lineStart, lineEnd).trimEnd('\n', '\r')
+            if (y > maxY) break
+            canvas.drawText(lineText, centerX, y, paint)
+            y += lineHeight
         }
         return y
+    }
+
+    private fun unwrapActivity(context: Context): Activity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is Activity) return current
+            val next = current.baseContext
+            if (next === current) return null
+            current = next
+        }
+        return null
     }
 
     private fun shareBitmap(context: Context, bitmap: Bitmap, fileName: String, chooserTitle: String) {
@@ -582,17 +619,23 @@ object ShareCardRenderer {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = ClipData.newRawUri(chooserTitle, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            val chooser = Intent.createChooser(intent, chooserTitle)
-            if (context !is android.app.Activity) {
-                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val activity = unwrapActivity(context)
+            val chooser = Intent.createChooser(intent, chooserTitle).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                if (activity == null) {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
             }
-            try {
+            if (activity != null) {
+                activity.startActivity(chooser)
+            } else {
                 context.startActivity(chooser)
-            } catch (_: Exception) {
-                // No share target installed
             }
+        } catch (_: Exception) {
+            // Storage failure or no share target installed
         } finally {
             if (!bitmap.isRecycled) {
                 bitmap.recycle()

@@ -7,6 +7,7 @@ import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
+import com.example.widget.DailyEnergyWidgetStore
 import java.util.Locale
 
 data class AppLocaleOption(
@@ -21,6 +22,7 @@ object AppLocaleManager {
 
     private const val PREFS_NAME = "astral_locale_prefs"
     private const val KEY_APP_LOCALE_TAG = "app_locale_tag"
+    private val initialSystemLocale: Locale = Locale.getDefault()
 
     val supportedLocales: List<AppLocaleOption> = listOf(
         AppLocaleOption("en", "English", "English", "EN"),
@@ -100,7 +102,9 @@ object AppLocaleManager {
             } else {
                 LocaleList.forLanguageTags(normalized)
             }
+            DailyEnergyWidgetStore.requestWidgetRefresh(context.applicationContext)
         } else {
+            DailyEnergyWidgetStore.requestWidgetRefresh(context.applicationContext)
             context.findActivity()?.recreate()
         }
     }
@@ -111,7 +115,10 @@ object AppLocaleManager {
         }
         val prefs = base.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedTag = normalizeTag(prefs.getString(KEY_APP_LOCALE_TAG, SYSTEM_DEFAULT_TAG))
-        if (savedTag.isEmpty()) return base
+        if (savedTag.isEmpty()) {
+            Locale.setDefault(initialSystemLocale)
+            return base
+        }
 
         val locale = Locale.forLanguageTag(savedTag)
         Locale.setDefault(locale)

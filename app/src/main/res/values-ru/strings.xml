@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Рубеж: %1$d разборов</string>
     <string name="support_milestone_desc">Вы выполнили %1$d разборов. Поддержите приложение без рекламы.</string>
     <string name="support_dev_title">Поддержать разработку</string>
-    <string name="support_dev_desc">100% без рекламы и с заботой о приватности. Поддержите через PayPal QR, Ko-fi или Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% без рекламы и с заботой о приватности. Поддержите через PayPal QR, Ko-fi или Play Store.</string>
     <string name="support_dev_thanks">Спасибо за поддержку Astral Ink! Все напоминания отключены.</string>
     <string name="support_buy_coffee">Угостить разработчика кофе</string>
     <string name="support_auto_title">Сохраним Astral Ink без рекламы</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">О приложении и приватность</string>
     <string name="settings_version">Версия %1$s</string>
     <string name="privacy_policy_title">Политика конфиденциальности</string>
-    <string name="privacy_policy_summary">Astral Ink на 100% без рекламы, никогда не продаёт личные данные и не хранит исходные изображения подписей на серверах.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink на 100% без рекламы, никогда не продаёт личные данные и не хранит исходные изображения подписей на серверах.</string>
     <string name="privacy_sec_data_title">Аккаунт и облачная синхронизация</string>
     <string name="privacy_sec_data_body">Вход через Google приватно синхронизирует профиль рождения, связи и дневник в Firebase Firestore. Необязательный ключ BYOK хранится на устройстве в шифровании AES-256.</string>
     <string name="privacy_sec_ai_title">Обработка ИИ</string>

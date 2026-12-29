@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Başarı: %1$d Okuma</string>
     <string name="support_milestone_desc">%1$d okumayı tamamladınız. Reklamsız geliştirmeyi destekleyebilirsiniz.</string>
     <string name="support_dev_title">Geliştirmeyi Destekle</string>
-    <string name="support_dev_desc">Tamamen reklamsız ve gizlilik odaklı. PayPal QR, Ko-fi veya Play Store ile destekleyin.</string>
+    <string name="support_dev_desc" formatted="false">Tamamen reklamsız ve gizlilik odaklı. PayPal QR, Ko-fi veya Play Store ile destekleyin.</string>
     <string name="support_dev_thanks">Astral Ink\'i desteklediğiniz için teşekkürler! Tüm hatırlatmalar kapatıldı.</string>
     <string name="support_buy_coffee">Geliştiriciye Kahve Ismarla</string>
     <string name="support_auto_title">Astral Ink\'i Reklamsız Tutun</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">Hakkında ve Gizlilik</string>
     <string name="settings_version">Sürüm %1$s</string>
     <string name="privacy_policy_title">Gizlilik Politikası</string>
-    <string name="privacy_policy_summary">Astral Ink %100 reklamsızdır, kişisel verileri asla satmaz ve ham imza görüntülerini sunucularımızda saklamaz.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink %100 reklamsızdır, kişisel verileri asla satmaz ve ham imza görüntülerini sunucularımızda saklamaz.</string>
     <string name="privacy_sec_data_title">Hesap ve Bulut Senkronizasyonu</string>
     <string name="privacy_sec_data_body">Google ile Giriş, doğum profilinizi, kayıtlı bağları ve günlüğünüzü Firebase Firestore\'da gizli olarak senkronize eder. İsteğe bağlı BYOK anahtarları cihazda AES-256 ile şifrelenir.</string>
     <string name="privacy_sec_ai_title">Yapay Zekâ İşleme</string>

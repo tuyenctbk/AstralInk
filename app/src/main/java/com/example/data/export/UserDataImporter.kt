@@ -33,11 +33,16 @@ object UserDataImporter {
     fun parseBackupJson(rawJson: String): Result<BackupImportBundle> = runCatching {
         require(rawJson.isNotBlank()) { "Backup file is empty." }
         require(rawJson.length <= 4_000_000) { "Backup file is too large." }
-        val root = MiniJsonParser(rawJson).parseValue() as? Map<*, *>
+        val parser = MiniJsonParser(rawJson)
+        val root = parser.parseRoot() as? Map<*, *>
             ?: throw IllegalArgumentException("Invalid JSON backup root object.")
 
         val appName = root["app"] as? String
         if (appName != null && !appName.equals("Astral Ink", ignoreCase = true)) {
+            throw IllegalArgumentException("File is not an Astral Ink backup.")
+        }
+        val knownKeys = setOf("app", "profile", "moodCheckIns", "savedBonds", "oracleReadings", "signatureReadings")
+        if (root.keys.none { it in knownKeys }) {
             throw IllegalArgumentException("File is not an Astral Ink backup.")
         }
 
@@ -64,7 +69,7 @@ object UserDataImporter {
             .mapNotNull { item ->
                 val obj = item as? Map<*, *> ?: return@mapNotNull null
                 val dateIso = (obj["dateIso"] as? String)?.trim().orEmpty()
-                if (!ISO_DATE_REGEX.matches(dateIso)) return@mapNotNull null
+                if (!isValidIsoDate(dateIso)) return@mapNotNull null
                 val moodKey = (obj["moodKey"] as? String)?.uppercase()?.takeIf { it in VALID_MOODS } ?: "BALANCED"
                 val energy = (obj["energyScore"] as? Number)?.toInt()?.coerceIn(0, 100) ?: 50
                 val note = (obj["note"] as? String)?.trim()?.take(200).orEmpty()
@@ -149,15 +154,42 @@ object UserDataImporter {
         )
     }
 
+    private fun isValidIsoDate(dateIso: String): Boolean {
+        if (!ISO_DATE_REGEX.matches(dateIso)) return false
+        val year = dateIso.substring(0, 4).toIntOrNull() ?: return false
+        val month = dateIso.substring(5, 7).toIntOrNull() ?: return false
+        val day = dateIso.substring(8, 10).toIntOrNull() ?: return false
+        if (year !in 1900..2100 || month !in 1..12) return false
+        val isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+        val maxDay = when (month) {
+            2 -> if (isLeap) 29 else 28
+            4, 6, 9, 11 -> 30
+            else -> 31
+        }
+        return day in 1..maxDay
+    }
+
     private class MiniJsonParser(private val src: String) {
         private var pos = 0
 
-        fun parseValue(): Any? {
+        fun parseRoot(): Any? {
+            val value = parseValue(depth = 0)
+            skipWs()
+            if (pos != src.length) {
+                throw IllegalArgumentException("Unexpected trailing JSON content at $pos")
+            }
+            return value
+        }
+
+        private fun parseValue(depth: Int): Any? {
+            if (depth > MAX_DEPTH) {
+                throw IllegalArgumentException("JSON nesting exceeds maximum depth ($MAX_DEPTH)")
+            }
             skipWs()
             if (pos >= src.length) throw IllegalArgumentException("Unexpected end of JSON")
             return when (src[pos]) {
-                '{' -> parseObject()
-                '[' -> parseArray()
+                '{' -> parseObject(depth + 1)
+                '[' -> parseArray(depth + 1)
                 '"' -> parseString()
                 't' -> parseLiteral("true", true)
                 'f' -> parseLiteral("false", false)
@@ -167,7 +199,7 @@ object UserDataImporter {
             }
         }
 
-        private fun parseObject(): Map<String, Any?> {
+        private fun parseObject(depth: Int): Map<String, Any?> {
             pos++ // '{'
             val map = LinkedHashMap<String, Any?>()
             skipWs()
@@ -186,7 +218,7 @@ object UserDataImporter {
                     throw IllegalArgumentException("Expected ':' at $pos")
                 }
                 pos++
-                map[key] = parseValue()
+                map[key] = parseValue(depth)
                 skipWs()
                 when {
                     pos >= src.length -> throw IllegalArgumentException("Unterminated JSON object")
@@ -200,7 +232,7 @@ object UserDataImporter {
             }
         }
 
-        private fun parseArray(): List<Any?> {
+        private fun parseArray(depth: Int): List<Any?> {
             pos++ // '['
             val list = ArrayList<Any?>()
             skipWs()
@@ -209,7 +241,7 @@ object UserDataImporter {
                 return list
             }
             while (true) {
-                list.add(parseValue())
+                list.add(parseValue(depth))
                 skipWs()
                 when {
                     pos >= src.length -> throw IllegalArgumentException("Unterminated JSON array")
@@ -267,21 +299,43 @@ object UserDataImporter {
         private fun parseNumber(): Number {
             val start = pos
             if (src[pos] == '-') pos++
+            val intStart = pos
             while (pos < src.length && src[pos].isDigit()) pos++
+            if (pos == intStart) {
+                throw IllegalArgumentException("Invalid number at $start")
+            }
             var isFloat = false
             if (pos < src.length && src[pos] == '.') {
                 isFloat = true
                 pos++
+                val fracStart = pos
                 while (pos < src.length && src[pos].isDigit()) pos++
+                if (pos == fracStart) {
+                    throw IllegalArgumentException("Invalid fractional number at $start")
+                }
             }
             if (pos < src.length && (src[pos] == 'e' || src[pos] == 'E')) {
                 isFloat = true
                 pos++
                 if (pos < src.length && (src[pos] == '+' || src[pos] == '-')) pos++
+                val expStart = pos
                 while (pos < src.length && src[pos].isDigit()) pos++
+                if (pos == expStart) {
+                    throw IllegalArgumentException("Invalid exponent in number at $start")
+                }
             }
             val token = src.substring(start, pos)
-            return if (isFloat) token.toDouble() else token.toLong()
+            return if (isFloat) {
+                token.toDoubleOrNull()?.takeIf { it.isFinite() }
+                    ?: throw IllegalArgumentException("Invalid float number: $token")
+            } else {
+                token.toLongOrNull() ?: token.toDoubleOrNull()?.takeIf { it.isFinite() }
+                    ?: throw IllegalArgumentException("Invalid integer number: $token")
+            }
+        }
+
+        private companion object {
+            const val MAX_DEPTH = 64
         }
 
         private fun skipWs() {

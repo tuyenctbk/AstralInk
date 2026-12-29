@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.example.MainActivity
 import com.example.R
+import com.example.data.locale.AppLocaleManager
 import com.example.domain.engine.DailyMood
 
 /**
@@ -22,8 +23,9 @@ class DailyEnergyWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        val snapshot = DailyEnergyWidgetStore.loadSnapshot(context)
-        val forecast = DailyEnergyWidgetStore.computeTodaySummary(snapshot)
+        val localizedContext = AppLocaleManager.wrapContext(context)
+        val snapshot = DailyEnergyWidgetStore.loadSnapshot(localizedContext)
+        val forecast = snapshot?.let { DailyEnergyWidgetStore.computeTodaySummary(it) }
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -35,41 +37,54 @@ class DailyEnergyWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val refreshIntent = Intent(context, DailyEnergyWidgetProvider::class.java).apply {
-            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-            putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, appWidgetIds)
+        val moodStreakLabel = if (snapshot != null) {
+            buildMoodStreakText(localizedContext, snapshot.lastMoodKey, snapshot.streakDays)
+        } else {
+            ""
         }
-        val refreshPendingIntent = PendingIntent.getBroadcast(
-            context,
-            1,
-            refreshIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val moodStreakLabel = buildMoodStreakText(context, snapshot.lastMoodKey, snapshot.streakDays)
 
         appWidgetIds.forEach { widgetId ->
+            val refreshIntent = Intent(context, DailyEnergyWidgetProvider::class.java).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
+            }
+            val refreshPendingIntent = PendingIntent.getBroadcast(
+                context,
+                widgetId,
+                refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
             val views = RemoteViews(context.packageName, R.layout.widget_daily_energy).apply {
-                setTextViewText(R.id.widget_energy_label, context.getString(R.string.widget_energy_label))
-                setTextViewText(R.id.widget_energy_score, forecast.overallScore.toString())
-                setTextViewText(R.id.widget_focus_headline, forecast.focusHeadline)
-                setTextViewText(
-                    R.id.widget_deep_work,
-                    context.getString(R.string.widget_peak_format, forecast.deepWorkWindow)
-                )
-                setTextViewText(
-                    R.id.widget_lucky_color,
-                    context.getString(
-                        R.string.widget_color_day_format,
-                        forecast.luckyColor,
-                        forecast.personalDayNumber
+                setTextViewText(R.id.widget_energy_label, localizedContext.getString(R.string.widget_energy_label))
+                if (forecast != null) {
+                    setTextViewText(R.id.widget_energy_score, forecast.overallScore.toString())
+                    setTextViewText(R.id.widget_focus_headline, forecast.focusHeadline)
+                    setTextViewText(
+                        R.id.widget_deep_work,
+                        localizedContext.getString(R.string.widget_peak_format, forecast.deepWorkWindow)
                     )
-                )
-                setTextViewText(R.id.widget_pillar_badge, forecast.todayBaZiPillar.title)
-                if (moodStreakLabel.isNotBlank()) {
-                    setTextViewText(R.id.widget_mood_streak, moodStreakLabel)
-                    setViewVisibility(R.id.widget_mood_streak, View.VISIBLE)
+                    setTextViewText(
+                        R.id.widget_lucky_color,
+                        localizedContext.getString(
+                            R.string.widget_color_day_format,
+                            forecast.luckyColor,
+                            forecast.personalDayNumber
+                        )
+                    )
+                    setTextViewText(R.id.widget_pillar_badge, forecast.todayBaZiPillar.title)
+                    if (moodStreakLabel.isNotBlank()) {
+                        setTextViewText(R.id.widget_mood_streak, moodStreakLabel)
+                        setViewVisibility(R.id.widget_mood_streak, View.VISIBLE)
+                    } else {
+                        setViewVisibility(R.id.widget_mood_streak, View.GONE)
+                    }
                 } else {
+                    setTextViewText(R.id.widget_energy_score, "—")
+                    setTextViewText(R.id.widget_focus_headline, localizedContext.getString(R.string.today_personalize_title))
+                    setTextViewText(R.id.widget_deep_work, localizedContext.getString(R.string.today_personalize_desc))
+                    setTextViewText(R.id.widget_lucky_color, "")
+                    setTextViewText(R.id.widget_pillar_badge, "")
                     setViewVisibility(R.id.widget_mood_streak, View.GONE)
                 }
                 setOnClickPendingIntent(R.id.widget_root, openPendingIntent)

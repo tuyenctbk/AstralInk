@@ -131,11 +131,16 @@ class AstralRepository(
     }
 
     fun observeMoodCheckIns(userId: String): Flow<List<MoodCheckIn>> = flow {
+        val guest = localGuestStore
+        if (isLocalGuest(userId) && guest != null) {
+            emitAll(guest.moodCheckIns)
+            return@flow
+        }
         val uid = requireUserId()
         check(uid == userId) { "Session mismatch" }
         val path = "users/$uid/moodCheckIns"
         emitAll(
-            db.collection("users").document(uid)
+            requireDb().collection("users").document(uid)
                 .collection("moodCheckIns")
                 .orderBy("dateIso", Query.Direction.DESCENDING)
                 .limit(35)
@@ -229,7 +234,7 @@ class AstralRepository(
         return try {
             val uid = requireUserId()
             path = "users/$uid"
-            val cleanName = displayName.trim().take(80)
+            val cleanName = displayName.trim().ifBlank { "Astral Seeker" }.take(80)
             val safeYear = birthYear.coerceIn(1900, 2100)
             val safeMonth = birthMonth.coerceIn(1, 12)
             val safeDay = clampDayForMonth(safeYear, safeMonth, birthDay)
@@ -344,11 +349,12 @@ class AstralRepository(
         mode: String,
         question: String,
         drawnSummary: String,
-        interpretation: String
+        interpretation: String,
+        favorite: Boolean = false
     ): Result<Unit> {
         val guest = localGuestStore
         if (isLocalGuest() && guest != null) {
-            guest.saveOracle(mode, question, drawnSummary, interpretation)
+            guest.saveOracle(mode, question, drawnSummary, interpretation, favorite)
             return Result.success(Unit)
         }
         var path = "users/unauthenticated/oracleReadings"
@@ -363,7 +369,7 @@ class AstralRepository(
                 "question" to question.trim().ifBlank { "General guidance" }.take(400),
                 "drawnSummary" to drawnSummary.trim().ifBlank { validMode }.take(400),
                 "interpretation" to interpretation.trim().ifBlank { "Guidance generated." }.take(5000),
-                "favorite" to false,
+                "favorite" to favorite,
                 "createdAt" to FieldValue.serverTimestamp()
             )
             docRef.set(payload).await()
@@ -377,11 +383,16 @@ class AstralRepository(
     }
 
     suspend fun setOracleFavorite(readingId: String, favorite: Boolean): Result<Unit> {
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.setOracleFavorite(readingId, favorite)
+            return Result.success(Unit)
+        }
         var path = "users/unauthenticated/oracleReadings/$readingId"
         return try {
             val uid = requireUserId()
             require(readingId.isNotBlank()) { "Reading ID must not be blank" }
-            val docRef = db.collection("users").document(uid).collection("oracleReadings").document(readingId)
+            val docRef = requireDb().collection("users").document(uid).collection("oracleReadings").document(readingId)
             path = docRef.path
             docRef.update("favorite", favorite).await()
             Result.success(Unit)
@@ -421,17 +432,24 @@ class AstralRepository(
         energyScore: Int,
         note: String
     ): Result<Unit> {
-        var path = "users/unauthenticated/moodCheckIns/$dateIso"
+        val cleanDate = dateIso.trim()
+        if (!cleanDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) {
+            return Result.failure(IllegalArgumentException("Invalid dateIso format"))
+        }
+        val validMood = if (moodKey in setOf("RADIANT", "FOCUSED", "BALANCED", "REFLECTIVE", "DRAINED")) {
+            moodKey
+        } else {
+            "BALANCED"
+        }
+        val guest = localGuestStore
+        if (isLocalGuest() && guest != null) {
+            guest.saveMoodCheckIn(cleanDate, validMood, energyScore, note)
+            return Result.success(Unit)
+        }
+        var path = "users/unauthenticated/moodCheckIns/$cleanDate"
         return try {
             val uid = requireUserId()
-            val cleanDate = dateIso.trim()
-            require(cleanDate.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))) { "Invalid dateIso format" }
-            val validMood = if (moodKey in setOf("RADIANT", "FOCUSED", "BALANCED", "REFLECTIVE", "DRAINED")) {
-                moodKey
-            } else {
-                "BALANCED"
-            }
-            val docRef = db.collection("users").document(uid)
+            val docRef = requireDb().collection("users").document(uid)
                 .collection("moodCheckIns").document(cleanDate)
             path = docRef.path
             val payload = mapOf(
@@ -776,31 +794,58 @@ class AstralRepository(
      * and deletes the authenticated Firebase user account.
      */
     suspend fun deleteAllUserDataAndAccount(): AccountDeletionOutcome {
-        val user = auth.currentUser ?: return AccountDeletionOutcome.Failure("Not signed in.")
+        val user = auth?.currentUser
+        if (user == null) {
+            val guest = localGuestStore
+            if (guest != null) {
+                guest.clearAll()
+                return AccountDeletionOutcome.Success
+            }
+            return AccountDeletionOutcome.Failure("Not signed in.")
+        }
         val uid = user.uid
-        val userDoc = db.collection("users").document(uid)
+        val firestore = db
+
+        if (firestore != null) {
+            val lastSignIn = user.metadata?.lastSignInTimestamp ?: 0L
+            if (lastSignIn > 0L && System.currentTimeMillis() - lastSignIn > 4 * 60 * 1000L) {
+                return AccountDeletionOutcome.RequiresRecentLogin
+            }
+        }
 
         return try {
-            val subcollections = listOf("signatureReadings", "oracleReadings", "compatibilities", "aiFlags", "moodCheckIns")
-            for (sub in subcollections) {
-                while (true) {
-                    val snap = userDoc.collection(sub).limit(100).get().await()
-                    if (snap.isEmpty) break
-                    val batch = db.batch()
-                    snap.documents.forEach { batch.delete(it.reference) }
-                    batch.commit().await()
+            if (firestore != null) {
+                val userDoc = firestore.collection("users").document(uid)
+                val subcollections = listOf("signatureReadings", "oracleReadings", "compatibilities", "aiFlags", "moodCheckIns")
+                for (sub in subcollections) {
+                    while (true) {
+                        val snap = userDoc.collection(sub).limit(100).get().await()
+                        if (snap.isEmpty) break
+                        val batch = firestore.batch()
+                        snap.documents.forEach { batch.delete(it.reference) }
+                        batch.commit().await()
+                    }
                 }
-            }
-            // Delete daily usage quota document if present
-            runCatching {
-                userDoc.collection("usageQuota").document("daily").delete().await()
-            }
-            // Delete root user profile document
-            runCatching {
-                userDoc.delete().await()
+                // Delete daily usage quota document if present
+                try {
+                    userDoc.collection("usageQuota").document("daily").delete().await()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Best effort cleanup for optional quota document
+                }
+                // Delete root user profile document
+                try {
+                    userDoc.delete().await()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Best effort cleanup for optional root document
+                }
             }
             // Delete Firebase Authentication user record
             user.delete().await()
+            localGuestStore?.clearAll()
             AccountDeletionOutcome.Success
         } catch (e: CancellationException) {
             throw e

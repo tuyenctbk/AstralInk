@@ -264,16 +264,18 @@ fun SmartQuotaRecoveryDialog(
                     }
                 }
 
-                // Option 2: Retry with Eco Lite AI
-                OutlinedButton(
-                    onClick = { recovery.onRetryEcoLite() },
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.7f)),
-                    modifier = Modifier.fillMaxWidth().testTag("recovery_eco_lite_button")
-                ) {
-                    Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
+                // Option 2: Retry with Eco Lite AI (only when remaining cloud quota > 0)
+                if (!quota.isExhausted) {
+                    OutlinedButton(
+                        onClick = { recovery.onRetryEcoLite() },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.7f)),
+                        modifier = Modifier.fillMaxWidth().testTag("recovery_eco_lite_button")
+                    ) {
+                        Icon(Icons.Rounded.Eco, null, tint = JadeEmerald, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.recovery_retry_eco), color = JadeEmerald)
+                    }
                 }
 
                 // Option 3: Zero-Quota Local Reflex Fallback (0 cloud credits)

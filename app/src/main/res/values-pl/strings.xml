@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Kamień milowy: %1$d odczytów</string>
     <string name="support_milestone_desc">Ukończyłeś %1$d odczytów. Rozważ wsparcie aplikacji bez reklam.</string>
     <string name="support_dev_title">Wesprzyj rozwój</string>
-    <string name="support_dev_desc">100% bez reklam i z poszanowaniem prywatności. Wesprzyj przez PayPal QR, Ko-fi lub Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% bez reklam i z poszanowaniem prywatności. Wesprzyj przez PayPal QR, Ko-fi lub Play Store.</string>
     <string name="support_dev_thanks">Dziękujemy za wsparcie Astral Ink! Wszystkie przypomnienia zostały wyciszone.</string>
     <string name="support_buy_coffee">Postaw twórcy kawę</string>
     <string name="support_auto_title">Utrzymaj Astral Ink bez reklam</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">Informacje i prywatność</string>
     <string name="settings_version">Wersja %1$s</string>
     <string name="privacy_policy_title">Polityka prywatności</string>
-    <string name="privacy_policy_summary">Astral Ink jest w 100% bez reklam, nigdy nie sprzedaje danych osobowych i nie przechowuje surowych podpisów na serwerach.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink jest w 100% bez reklam, nigdy nie sprzedaje danych osobowych i nie przechowuje surowych podpisów na serwerach.</string>
     <string name="privacy_sec_data_title">Konto i synchronizacja w chmurze</string>
     <string name="privacy_sec_data_body">Logowanie Google prywatnie synchronizuje profil urodzeniowy, relacje i dziennik w Firebase Firestore. Opcjonalny klucz BYOK pozostaje zaszyfrowany AES-256 na urządzeniu.</string>
     <string name="privacy_sec_ai_title">Przetwarzanie AI</string>

@@ -49,7 +49,6 @@ android {
         ?: System.getenv("STORE_PASSWORD")
       keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS")
         ?: System.getenv("KEY_ALIAS")
-        ?: "dpad_hero_alias"
       keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD")
         ?: System.getenv("KEY_PASSWORD")
     }

@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Pencapaian: %1$d Bacaan</string>
     <string name="support_milestone_desc">Anda telah menyelesaikan %1$d bacaan. Pertimbangkan mendukung aplikasi bebas iklan.</string>
     <string name="support_dev_title">Dukung Pengembangan</string>
-    <string name="support_dev_desc">100% bebas iklan &amp; utamakan privasi. Dukung lewat PayPal QR, Ko-fi, atau Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% bebas iklan &amp; utamakan privasi. Dukung lewat PayPal QR, Ko-fi, atau Play Store.</string>
     <string name="support_dev_thanks">Terima kasih telah mendukung Astral Ink! Semua pengingat telah dimatikan.</string>
     <string name="support_buy_coffee">Traktir Kopi untuk Pengembang</string>
     <string name="support_auto_title">Jaga Astral Ink Bebas Iklan</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">Tentang &amp; Privasi</string>
     <string name="settings_version">Versi %1$s</string>
     <string name="privacy_policy_title">Kebijakan Privasi</string>
-    <string name="privacy_policy_summary">Astral Ink 100% bebas iklan, tidak pernah menjual data pribadi, dan tidak pernah menyimpan tanda tangan asli di server kami.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink 100% bebas iklan, tidak pernah menjual data pribadi, dan tidak pernah menyimpan tanda tangan asli di server kami.</string>
     <string name="privacy_sec_data_title">Akun &amp; Sinkronisasi Cloud</string>
     <string name="privacy_sec_data_body">Login Google menyinkronkan profil lahir, kecocokan, dan jurnal secara pribadi ke Firebase Firestore. Kunci BYOK opsional tetap terenkripsi AES-256 di perangkat Anda.</string>
     <string name="privacy_sec_ai_title">Pemrosesan AI</string>

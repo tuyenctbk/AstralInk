@@ -524,7 +524,7 @@ fun OracleScreen(
                     }
 
                     item {
-                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_tarot_card_title),
                                 state = tarotAiState,
@@ -765,7 +765,7 @@ fun OracleScreen(
                     }
 
                     item {
-                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_iching_card_title),
                                 state = iChingAiState,
@@ -919,7 +919,7 @@ fun OracleScreen(
                     }
 
                     item {
-                        Box(modifier = Modifier.widthIn(max = 620.dp)) {
+                        Column(modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth()) {
                             AiResponseCard(
                                 title = stringResource(R.string.oracle_dream_card_title),
                                 state = dreamAiState,

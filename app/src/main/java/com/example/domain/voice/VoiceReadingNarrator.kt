@@ -8,6 +8,7 @@ import com.example.data.ai.AiLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.util.Locale
 import java.util.UUID
 
@@ -33,56 +34,86 @@ class VoiceReadingNarrator(context: Context) {
     private val _state = MutableStateFlow(VoiceNarrationState())
     val state: StateFlow<VoiceNarrationState> = _state.asStateFlow()
 
+    @Volatile
     private var tts: TextToSpeech? = null
+    @Volatile
+    private var activeBatchId: String? = null
+    @Volatile
     private var lastUtteranceId: String? = null
 
     init {
         runCatching {
-            tts = TextToSpeech(appContext) { status ->
+            lateinit var engine: TextToSpeech
+            engine = TextToSpeech(appContext) { status ->
                 if (status == TextToSpeech.SUCCESS) {
-                    tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    val listener = object : UtteranceProgressListener() {
+                        private fun isActiveUtterance(utteranceId: String?): Boolean {
+                            val batch = activeBatchId ?: return false
+                            return utteranceId != null && utteranceId.startsWith("${batch}_")
+                        }
+
                         override fun onStart(utteranceId: String?) {
-                            _state.value = _state.value.copy(isSpeaking = true, statusNote = null)
+                            if (!isActiveUtterance(utteranceId)) return
+                            _state.update { it.copy(isSpeaking = true) }
                         }
 
                         override fun onDone(utteranceId: String?) {
+                            if (!isActiveUtterance(utteranceId)) return
                             if (utteranceId == lastUtteranceId) {
-                                _state.value = _state.value.copy(isSpeaking = false, activeSourceId = null)
+                                activeBatchId = null
+                                lastUtteranceId = null
+                                _state.update { it.copy(isSpeaking = false, activeSourceId = null) }
                             }
                         }
 
                         @Deprecated("Deprecated in Java")
                         override fun onError(utteranceId: String?) {
-                            _state.value = _state.value.copy(
-                                isSpeaking = false,
-                                activeSourceId = null,
-                                statusNote = "Voice narration stopped unexpectedly."
-                            )
+                            if (!isActiveUtterance(utteranceId)) return
+                            activeBatchId = null
+                            lastUtteranceId = null
+                            _state.update {
+                                it.copy(
+                                    isSpeaking = false,
+                                    activeSourceId = null,
+                                    statusNote = "Voice narration stopped unexpectedly."
+                                )
+                            }
                         }
 
                         override fun onError(utteranceId: String?, errorCode: Int) {
-                            _state.value = _state.value.copy(
-                                isSpeaking = false,
-                                activeSourceId = null,
-                                statusNote = "Voice playback unavailable on this device."
-                            )
+                            if (!isActiveUtterance(utteranceId)) return
+                            activeBatchId = null
+                            lastUtteranceId = null
+                            _state.update {
+                                it.copy(
+                                    isSpeaking = false,
+                                    activeSourceId = null,
+                                    statusNote = "Voice playback unavailable on this device."
+                                )
+                            }
                         }
-                    })
-                    _state.value = _state.value.copy(isReady = true)
+                    }
+                    runCatching { (tts ?: engine).setOnUtteranceProgressListener(listener) }
+                    _state.update { it.copy(isReady = true) }
                 } else {
                     Log.w(TAG, "TextToSpeech init failed with status=$status")
-                    _state.value = _state.value.copy(
-                        isReady = false,
-                        statusNote = "On-device speech engine is unavailable."
-                    )
+                    _state.update {
+                        it.copy(
+                            isReady = false,
+                            statusNote = "On-device speech engine is unavailable."
+                        )
+                    }
                 }
             }
+            tts = engine
         }.onFailure { err ->
             Log.w(TAG, "Unable to construct TextToSpeech", err)
-            _state.value = _state.value.copy(
-                isReady = false,
-                statusNote = "On-device speech engine is unavailable."
-            )
+            _state.update {
+                it.copy(
+                    isReady = false,
+                    statusNote = "On-device speech engine is unavailable."
+                )
+            }
         }
     }
 
@@ -98,7 +129,7 @@ class VoiceReadingNarrator(context: Context) {
     fun speak(sourceId: String, rawText: String, language: AiLanguage) {
         val engine = tts
         if (engine == null || !_state.value.isReady) {
-            _state.value = _state.value.copy(statusNote = "Voice engine is initializing — please tap Listen again.")
+            _state.update { it.copy(statusNote = "Voice engine is initializing — please tap Listen again.") }
             return
         }
         val cleanText = VoiceNarrationFormatter.sanitizeForSpeech(rawText)
@@ -125,32 +156,54 @@ class VoiceReadingNarrator(context: Context) {
         if (chunks.isEmpty()) return
 
         val batchId = UUID.randomUUID().toString()
+        activeBatchId = batchId
         lastUtteranceId = "${batchId}_${chunks.lastIndex}"
-        _state.value = _state.value.copy(
-            isSpeaking = true,
-            activeSourceId = sourceId,
-            statusNote = localeNote
-        )
+        _state.update {
+            it.copy(
+                isSpeaking = true,
+                activeSourceId = sourceId,
+                statusNote = localeNote
+            )
+        }
 
+        var enqueueFailed = false
         chunks.forEachIndexed { idx, chunk ->
             val queueMode = if (idx == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-            engine.speak(chunk, queueMode, null, "${batchId}_$idx")
+            val res = runCatching {
+                engine.speak(chunk, queueMode, null, "${batchId}_$idx")
+            }.getOrDefault(TextToSpeech.ERROR)
+            if (res == TextToSpeech.ERROR) {
+                enqueueFailed = true
+            }
+        }
+        if (enqueueFailed) {
+            activeBatchId = null
+            lastUtteranceId = null
+            _state.update {
+                it.copy(
+                    isSpeaking = false,
+                    activeSourceId = null,
+                    statusNote = "Voice playback unavailable on this device."
+                )
+            }
         }
     }
 
     fun stop() {
-        runCatching { tts?.stop() }
+        activeBatchId = null
         lastUtteranceId = null
-        _state.value = _state.value.copy(isSpeaking = false, activeSourceId = null)
+        runCatching { tts?.stop() }
+        _state.update { it.copy(isSpeaking = false, activeSourceId = null) }
     }
 
     fun shutdown() {
+        activeBatchId = null
+        lastUtteranceId = null
         runCatching {
             tts?.stop()
             tts?.shutdown()
         }
         tts = null
-        lastUtteranceId = null
         _state.value = VoiceNarrationState()
     }
 }
@@ -181,6 +234,7 @@ object VoiceNarrationFormatter {
     }
 
     fun splitIntoChunks(text: String, maxChars: Int = 3200): List<String> {
+        require(maxChars > 0) { "maxChars must be positive" }
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return emptyList()
         if (trimmed.length <= maxChars) return listOf(trimmed)
@@ -193,12 +247,12 @@ object VoiceNarrationFormatter {
                 result.add(trimmed.substring(start).trim())
                 break
             }
-            val splitAt = trimmed.lastIndexOf('.', endLimit)
-                .takeIf { it > start + maxChars / 2 }
-                ?: trimmed.lastIndexOf(' ', endLimit).takeIf { it > start }
-                ?: endLimit
-            result.add(trimmed.substring(start, splitAt).trim())
-            start = (splitAt + 1).coerceAtMost(trimmed.length)
+            val dotAt = trimmed.lastIndexOf('.', endLimit - 1).takeIf { it > start + maxChars / 2 }
+            val spaceAt = trimmed.lastIndexOf(' ', endLimit - 1).takeIf { it > start }
+            val splitAt = dotAt ?: spaceAt ?: endLimit
+            val chunkEnd = if (dotAt != null) splitAt + 1 else splitAt
+            result.add(trimmed.substring(start, chunkEnd).trim())
+            start = if (splitAt == endLimit) endLimit else (splitAt + 1).coerceAtMost(trimmed.length)
         }
         return result.filter { it.isNotEmpty() }
     }

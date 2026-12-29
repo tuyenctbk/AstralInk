@@ -281,7 +281,7 @@
     <string name="support_milestone_title">उपलब्धि: %1$d रीडिंग</string>
     <string name="support_milestone_desc">आपने %1$d रीडिंग पूरी की हैं। विज्ञापन-मुक्त विकास का समर्थन करें।</string>
     <string name="support_dev_title">विकास का समर्थन करें</string>
-    <string name="support_dev_desc">100% विज्ञापन-मुक्त और गोपनीयता-प्रथम। PayPal QR, Ko-fi या Play Store से समर्थन करें।</string>
+    <string name="support_dev_desc" formatted="false">100% विज्ञापन-मुक्त और गोपनीयता-प्रथम। PayPal QR, Ko-fi या Play Store से समर्थन करें।</string>
     <string name="support_dev_thanks">Astral Ink का समर्थन करने के लिए धन्यवाद! सभी अनुस्मारक बंद कर दिए गए हैं।</string>
     <string name="support_buy_coffee">डेवलपर को कॉफ़ी भेंट करें</string>
     <string name="support_auto_title">Astral Ink को विज्ञापन-मुक्त रखें</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">परिचय और गोपनीयता</string>
     <string name="settings_version">संस्करण %1$s</string>
     <string name="privacy_policy_title">गोपनीयता नीति</string>
-    <string name="privacy_policy_summary">Astral Ink 100% विज्ञापन-मुक्त है, कभी व्यक्तिगत डेटा नहीं बेचता और हमारे सर्वर पर मूल हस्ताक्षर संग्रहीत नहीं करता।</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink 100% विज्ञापन-मुक्त है, कभी व्यक्तिगत डेटा नहीं बेचता और हमारे सर्वर पर मूल हस्ताक्षर संग्रहीत नहीं करता।</string>
     <string name="privacy_sec_data_title">खाता और क्लाउड सिंक</string>
     <string name="privacy_sec_data_body">Google साइन-इन आपकी जन्म प्रोफ़ाइल, सहेजे गए संबंध और जर्नल को Firebase Firestore में निजी रूप से सिंक करता है। वैकल्पिक BYOK कुंजी आपके डिवाइस पर AES-256 एन्क्रिप्टेड रहती है।</string>
     <string name="privacy_sec_ai_title">AI प्रोसेसिंग</string>

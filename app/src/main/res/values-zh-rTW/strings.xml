@@ -281,7 +281,7 @@
     <string name="support_milestone_title">里程碑：已完成 %1$d 次解讀</string>
     <string name="support_milestone_desc">你已完成 %1$d 次解讀，歡迎支持無廣告獨立開發。</string>
     <string name="support_dev_title">支持開發</string>
-    <string name="support_dev_desc">100% 無廣告且重視隱私。可透過 PayPal QR、Ko-fi 或 Play 商店支持。</string>
+    <string name="support_dev_desc" formatted="false">100% 無廣告且重視隱私。可透過 PayPal QR、Ko-fi 或 Play 商店支持。</string>
     <string name="support_dev_thanks">感謝支持 Astral Ink！所有提示橫幅已永久靜音。</string>
     <string name="support_buy_coffee">請開發者喝杯咖啡</string>
     <string name="support_auto_title">讓 Astral Ink 維持無廣告</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">關於與隱私權</string>
     <string name="settings_version">版本 %1$s</string>
     <string name="privacy_policy_title">隱私權政策</string>
-    <string name="privacy_policy_summary">Astral Ink 100% 無廣告，絕不販售個人資料，也絕不在伺服器儲存原始簽名圖像。</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink 100% 無廣告，絕不販售個人資料，也絕不在伺服器儲存原始簽名圖像。</string>
     <string name="privacy_sec_data_title">帳號與雲端同步</string>
     <string name="privacy_sec_data_body">Google 登入會將您的出生檔案、合盤與日誌私密同步至 Firebase Firestore。選用 BYOK 金鑰僅以 AES-256 加密儲存在本機。</string>
     <string name="privacy_sec_ai_title">AI 處理</string>

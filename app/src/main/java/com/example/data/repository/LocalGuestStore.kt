@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.data.ai.AiFeature
 import com.example.data.ai.AiModelConfig
 import com.example.data.model.CompatibilityRecord
+import com.example.data.model.MoodCheckIn
 import com.example.data.model.OracleReading
 import com.example.data.model.SignatureReading
 import com.example.data.model.UsageQuotaRecord
@@ -42,6 +43,9 @@ class LocalGuestStore(context: Context) {
 
     private val _bonds = MutableStateFlow(loadBonds())
     val bonds: StateFlow<List<CompatibilityRecord>> = _bonds.asStateFlow()
+
+    private val _moodCheckIns = MutableStateFlow(loadMoodCheckIns())
+    val moodCheckIns: StateFlow<List<MoodCheckIn>> = _moodCheckIns.asStateFlow()
 
     private val _quota = MutableStateFlow(loadQuota())
     val quota: StateFlow<UsageQuotaRecord?> = _quota.asStateFlow()
@@ -120,7 +124,8 @@ class LocalGuestStore(context: Context) {
         mode: String,
         question: String,
         drawnSummary: String,
-        interpretation: String
+        interpretation: String,
+        favorite: Boolean = false
     ) = synchronized(lock) {
         val validMode = if (mode in setOf("TAROT", "ICHING", "SYNTHESIS", "DREAM", "CHAT")) mode else "TAROT"
         val entry = OracleReading(
@@ -130,11 +135,48 @@ class LocalGuestStore(context: Context) {
             question = question.trim().ifBlank { "General guidance" }.take(400),
             drawnSummary = drawnSummary.trim().ifBlank { validMode }.take(400),
             interpretation = interpretation.trim().ifBlank { "Guidance generated." }.take(5000),
+            favorite = favorite,
             createdAt = Timestamp(Date())
         )
         val next = (listOf(entry) + _oracles.value).take(25)
         _oracles.value = next
         persistOracles(next)
+    }
+
+    fun setOracleFavorite(id: String, favorite: Boolean) = synchronized(lock) {
+        val next = _oracles.value.map { item ->
+            if (item.id == id) item.copy(favorite = favorite) else item
+        }
+        _oracles.value = next
+        persistOracles(next)
+    }
+
+    fun saveMoodCheckIn(
+        dateIso: String,
+        moodKey: String,
+        energyScore: Int,
+        note: String
+    ) = synchronized(lock) {
+        val cleanDate = dateIso.trim()
+        val validMood = if (moodKey in setOf("RADIANT", "FOCUSED", "BALANCED", "REFLECTIVE", "DRAINED")) {
+            moodKey
+        } else {
+            "BALANCED"
+        }
+        val entry = MoodCheckIn(
+            id = cleanDate,
+            userId = GUEST_USER_ID,
+            dateIso = cleanDate,
+            moodKey = validMood,
+            energyScore = energyScore.coerceIn(0, 100),
+            note = note.trim().take(200),
+            updatedAt = Timestamp(Date())
+        )
+        val next = (_moodCheckIns.value.filterNot { it.dateIso == cleanDate } + entry)
+            .sortedByDescending { it.dateIso }
+            .take(35)
+        _moodCheckIns.value = next
+        persistMoodCheckIns(next)
     }
 
     fun deleteOracle(id: String) = synchronized(lock) {
@@ -189,6 +231,7 @@ class LocalGuestStore(context: Context) {
         _signatures.value = emptyList()
         _oracles.value = emptyList()
         _bonds.value = emptyList()
+        _moodCheckIns.value = emptyList()
         _quota.value = null
         prefs.edit().clear().apply()
     }
@@ -352,6 +395,7 @@ class LocalGuestStore(context: Context) {
                         question = j.optString("question"),
                         drawnSummary = j.optString("drawnSummary"),
                         interpretation = j.optString("interpretation"),
+                        favorite = j.optBoolean("favorite", false),
                         createdAt = j.optLong("createdAtMs", 0L).takeIf { it > 0L }?.let { Timestamp(Date(it)) }
                     )
                 )
@@ -368,10 +412,48 @@ class LocalGuestStore(context: Context) {
                 put("question", item.question)
                 put("drawnSummary", item.drawnSummary)
                 put("interpretation", item.interpretation)
+                put("favorite", item.favorite)
                 put("createdAtMs", item.createdAt?.toDate()?.time ?: System.currentTimeMillis())
             })
         }
         prefs.edit().putString(KEY_ORACLES, arr.toString()).apply()
+    }
+
+    private fun loadMoodCheckIns(): List<MoodCheckIn> = runCatching {
+        val raw = prefs.getString(KEY_MOOD_CHECKINS, null) ?: return emptyList()
+        val arr = JSONArray(raw)
+        buildList {
+            for (i in 0 until arr.length()) {
+                val j = arr.optJSONObject(i) ?: continue
+                val dateIso = j.optString("dateIso")
+                if (dateIso.isBlank()) continue
+                add(
+                    MoodCheckIn(
+                        id = dateIso,
+                        userId = GUEST_USER_ID,
+                        dateIso = dateIso,
+                        moodKey = j.optString("moodKey", "BALANCED"),
+                        energyScore = j.optInt("energyScore", 50).coerceIn(0, 100),
+                        note = j.optString("note", ""),
+                        updatedAt = j.optLong("updatedAtMs", 0L).takeIf { it > 0L }?.let { Timestamp(Date(it)) }
+                    )
+                )
+            }
+        }.sortedByDescending { it.dateIso }
+    }.getOrDefault(emptyList())
+
+    private fun persistMoodCheckIns(items: List<MoodCheckIn>) {
+        val arr = JSONArray()
+        items.forEach { item ->
+            arr.put(JSONObject().apply {
+                put("dateIso", item.dateIso)
+                put("moodKey", item.moodKey)
+                put("energyScore", item.energyScore)
+                put("note", item.note)
+                put("updatedAtMs", item.updatedAt?.toDate()?.time ?: System.currentTimeMillis())
+            })
+        }
+        prefs.edit().putString(KEY_MOOD_CHECKINS, arr.toString()).apply()
     }
 
     private fun loadBonds(): List<CompatibilityRecord> = runCatching {
@@ -476,6 +558,7 @@ class LocalGuestStore(context: Context) {
         private const val KEY_PROFILE = "guest_profile_json"
         private const val KEY_SIGNATURES = "guest_signatures_json"
         private const val KEY_ORACLES = "guest_oracles_json"
+        private const val KEY_MOOD_CHECKINS = "guest_mood_checkins_json"
         private const val KEY_BONDS = "guest_bonds_json"
         private const val KEY_QUOTA = "guest_quota_json"
 

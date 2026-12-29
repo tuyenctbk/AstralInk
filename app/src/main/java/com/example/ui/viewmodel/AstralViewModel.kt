@@ -33,6 +33,8 @@ import com.example.data.model.SignatureReading
 import com.example.data.model.UserProfile
 import com.example.data.repository.AccountDeletionOutcome
 import com.example.data.repository.AstralRepository
+import com.example.data.repository.LocalGuestStore
+import com.example.data.security.AppLockManager
 import com.example.domain.donation.DonationPlacementDecision
 import com.example.domain.donation.DonationPlacementEngine
 import com.example.domain.engagement.AppUpdateAvailability
@@ -139,6 +141,7 @@ class AstralViewModel(
         const val STOP_TIMEOUT_MS = 5000L
     }
 
+    val isGuestMode: Boolean = currentUserId == LocalGuestStore.GUEST_USER_ID
     private val appContextRef = appContext.applicationContext
     private val byokKeyStore = ByokKeyStore(appContext)
     private val ritualAndPrefs = RitualAndPrefsStore(appContext, currentUserId)
@@ -198,21 +201,14 @@ class AstralViewModel(
 
     private var liveUiContext = SuggestionUiContext(ritualStreakDays = _ritualStreakDays.value)
     private var pendingEvaluationJob: Job? = null
-
-    init {
-        refreshTelemetrySnapshot(triggerEvent = AppEventType.APP_SESSION_START)
-        viewModelScope.launch {
-            repository.observeUsageQuota(currentUserId)
-                .catch { error ->
-                    val firestoreError = unwrapFirestoreError(error)
-                    if (firestoreError == null && error is CancellationException) throw error
-                    Log.w(TAG, "Quota sync fallback to local mirror", firestoreError ?: error)
-                }
-                .collect { remote ->
-                    quotaManager.syncFromRemote(remote)
-                }
-        }
-    }
+    private var synthesisJob: Job? = null
+    private var chatJob: Job? = null
+    private var dreamJob: Job? = null
+    private var signatureJob: Job? = null
+    private var tarotJob: Job? = null
+    private var iChingJob: Job? = null
+    private var bondJob: Job? = null
+    private var talismanJob: Job? = null
 
     val chartBundleState: StateFlow<DataUiState<HolisticChartBundle>> =
         repository.observeProfile(currentUserId)
@@ -302,6 +298,9 @@ class AstralViewModel(
                     streakDays = updatedStreak
                 )
                 _snackbarMessage.value = appContextRef.getString(R.string.mood_saved_toast)
+            } else {
+                _snackbarMessage.value = res.exceptionOrNull()?.localizedMessage
+                    ?: appContextRef.getString(R.string.err_load_profile)
             }
         }
     }
@@ -309,6 +308,18 @@ class AstralViewModel(
     fun restoreBackupBundle(bundle: BackupImportBundle) {
         viewModelScope.launch {
             var restoredCount = 0
+            // 0. Restore birth profile when present in backup
+            bundle.profile?.let { profile ->
+                val res = repository.saveOrUpdateProfile(
+                    displayName = profile.displayName,
+                    birthYear = profile.birthYear,
+                    birthMonth = profile.birthMonth,
+                    birthDay = profile.birthDay,
+                    birthHour = profile.birthHour,
+                    aiConsentAccepted = profile.aiConsentAccepted
+                )
+                if (res.isSuccess) restoredCount++
+            }
             // 1. Restore mood check-ins (idempotent by dateIso)
             bundle.moodCheckIns.forEach { mood ->
                 val res = repository.saveMoodCheckIn(
@@ -354,7 +365,8 @@ class AstralViewModel(
                         mode = reading.mode,
                         question = reading.question,
                         drawnSummary = reading.drawnSummary,
-                        interpretation = reading.interpretation
+                        interpretation = reading.interpretation,
+                        favorite = reading.favorite
                     )
                     if (res.isSuccess) {
                         restoredCount++
@@ -432,6 +444,21 @@ class AstralViewModel(
 
     private val _snackbarMessage = MutableStateFlow<String?>(null)
     val snackbarMessage: StateFlow<String?> = _snackbarMessage.asStateFlow()
+
+    init {
+        refreshTelemetrySnapshot(triggerEvent = AppEventType.APP_SESSION_START)
+        viewModelScope.launch {
+            repository.observeUsageQuota(currentUserId)
+                .catch { error ->
+                    val firestoreError = unwrapFirestoreError(error)
+                    if (firestoreError == null && error is CancellationException) throw error
+                    Log.w(TAG, "Quota sync fallback to local mirror", firestoreError ?: error)
+                }
+                .collect { remote ->
+                    quotaManager.syncFromRemote(remote)
+                }
+        }
+    }
 
     fun clearSnackbar() {
         _snackbarMessage.value = null
@@ -761,6 +788,25 @@ class AstralViewModel(
                     byokKeyStore.setApiKey(null)
                     ritualAndPrefs.clearAll()
                     DailyBriefingReminderManager.clearAll(appContext)
+                    DailyEnergyWidgetStore.clearAll(appContext)
+                    AppLockManager.setLockEnabled(appContext, false)
+                    synthesisJob?.cancel()
+                    chatJob?.cancel()
+                    dreamJob?.cancel()
+                    signatureJob?.cancel()
+                    tarotJob?.cancel()
+                    iChingJob?.cancel()
+                    bondJob?.cancel()
+                    talismanJob?.cancel()
+                    _chatMessages.value = emptyList()
+                    _talismanState.value = TalismanGenState.Idle
+                    _activeBond.value = null
+                    _synthesisState.value = AiStreamState.Idle
+                    _signatureAiState.value = SignatureAiState.Idle
+                    _tarotAiState.value = AiStreamState.Idle
+                    _iChingAiState.value = AiStreamState.Idle
+                    _dreamAiState.value = AiStreamState.Idle
+                    _bondAiState.value = AiStreamState.Idle
                     _isDeletingAccount.value = false
                     _snackbarMessage.value = appContext.getString(R.string.delete_account_success)
                     onDeleted()
@@ -862,7 +908,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "synthesis_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -875,7 +921,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        synthesisJob?.cancel()
+        synthesisJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _synthesisState.value = AiStreamState.Loading
             val sigLine = if (latestSig != null) {
@@ -1000,7 +1047,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "chat_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1018,10 +1065,12 @@ class AstralViewModel(
         val historyWithUser = if (needsUserAppend) {
             priorHistory + AstralChatMessage(UUID.randomUUID().toString(), true, clean)
         } else priorHistory
+        val historyForPrompt = if (needsUserAppend) priorHistory else priorHistory.dropLast(1)
         val assistantMsgId = UUID.randomUUID().toString()
         _chatMessages.value = historyWithUser.takeLast(12)
 
-        viewModelScope.launch {
+        chatJob?.cancel()
+        chatJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _chatLoading.value = true
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
@@ -1050,7 +1099,7 @@ class AstralViewModel(
 
             try {
                 aiService.streamAstralChat(
-                    history = priorHistory,
+                    history = historyForPrompt,
                     userMessage = clean,
                     chartContext = "${bundle.toAiContextString()}\nLanguage requirement: ${_aiLanguage.value.promptInstruction}",
                     preferEcoLite = preferLite,
@@ -1096,6 +1145,8 @@ class AstralViewModel(
     }
 
     fun clearAstralChat() {
+        chatJob?.cancel()
+        _chatLoading.value = false
         _chatMessages.value = emptyList()
     }
 
@@ -1129,7 +1180,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "dream_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1142,7 +1193,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        dreamJob?.cancel()
+        dreamJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _dreamAiState.value = AiStreamState.Loading
             val prompt = """
@@ -1279,7 +1331,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1292,7 +1344,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        signatureJob?.cancel()
+        signatureJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _signatureAiState.value = SignatureAiState.Loading
             val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
@@ -1314,8 +1367,11 @@ class AstralViewModel(
                 )
                 return@launch
             }
+            var bitmap: android.graphics.Bitmap? = null
             try {
-                val bitmap = SignatureCanvasEngine.renderToVisionBitmap(strokes, canvasWidth, canvasHeight)
+                bitmap = withContext(Dispatchers.Default) {
+                    SignatureCanvasEngine.renderToVisionBitmap(strokes, canvasWidth, canvasHeight)
+                }
                 val result = aiService.analyzeSignature(
                     signatureBitmap = bitmap,
                     telemetrySummary = telemetry.toPromptSummary(),
@@ -1366,6 +1422,8 @@ class AstralViewModel(
                 _signatureAiState.value = SignatureAiState.Error(
                     e.localizedMessage ?: "Could not analyze signature. Please try again."
                 )
+            } finally {
+                bitmap?.let { if (!it.isRecycled) it.recycle() }
             }
         }
     }
@@ -1378,7 +1436,7 @@ class AstralViewModel(
         val bundle = (chartBundleState.value as? DataUiState.Success)?.data
         val chartContext = bundle?.toAiContextString() ?: "Standard profile"
 
-        if (!forceLocal && !quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!forceLocal && !quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_photo_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1391,7 +1449,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        signatureJob?.cancel()
+        signatureJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _signatureAiState.value = SignatureAiState.Loading
 
@@ -1402,114 +1461,122 @@ class AstralViewModel(
                 _signatureAiState.value = SignatureAiState.Error("Could not read the selected photo. Please pick another clear signature image.")
                 return@launch
             }
-            val telemetry = SignatureCanvasEngine.buildPhotoTelemetry(bitmap)
-
-            if (forceLocal) {
-                val localResult = LocalReflexEngine.generateSignatureFallback(telemetry, bundle)
-                _signatureAiState.value = SignatureAiState.Success(localResult, telemetry)
-                eventLogger.logEvent(
-                    AppEventType.SIGNATURE_ANALYZED,
-                    detail = "photo_local_reflex",
-                    scoreOrMetric = localResult.fengShuiScore
-                )
-                scheduleSuggestionEvaluation(AppEventType.SIGNATURE_ANALYZED)
-                repository.saveSignatureReading(
-                    fengShuiScore = localResult.fengShuiScore,
-                    slantLabel = telemetry.slantLabel,
-                    leadershipStyle = localResult.leadershipStyle,
-                    summary = localResult.summary,
-                    energyLeaks = localResult.energyLeaks,
-                    makeoverTitles = localResult.makeovers.map { it.title },
-                    strokeCount = telemetry.strokeCount,
-                    avgVelocity = telemetry.averageVelocityPxPerSec
-                )
-                return@launch
-            }
-
-            val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
-            val byokKey = byokKeyStore.getApiKey()
-            val byokUsed = !byokKey.isNullOrBlank()
-            val lease = if (!aiService.isUsingFunctionsProxy) {
-                quotaManager.tryReserveQuota(AiFeature.VISION, byokUsed = byokUsed)
-            } else null
-            if (!aiService.isUsingFunctionsProxy && lease == null) {
-                _signatureAiState.value = SignatureAiState.Idle
-                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_photo_atomic_limit")
-                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
-                _quotaRecovery.value = QuotaRecoveryContext(
-                    feature = AiFeature.VISION,
-                    reason = "Daily free AI credits reached. Claim +3 Grace Credits or run instant on-device Graphology Reflex (0 credits).",
-                    onRetryWithCloud = { analyzeSignaturePhoto(uri) },
-                    onRetryEcoLite = { analyzeSignaturePhoto(uri, forceEcoLite = true) },
-                    onRunLocalFallback = { analyzeSignaturePhoto(uri, forceLocal = true) }
-                )
-                return@launch
-            }
-
             try {
-                val photoPromptSummary = buildString {
-                    appendLine("Input source: Photographed handwritten signature on paper (no live stylus velocity available; rely primarily on visual ink strokes, baseline slant, pen pressure shading, letter proportions, spacing, and closing flourish).")
-                    append(telemetry.toPromptSummary())
+                val telemetry = SignatureCanvasEngine.buildPhotoTelemetry(bitmap)
+
+                if (forceLocal) {
+                    val localResult = LocalReflexEngine.generateSignatureFallback(telemetry, bundle)
+                    _signatureAiState.value = SignatureAiState.Success(localResult, telemetry)
+                    eventLogger.logEvent(
+                        AppEventType.SIGNATURE_ANALYZED,
+                        detail = "photo_local_reflex",
+                        scoreOrMetric = localResult.fengShuiScore
+                    )
+                    scheduleSuggestionEvaluation(AppEventType.SIGNATURE_ANALYZED)
+                    repository.saveSignatureReading(
+                        fengShuiScore = localResult.fengShuiScore,
+                        slantLabel = telemetry.slantLabel,
+                        leadershipStyle = localResult.leadershipStyle,
+                        summary = localResult.summary,
+                        energyLeaks = localResult.energyLeaks,
+                        makeoverTitles = localResult.makeovers.map { it.title },
+                        strokeCount = telemetry.strokeCount,
+                        avgVelocity = telemetry.averageVelocityPxPerSec
+                    )
+                    return@launch
                 }
-                val result = aiService.analyzeSignature(
-                    signatureBitmap = bitmap,
-                    telemetrySummary = photoPromptSummary,
-                    chartContext = "$chartContext\nLanguage requirement: ${_aiLanguage.value.promptInstruction}",
-                    preferEcoLite = preferLite,
-                    byokApiKey = byokKey
-                )
-                _signatureAiState.value = SignatureAiState.Success(result, telemetry)
-                if (!preferLite && result.tierUsed == AiTierUsed.ECO_LITE_CLOUD) {
-                    quotaManager.recordCascadeForLease(lease)
+
+                val preferLite = forceEcoLite || quotaManager.shouldPreferEcoLite()
+                val byokKey = byokKeyStore.getApiKey()
+                val byokUsed = !byokKey.isNullOrBlank()
+                val lease = if (!aiService.isUsingFunctionsProxy) {
+                    quotaManager.tryReserveQuota(AiFeature.VISION, byokUsed = byokUsed)
+                } else null
+                if (!aiService.isUsingFunctionsProxy && lease == null) {
+                    _signatureAiState.value = SignatureAiState.Idle
+                    eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_photo_atomic_limit")
+                    refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                    _quotaRecovery.value = QuotaRecoveryContext(
+                        feature = AiFeature.VISION,
+                        reason = "Daily free AI credits reached. Claim +3 Grace Credits or run instant on-device Graphology Reflex (0 credits).",
+                        onRetryWithCloud = { analyzeSignaturePhoto(uri) },
+                        onRetryEcoLite = { analyzeSignaturePhoto(uri, forceEcoLite = true) },
+                        onRunLocalFallback = { analyzeSignaturePhoto(uri, forceLocal = true) }
+                    )
+                    return@launch
                 }
-                repository.saveSignatureReading(
-                    fengShuiScore = result.fengShuiScore,
-                    slantLabel = telemetry.slantLabel,
-                    leadershipStyle = result.leadershipStyle,
-                    summary = result.summary,
-                    energyLeaks = result.energyLeaks,
-                    makeoverTitles = result.makeovers.map { it.title },
-                    strokeCount = telemetry.strokeCount,
-                    avgVelocity = telemetry.averageVelocityPxPerSec
-                )
-                eventLogger.logEvent(
-                    AppEventType.SIGNATURE_ANALYZED,
-                    detail = "photo_${result.tierUsed.name}",
-                    scoreOrMetric = result.fengShuiScore
-                )
-                scheduleSuggestionEvaluation(AppEventType.SIGNATURE_ANALYZED)
-            } catch (e: CancellationException) {
-                quotaManager.refundLease(lease)
-                throw e
-            } catch (e: RateLimitOrQuotaException) {
-                quotaManager.refundLease(lease)
-                _signatureAiState.value = SignatureAiState.Idle
-                eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_photo_429")
-                refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
-                _quotaRecovery.value = QuotaRecoveryContext(
-                    feature = AiFeature.VISION,
-                    reason = e.message ?: "Vision AI rate limit reached.",
-                    onRetryWithCloud = { analyzeSignaturePhoto(uri) },
-                    onRetryEcoLite = { analyzeSignaturePhoto(uri, forceEcoLite = true) },
-                    onRunLocalFallback = { analyzeSignaturePhoto(uri, forceLocal = true) }
-                )
-            } catch (e: Exception) {
-                quotaManager.refundLease(lease)
-                Log.e(TAG, "Signature photo AI failed", e)
-                eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "signature_photo")
-                refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
-                _signatureAiState.value = SignatureAiState.Error(
-                    e.localizedMessage ?: "Could not analyze signature photo. Please try again."
-                )
+
+                try {
+                    val photoPromptSummary = buildString {
+                        appendLine("Input source: Photographed handwritten signature on paper (no live stylus velocity available; rely primarily on visual ink strokes, baseline slant, pen pressure shading, letter proportions, spacing, and closing flourish).")
+                        append(telemetry.toPromptSummary())
+                    }
+                    val result = aiService.analyzeSignature(
+                        signatureBitmap = bitmap,
+                        telemetrySummary = photoPromptSummary,
+                        chartContext = "$chartContext\nLanguage requirement: ${_aiLanguage.value.promptInstruction}",
+                        preferEcoLite = preferLite,
+                        byokApiKey = byokKey
+                    )
+                    _signatureAiState.value = SignatureAiState.Success(result, telemetry)
+                    if (!preferLite && result.tierUsed == AiTierUsed.ECO_LITE_CLOUD) {
+                        quotaManager.recordCascadeForLease(lease)
+                    }
+                    repository.saveSignatureReading(
+                        fengShuiScore = result.fengShuiScore,
+                        slantLabel = telemetry.slantLabel,
+                        leadershipStyle = result.leadershipStyle,
+                        summary = result.summary,
+                        energyLeaks = result.energyLeaks,
+                        makeoverTitles = result.makeovers.map { it.title },
+                        strokeCount = telemetry.strokeCount,
+                        avgVelocity = telemetry.averageVelocityPxPerSec
+                    )
+                    eventLogger.logEvent(
+                        AppEventType.SIGNATURE_ANALYZED,
+                        detail = "photo_${result.tierUsed.name}",
+                        scoreOrMetric = result.fengShuiScore
+                    )
+                    scheduleSuggestionEvaluation(AppEventType.SIGNATURE_ANALYZED)
+                } catch (e: CancellationException) {
+                    quotaManager.refundLease(lease)
+                    throw e
+                } catch (e: RateLimitOrQuotaException) {
+                    quotaManager.refundLease(lease)
+                    _signatureAiState.value = SignatureAiState.Idle
+                    eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "signature_photo_429")
+                    refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
+                    _quotaRecovery.value = QuotaRecoveryContext(
+                        feature = AiFeature.VISION,
+                        reason = e.message ?: "Vision AI rate limit reached.",
+                        onRetryWithCloud = { analyzeSignaturePhoto(uri) },
+                        onRetryEcoLite = { analyzeSignaturePhoto(uri, forceEcoLite = true) },
+                        onRunLocalFallback = { analyzeSignaturePhoto(uri, forceLocal = true) }
+                    )
+                } catch (e: Exception) {
+                    quotaManager.refundLease(lease)
+                    Log.e(TAG, "Signature photo AI failed", e)
+                    eventLogger.logEvent(AppEventType.AI_ERROR_OCCURRED, detail = "signature_photo")
+                    refreshTelemetrySnapshot(AppEventType.AI_ERROR_OCCURRED)
+                    _signatureAiState.value = SignatureAiState.Error(
+                        e.localizedMessage ?: "Could not analyze signature photo. Please try again."
+                    )
+                }
+            } finally {
+                if (!bitmap.isRecycled) {
+                    bitmap.recycle()
+                }
             }
         }
     }
 
     fun resetSignatureAnalysis() {
+        signatureJob?.cancel()
         _signatureAiState.value = SignatureAiState.Idle
     }
 
     fun drawTarotSpread() {
+        tarotJob?.cancel()
         _drawnTarot.value = OracleCatalog.drawThreeCardSpread()
         _tarotAiState.value = AiStreamState.Idle
     }
@@ -1538,7 +1605,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "tarot_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1551,7 +1618,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        tarotJob?.cancel()
+        tarotJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _tarotAiState.value = AiStreamState.Loading
             val spreadText = spread.joinToString("\n") { d ->
@@ -1651,6 +1719,7 @@ class AstralViewModel(
     }
 
     fun castIChingCoinLine() {
+        iChingJob?.cancel()
         val current = _iChingLines.value
         if (current.size >= 6) {
             _iChingLines.value = listOf(OracleCatalog.tossThreeCoins())
@@ -1667,6 +1736,7 @@ class AstralViewModel(
     }
 
     fun castFullIChingHexagram() {
+        iChingJob?.cancel()
         val lines = List(6) { OracleCatalog.tossThreeCoins() }
         _iChingLines.value = lines
         _iChingResult.value = OracleCatalog.buildCastResult(lines)
@@ -1674,6 +1744,7 @@ class AstralViewModel(
     }
 
     fun resetIChing() {
+        iChingJob?.cancel()
         _iChingLines.value = emptyList()
         _iChingResult.value = null
         _iChingAiState.value = AiStreamState.Idle
@@ -1703,7 +1774,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "iching_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1716,7 +1787,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        iChingJob?.cancel()
+        iChingJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _iChingAiState.value = AiStreamState.Loading
             val relatingLine = cast.relatingHexagram?.let {
@@ -1886,7 +1958,7 @@ class AstralViewModel(
             return
         }
 
-        if (!quotaManager.canRunCloudCall() && !forceEcoLite) {
+        if (!quotaManager.canRunCloudCall()) {
             eventLogger.logEvent(AppEventType.QUOTA_LIMIT_HIT, detail = "bond_precheck")
             refreshTelemetrySnapshot(AppEventType.QUOTA_LIMIT_HIT)
             _quotaRecovery.value = QuotaRecoveryContext(
@@ -1899,7 +1971,8 @@ class AstralViewModel(
             return
         }
 
-        viewModelScope.launch {
+        bondJob?.cancel()
+        bondJob = viewModelScope.launch {
             _quotaRecovery.value = null
             _bondAiState.value = AiStreamState.Loading
             val prompt = """
@@ -2006,6 +2079,7 @@ class AstralViewModel(
     }
 
     fun loadSavedBond(record: CompatibilityRecord) {
+        bondJob?.cancel()
         val bundle = (chartBundleState.value as? DataUiState.Success)?.data ?: return
         val bondType = BondType.entries.firstOrNull { it.name == record.bondType } ?: BondType.ROMANTIC
         val evaluated = CompatibilityEngine.evaluate(
@@ -2090,7 +2164,8 @@ class AstralViewModel(
             append("zero text, zero letters, zero watermarks.")
         }
 
-        viewModelScope.launch {
+        talismanJob?.cancel()
+        talismanJob = viewModelScope.launch {
             _talismanState.value = TalismanGenState.Loading
             try {
                 val bitmap = aiService.generateTalismanImageByok(apiKey = apiKey, prompt = prompt)

@@ -146,11 +146,14 @@ import com.example.ui.theme.ObsidianNight
 import com.example.ui.theme.ThemePreferenceManager
 import com.example.ui.viewmodel.AstralViewModel
 import com.example.ui.viewmodel.DataUiState
+import com.example.widget.DailyEnergyWidgetStore
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val ROUTE_SETTINGS = "settings"
 
@@ -179,7 +182,10 @@ class MainActivity : ComponentActivity() {
 
         // STEP 1: Configure Firebase App Check with launch intent before any UI, ViewModels, or Firebase calls
         configureAppCheck(this, intent)
-        pendingShortcutRoute.value = intent?.getStringExtra("shortcut_route")
+        if (savedInstanceState == null) {
+            pendingShortcutRoute.value = intent?.getStringExtra("shortcut_route")
+            intent?.removeExtra("shortcut_route")
+        }
         ThemePreferenceManager.load(this)
 
         enableEdgeToEdge(
@@ -230,6 +236,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         intent.getStringExtra("shortcut_route")?.let { route ->
             pendingShortcutRoute.value = route
+            intent.removeExtra("shortcut_route")
         }
     }
 }
@@ -287,11 +294,9 @@ private fun AstralMainShell(
         factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[APPLICATION_KEY]) { "APPLICATION_KEY missing" }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
                 AstralViewModel(
                     appContext = app.applicationContext,
-                    repository = AstralRepository(db),
+                    repository = AstralRepository(app.applicationContext),
                     aiService = AstralAiService(),
                     currentUserId = currentUserId,
                     defaultDisplayName = userDisplayName
@@ -367,6 +372,7 @@ private fun AstralMainShell(
         mutableStateOf(!(AppLockManager.isLockEnabled(context) && AppLockManager.isDeviceSecure(context)))
     }
     var launchUnlockRequested by remember { mutableStateOf(false) }
+    var isLifecycleResumed by remember { mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
 
     val unlockLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -391,19 +397,25 @@ private fun AstralMainShell(
 
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                if (AppLockManager.isLockEnabled(context) && AppLockManager.isDeviceSecure(context)) {
-                    isAppUnlocked = false
-                    launchUnlockRequested = false
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> isLifecycleResumed = true
+                Lifecycle.Event.ON_PAUSE -> isLifecycleResumed = false
+                Lifecycle.Event.ON_STOP -> {
+                    val isConfigChange = (context as? Activity)?.isChangingConfigurations == true
+                    if (!isConfigChange && AppLockManager.isLockEnabled(context) && AppLockManager.isDeviceSecure(context)) {
+                        isAppUnlocked = false
+                        launchUnlockRequested = false
+                    }
                 }
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(isAppUnlocked, isSplashVisible) {
-        if (!isAppUnlocked && !isSplashVisible && !launchUnlockRequested) {
+    LaunchedEffect(isAppUnlocked, isSplashVisible, isLifecycleResumed) {
+        if (!isAppUnlocked && !isSplashVisible && isLifecycleResumed && !launchUnlockRequested) {
             launchUnlockRequested = true
             requestDeviceUnlock()
         }
@@ -475,6 +487,7 @@ private fun AstralMainShell(
         LocalVoiceNarrator provides viewModel.voiceNarrator,
         LocalAiLanguage provides aiLanguage
     ) {
+    Box(modifier = Modifier.fillMaxSize()) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         val useRail = maxWidth >= 600.dp
         val isSettingsScreen = currentRoute == ROUTE_SETTINGS
@@ -828,32 +841,42 @@ private fun AstralMainShell(
                                         onOpenDonationDialog = { openDonationSheet("settings") },
                                         onStatusMessage = viewModel::showSnackbarMessage,
                                         onExportData = {
-                                            val json = UserDataExporter.buildExportJson(
-                                                profile = bundle.profile,
-                                                moodCheckIns = moodCheckIns,
-                                                savedBonds = (compatibilityHistory as? DataUiState.Success)?.data.orEmpty(),
-                                                oracleReadings = (oracleHistory as? DataUiState.Success)?.data.orEmpty(),
-                                                signatureReadings = (signatureHistory as? DataUiState.Success)?.data.orEmpty()
-                                            )
-                                            val ok = UserDataExporter.exportAndShare(
-                                                context = context,
-                                                jsonContent = json,
-                                                chooserTitle = context.getString(R.string.settings_export_chooser)
-                                            )
-                                            viewModel.showSnackbarMessage(
-                                                context.getString(
-                                                    if (ok) R.string.settings_export_success else R.string.settings_export_error
+                                            val chooserTitle = context.getString(R.string.settings_export_chooser)
+                                            val bonds = (compatibilityHistory as? DataUiState.Success)?.data.orEmpty()
+                                            val oracles = (oracleHistory as? DataUiState.Success)?.data.orEmpty()
+                                            val sigs = (signatureHistory as? DataUiState.Success)?.data.orEmpty()
+                                            scope.launch {
+                                                val ok = withContext(Dispatchers.IO) {
+                                                    val json = UserDataExporter.buildExportJson(
+                                                        profile = bundle.profile,
+                                                        moodCheckIns = moodCheckIns,
+                                                        savedBonds = bonds,
+                                                        oracleReadings = oracles,
+                                                        signatureReadings = sigs
+                                                    )
+                                                    UserDataExporter.exportAndShare(
+                                                        context = context,
+                                                        jsonContent = json,
+                                                        chooserTitle = chooserTitle
+                                                    )
+                                                }
+                                                viewModel.showSnackbarMessage(
+                                                    context.getString(
+                                                        if (ok) R.string.settings_export_success else R.string.settings_export_error
+                                                    )
                                                 )
-                                            )
+                                            }
                                         },
                                         onRestoreBackup = viewModel::restoreBackupBundle,
                                         onDeleteAccount = {
                                             viewModel.deleteAccountAndData {
+                                                DailyEnergyWidgetStore.clearAll(context)
                                                 performSignOut(credentialManager, scope)
                                             }
                                         },
                                         onSignOut = {
                                             viewModel.voiceNarrator.stop()
+                                            DailyEnergyWidgetStore.clearAll(context)
                                             performSignOut(credentialManager, scope)
                                         }
                                     )
@@ -985,10 +1008,11 @@ private fun AstralMainShell(
                     }
                 }
             }
-            if (!isAppUnlocked && !isSplashVisible) {
-                AppLockOverlay(onUnlockClick = requestDeviceUnlock)
-            }
         }
+    }
+    if (!isAppUnlocked && !isSplashVisible) {
+        AppLockOverlay(onUnlockClick = requestDeviceUnlock)
+    }
     }
     }
 }

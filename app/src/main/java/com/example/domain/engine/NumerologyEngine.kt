@@ -168,7 +168,8 @@ object NumerologyEngine {
 
         val todayPillar = BaZiEngine.todayDayPillar(today)
         val baziHarmony = BaZiEngine.elementHarmonyScore(bazi.dayMaster.element, todayPillar.stem.element)
-        val transitBonus = if (astrology.todayTransit.harmonious) 86 else 62
+        val dayTransit = AstrologyEngine.computeKeyTransit(todayJd, astrology.sun, astrology.moon)
+        val transitBonus = if (dayTransit.harmonious) 86 else 62
 
         val overall = ((physical * 0.22) + (emotional * 0.20) + (intellectual * 0.23) + (baziHarmony * 0.20) + (transitBonus * 0.15))
             .roundToInt().coerceIn(32, 98)
@@ -220,7 +221,9 @@ object NumerologyEngine {
         numerology: NumerologyProfile,
         startCalendar: Calendar = Calendar.getInstance()
     ): List<ForecastDayEntry> {
-        val weekdayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+        val weekdayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault()).apply {
+            timeZone = startCalendar.timeZone
+        }
         return (0 until 7).map { offset ->
             val dayCal = (startCalendar.clone() as Calendar).apply {
                 add(Calendar.DAY_OF_YEAR, offset)

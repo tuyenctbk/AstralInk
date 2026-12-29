@@ -63,14 +63,21 @@ object DailyEnergyWidgetStore {
         requestWidgetRefresh(appCtx)
     }
 
-    fun loadSnapshot(context: Context): WidgetProfileSnapshot {
+    fun loadSnapshot(context: Context): WidgetProfileSnapshot? {
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val year = prefs.getInt(KEY_YEAR, 0)
+        val month = prefs.getInt(KEY_MONTH, 0)
+        val day = prefs.getInt(KEY_DAY, 0)
+        val hour = prefs.getInt(KEY_HOUR, -1)
+        if (year !in 1900..2100 || month !in 1..12 || day !in 1..31 || hour !in 0..23) {
+            return null
+        }
         return WidgetProfileSnapshot(
-            displayName = prefs.getString(KEY_NAME, "Astral Seeker").orEmpty().ifBlank { "Astral Seeker" },
-            birthYear = prefs.getInt(KEY_YEAR, 1995),
-            birthMonth = prefs.getInt(KEY_MONTH, 8),
-            birthDay = prefs.getInt(KEY_DAY, 14),
-            birthHour = prefs.getInt(KEY_HOUR, 10),
+            displayName = prefs.getString(KEY_NAME, "").orEmpty().trim(),
+            birthYear = year,
+            birthMonth = month,
+            birthDay = day,
+            birthHour = hour,
             lastMoodKey = prefs.getString(KEY_LAST_MOOD, "").orEmpty(),
             streakDays = prefs.getInt(KEY_STREAK_DAYS, 0)
         )
@@ -103,6 +110,15 @@ object DailyEnergyWidgetStore {
             bazi = bazi,
             numerology = numerology
         )
+    }
+
+    fun clearAll(context: Context) {
+        val appCtx = context.applicationContext
+        appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .apply()
+        requestWidgetRefresh(appCtx)
     }
 
     fun requestWidgetRefresh(context: Context) {

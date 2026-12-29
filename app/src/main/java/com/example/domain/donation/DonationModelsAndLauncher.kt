@@ -83,7 +83,7 @@ object DonationConfig {
  */
 tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
+    is ContextWrapper -> baseContext?.takeIf { it !== this }?.findActivity()
     else -> null
 }
 
@@ -104,8 +104,16 @@ object DonationLauncher {
         clipboardLabel: String,
         platformName: String
     ): DonationLaunchOutcome {
+        val cleanUrl = url.trim()
+        if (cleanUrl.isEmpty()) {
+            return DonationLaunchOutcome(
+                launched = false,
+                copiedFallback = false,
+                message = context.getString(R.string.support_msg_unable_open, platformName)
+            )
+        }
         val activity = context.findActivity()
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl)).apply {
             if (activity == null) {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
@@ -147,6 +155,14 @@ object DonationLauncher {
     }
 
     fun shareDonationLink(context: Context, url: String): DonationLaunchOutcome {
+        val cleanUrl = url.trim()
+        if (cleanUrl.isEmpty()) {
+            return DonationLaunchOutcome(
+                launched = false,
+                copiedFallback = false,
+                message = context.getString(R.string.support_msg_unable_share)
+            )
+        }
         val appName = context.getString(R.string.app_name)
         val activity = context.findActivity()
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -154,7 +170,7 @@ object DonationLauncher {
             putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.support_share_subject, appName))
             putExtra(
                 Intent.EXTRA_TEXT,
-                context.getString(R.string.support_share_body, appName, url)
+                context.getString(R.string.support_share_body, appName, cleanUrl)
             )
         }
         return try {

@@ -1,7 +1,5 @@
 package com.example.domain.engine
 
-import kotlin.math.abs
-
 data class DailyTarotDraw(
     val dateIso: String,
     val card: TarotCard,
@@ -26,7 +24,7 @@ object DailyTarotEngine {
         for (ch in seedStr) {
             hash = hash * 31L + ch.code.toLong()
         }
-        val positiveHash = abs(hash)
+        val positiveHash = hash and Long.MAX_VALUE
         val cardIdx = (positiveHash % deck.size.toLong()).toInt()
         val reversed = ((positiveHash / deck.size.toLong()) % 5L) == 0L // ~20% reversed
         return DailyTarotDraw(

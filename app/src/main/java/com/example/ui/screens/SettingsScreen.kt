@@ -61,9 +61,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -88,6 +90,10 @@ import com.example.ui.components.DeleteAccountConfirmDialog
 import com.example.ui.components.LanguagePickerDialog
 import com.example.ui.components.ObsidianAccentPickerCard
 import com.example.ui.components.PrivacyPolicyDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import com.example.ui.components.QuotaStatusPill
 import com.example.ui.components.SettingsSupportDevelopmentCard
 import com.example.ui.theme.AstralAccentPalette
@@ -130,6 +136,7 @@ fun SettingsScreen(
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var selectedLocaleTag by remember {
         mutableStateOf(AppLocaleManager.getSelectedLocaleTag(context))
     }
@@ -143,22 +150,50 @@ fun SettingsScreen(
     var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
     var showPrivacyPolicy by rememberSaveable { mutableStateOf(false) }
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
+    var wasDeletingAccount by remember { mutableStateOf(false) }
     var pendingRestoreBundle by remember { mutableStateOf<BackupImportBundle?>(null) }
+
+    LaunchedEffect(isDeletingAccount) {
+        if (wasDeletingAccount && !isDeletingAccount) {
+            showDeleteConfirm = false
+        }
+        wasDeletingAccount = isDeletingAccount
+    }
 
     val importDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val raw = runCatching {
-            context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-        }.getOrNull()
-        if (raw.isNullOrBlank()) {
-            onStatusMessage(context.getString(R.string.settings_import_error))
-            return@rememberLauncherForActivityResult
+        scope.launch {
+            val maxBytes = 4_000_000
+            val raw = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        val out = ByteArrayOutputStream()
+                        val buf = ByteArray(8192)
+                        var total = 0
+                        while (true) {
+                            val read = stream.read(buf)
+                            if (read == -1) break
+                            total += read
+                            if (total > maxBytes) return@use null
+                            out.write(buf, 0, read)
+                        }
+                        out.toString(Charsets.UTF_8.name())
+                    }
+                }.getOrNull()
+            }
+            if (raw.isNullOrBlank()) {
+                onStatusMessage(context.getString(R.string.settings_import_error))
+                return@launch
+            }
+            val parsed = withContext(Dispatchers.Default) {
+                UserDataImporter.parseBackupJson(raw)
+            }
+            parsed
+                .onSuccess { bundle -> pendingRestoreBundle = bundle }
+                .onFailure { onStatusMessage(context.getString(R.string.settings_import_error)) }
         }
-        UserDataImporter.parseBackupJson(raw)
-            .onSuccess { bundle -> pendingRestoreBundle = bundle }
-            .onFailure { onStatusMessage(context.getString(R.string.settings_import_error)) }
     }
 
     val activeLanguageLabel = remember(selectedLocaleTag) {
@@ -193,6 +228,16 @@ fun SettingsScreen(
         } else {
             AppLockManager.setLockEnabled(context, false)
             appLockEnabled = false
+        }
+    }
+
+    val confirmLockDisableLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            AppLockManager.setLockEnabled(context, false)
+            appLockEnabled = false
+            onStatusMessage(context.getString(R.string.app_lock_disabled_toast))
         }
     }
 
@@ -359,6 +404,7 @@ fun SettingsScreen(
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { showDeleteConfirm = true },
+                        enabled = !isDeletingAccount,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -591,9 +637,18 @@ fun SettingsScreen(
                                         onStatusMessage(context.getString(R.string.app_lock_no_credential_hint))
                                     }
                                 } else {
-                                    AppLockManager.setLockEnabled(context, false)
-                                    appLockEnabled = false
-                                    onStatusMessage(context.getString(R.string.app_lock_disabled_toast))
+                                    val intent = AppLockManager.createUnlockIntent(
+                                        context = context,
+                                        title = context.getString(R.string.app_lock_prompt_title),
+                                        description = context.getString(R.string.app_lock_prompt_desc)
+                                    )
+                                    if (intent != null) {
+                                        confirmLockDisableLauncher.launch(intent)
+                                    } else {
+                                        AppLockManager.setLockEnabled(context, false)
+                                        appLockEnabled = false
+                                        onStatusMessage(context.getString(R.string.app_lock_disabled_toast))
+                                    }
                                 }
                             },
                             colors = SwitchDefaults.colors(
@@ -830,14 +885,17 @@ fun SettingsScreen(
         PrivacyPolicyDialog(onDismiss = { showPrivacyPolicy = false })
     }
 
-    if (showDeleteConfirm) {
+    if (showDeleteConfirm || isDeletingAccount) {
         DeleteAccountConfirmDialog(
             isDeleting = isDeletingAccount,
             onConfirmDelete = {
                 onDeleteAccount()
-                showDeleteConfirm = false
             },
-            onDismiss = { showDeleteConfirm = false }
+            onDismiss = {
+                if (!isDeletingAccount) {
+                    showDeleteConfirm = false
+                }
+            }
         )
     }
 

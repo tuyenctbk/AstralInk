@@ -235,7 +235,9 @@ fun DailyMoodCheckInCard(
             Button(
                 onClick = {
                     onSaveMoodCheckIn(selectedMoodKey, energyScore, reflectionNote)
-                    isEditing = false
+                    if (todayEntry != null) {
+                        isEditing = false
+                    }
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(

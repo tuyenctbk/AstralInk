@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Meilenstein: %1$d Deutungen</string>
     <string name="support_milestone_desc">Du hast %1$d Deutungen abgeschlossen. Unterstütze werbefreie Entwicklung.</string>
     <string name="support_dev_title">Entwicklung unterstützen</string>
-    <string name="support_dev_desc">100% werbefrei &amp; datensparsam. Unterstütze per PayPal QR, Ko-fi oder Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% werbefrei &amp; datensparsam. Unterstütze per PayPal QR, Ko-fi oder Play Store.</string>
     <string name="support_dev_thanks">Danke für deine Unterstützung von Astral Ink! Alle Hinweise sind stummgeschaltet.</string>
     <string name="support_buy_coffee">Entwickler einen Kaffee spendieren</string>
     <string name="support_auto_title">Astral Ink werbefrei halten</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">Über &amp; Datenschutz</string>
     <string name="settings_version">Version %1$s</string>
     <string name="privacy_policy_title">Datenschutzerklärung</string>
-    <string name="privacy_policy_summary">Astral Ink ist 100 % werbefrei, verkauft niemals persönliche Daten und speichert keine rohen Unterschriften auf unseren Servern.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink ist 100 % werbefrei, verkauft niemals persönliche Daten und speichert keine rohen Unterschriften auf unseren Servern.</string>
     <string name="privacy_sec_data_title">Konto &amp; Cloud-Synchronisierung</string>
     <string name="privacy_sec_data_body">Google Sign-In synchronisiert Geburtsprofil, gespeicherte Verbindungen und Tagebuch privat mit Firebase Firestore. Optionale BYOK-Schlüssel bleiben AES-256-verschlüsselt auf dem Gerät.</string>
     <string name="privacy_sec_ai_title">KI-Verarbeitung</string>

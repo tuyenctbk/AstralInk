@@ -281,7 +281,7 @@
     <string name="support_milestone_title">Hito: %1$d lecturas</string>
     <string name="support_milestone_desc">Completaste %1$d lecturas. Considera apoyar el desarrollo sin anuncios.</string>
     <string name="support_dev_title">Apoyar el desarrollo</string>
-    <string name="support_dev_desc">100% sin anuncios y con privacidad primero. Apoya vía PayPal QR, Ko-fi o Play Store.</string>
+    <string name="support_dev_desc" formatted="false">100% sin anuncios y con privacidad primero. Apoya vía PayPal QR, Ko-fi o Play Store.</string>
     <string name="support_dev_thanks">¡Gracias por apoyar a Astral Ink! Todos los avisos están silenciados.</string>
     <string name="support_buy_coffee">Invitar un café al desarrollador</string>
     <string name="support_auto_title">Mantén Astral Ink sin anuncios</string>
@@ -302,7 +302,7 @@
     <string name="settings_about_title">Acerca de y Privacidad</string>
     <string name="settings_version">Versión %1$s</string>
     <string name="privacy_policy_title">Política de privacidad</string>
-    <string name="privacy_policy_summary">Astral Ink es 100% sin anuncios, nunca vende datos personales ni guarda firmas originales en nuestros servidores.</string>
+    <string name="privacy_policy_summary" formatted="false">Astral Ink es 100% sin anuncios, nunca vende datos personales ni guarda firmas originales en nuestros servidores.</string>
     <string name="privacy_sec_data_title">Cuenta y sincronización en la nube</string>
     <string name="privacy_sec_data_body">Google Sign-In sincroniza en privado tu perfil natal, vínculos y diario en Firebase Firestore. Las claves BYOK opcionales permanecen cifradas con AES-256 en tu dispositivo.</string>
     <string name="privacy_sec_ai_title">Procesamiento de IA</string>

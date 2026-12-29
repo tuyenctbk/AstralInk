@@ -1,6 +1,7 @@
 package com.example.data.export
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -129,8 +130,10 @@ object UserDataExporter {
         dateIso: String = MoodAlignmentEngine.todayIso()
     ): Boolean {
         return runCatching {
+            val safeDate = dateIso.trim().takeIf { it.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$")) } ?: "backup"
             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-            val file = File(dir, "astral_ink_export_$dateIso.json")
+            val file = File(dir, "astral_ink_export_$safeDate.json")
+            require(file.canonicalFile.parentFile == dir.canonicalFile) { "Invalid export path" }
             file.writeText(jsonContent, Charsets.UTF_8)
             val uri = FileProvider.getUriForFile(
                 context,
@@ -140,10 +143,12 @@ object UserDataExporter {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_SUBJECT, "Astral Ink Data Export ($dateIso)")
+                putExtra(Intent.EXTRA_SUBJECT, "Astral Ink Data Export ($safeDate)")
+                clipData = ClipData.newRawUri(chooserTitle, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             val chooser = Intent.createChooser(intent, chooserTitle).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 if (context !is Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }

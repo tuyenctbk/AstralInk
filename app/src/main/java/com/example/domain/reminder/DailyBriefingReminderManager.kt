@@ -14,6 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
+import com.example.data.locale.AppLocaleManager
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -142,8 +143,16 @@ object DailyBriefingReminderManager {
     }
 
     fun postDailyBriefingNotification(context: Context) {
-        if (!hasNotificationPermission(context)) return
-        ensureNotificationChannel(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val localizedContext = AppLocaleManager.wrapContext(context)
+        ensureNotificationChannel(localizedContext)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -155,17 +164,17 @@ object DailyBriefingReminderManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(localizedContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(context.getString(R.string.reminder_notif_title))
-            .setContentText(context.getString(R.string.reminder_notif_body))
+            .setContentTitle(localizedContext.getString(R.string.reminder_notif_title))
+            .setContentText(localizedContext.getString(R.string.reminder_notif_body))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(contentPendingIntent)
             .build()
 
         runCatching {
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            NotificationManagerCompat.from(localizedContext).notify(NOTIFICATION_ID, notification)
         }
     }
 
