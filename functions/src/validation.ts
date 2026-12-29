@@ -30,7 +30,6 @@ export interface GeminiProxyRequest {
   maxOutputTokens?: number;
   inlineImageBase64?: string;
   inlineImageMimeType?: string;
-  dateIso?: string;
 }
 
 export interface ValidationResult {
@@ -43,7 +42,6 @@ export interface ValidationError {
   message: string;
 }
 
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const BASE64_REGEX = /^[A-Za-z0-9+/=\s]+$/;
 
 export function validateProxyPayload(raw: unknown): ValidationResult | ValidationError {
@@ -110,14 +108,6 @@ export function validateProxyPayload(raw: unknown): ValidationResult | Validatio
     inlineImageMimeType = mime;
   }
 
-  let dateIso: string | undefined;
-  if (body.dateIso !== undefined) {
-    if (typeof body.dateIso !== "string" || !ISO_DATE_REGEX.test(body.dateIso)) {
-      return { ok: false, message: "dateIso must use YYYY-MM-DD format." };
-    }
-    dateIso = body.dateIso;
-  }
-
   return {
     ok: true,
     value: {
@@ -128,8 +118,7 @@ export function validateProxyPayload(raw: unknown): ValidationResult | Validatio
       responseMimeType,
       maxOutputTokens,
       inlineImageBase64,
-      inlineImageMimeType,
-      dateIso
+      inlineImageMimeType
     }
   };
 }

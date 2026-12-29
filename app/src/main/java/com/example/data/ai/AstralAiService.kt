@@ -529,7 +529,21 @@ class AstralAiService(
             val chatHistory = buildList {
                 add(content("user") { text("Here is my birth chart context:\n$chartContext") })
                 add(content("model") { text("I have your Astrology, BaZi, and Numerology blueprint ready. What would you like to explore?") })
-                recentTurns.forEach { turn ->
+                // Normalize recentTurns so roles strictly alternate user/model and end on model
+                val normalized = mutableListOf<AstralChatMessage>()
+                for (turn in recentTurns) {
+                    if (normalized.isEmpty() && !turn.isUser) continue
+                    val prev = normalized.lastOrNull()
+                    if (prev != null && prev.isUser == turn.isUser) {
+                        normalized[normalized.lastIndex] = turn
+                    } else {
+                        normalized.add(turn)
+                    }
+                }
+                if (normalized.lastOrNull()?.isUser == true) {
+                    normalized.removeAt(normalized.lastIndex)
+                }
+                normalized.forEach { turn ->
                     add(content(if (turn.isUser) "user" else "model") { text(turn.text.take(400)) })
                 }
             }
@@ -684,6 +698,9 @@ class AstralAiService(
                     conn.disconnect()
                 }
             }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            Result.failure(IllegalStateException("Network check timed out. Please try again."))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -693,7 +710,51 @@ class AstralAiService(
 
     private suspend fun callByokTextRest(apiKey: String, modelName: String, prompt: String): String =
         withContext(Dispatchers.IO) {
+            try {
+                withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
+                    val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent")
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 20_000
+                        readTimeout = 50_000
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json")
+                        setRequestProperty("x-goog-api-key", apiKey)
+                    }
+                    try {
+                        val body = JSONObject().apply {
+                            put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt))))
+                            put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
+                        }
+                        conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                        val code = conn.responseCode
+                        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                        val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                        if (code == 429) throw RateLimitOrQuotaException("Your BYOK API key hit a 429 rate limit.")
+                        if (code !in 200..299) throw IllegalStateException("BYOK request failed (HTTP $code). Verify your Gemini API key in Settings.")
+                        extractRestText(raw)
+                    } finally {
+                        conn.disconnect()
+                    }
+                }
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                throw IllegalStateException("Request timed out. Please try again.")
+            }
+        }
+
+    private suspend fun callByokSignatureRest(
+        apiKey: String,
+        modelName: String,
+        bitmap: Bitmap,
+        prompt: String
+    ): String = withContext(Dispatchers.IO) {
+        try {
             withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
+                val out = ByteArrayOutputStream()
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 82, out)
+                val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+
                 val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
@@ -704,63 +765,29 @@ class AstralAiService(
                     setRequestProperty("x-goog-api-key", apiKey)
                 }
                 try {
+                    val jsonPrompt = "$prompt\nReturn ONLY valid JSON with keys: fengShuiScore (int), leadershipStyle (string), emotionalOpenness (string), opennessScore (int), conscientiousnessScore (int), extraversionScore (int), agreeablenessScore (int), stabilityScore (int), summary (string), energyLeaks (array of strings), makeovers (array of 3 objects with title, fengShuiRationale, strokeInstruction, targetSlantDeg, addUnderlineAnchor, liftFinaleTail)."
+                    val parts = JSONArray().apply {
+                        put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", b64)))
+                        put(JSONObject().put("text", jsonPrompt))
+                    }
                     val body = JSONObject().apply {
-                        put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt))))
-                        put("contents", JSONArray().put(JSONObject().put("parts", JSONArray().put(JSONObject().put("text", prompt)))))
+                        put("contents", JSONArray().put(JSONObject().put("parts", parts)))
+                        put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
                     }
                     conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
                     val code = conn.responseCode
                     val stream = if (code in 200..299) conn.inputStream else conn.errorStream
                     val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
                     if (code == 429) throw RateLimitOrQuotaException("Your BYOK API key hit a 429 rate limit.")
-                    if (code !in 200..299) throw IllegalStateException("BYOK request failed (HTTP $code). Verify your Gemini API key in Settings.")
+                    if (code !in 200..299) throw IllegalStateException("BYOK vision failed (HTTP $code). Verify your Gemini API key.")
                     extractRestText(raw)
                 } finally {
                     conn.disconnect()
                 }
             }
-        }
-
-    private suspend fun callByokSignatureRest(
-        apiKey: String,
-        modelName: String,
-        bitmap: Bitmap,
-        prompt: String
-    ): String = withContext(Dispatchers.IO) {
-        withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
-            val out = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 82, out)
-            val b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-
-            val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent")
-            val conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 20_000
-                readTimeout = 50_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("x-goog-api-key", apiKey)
-            }
-            try {
-                val jsonPrompt = "$prompt\nReturn ONLY valid JSON with keys: fengShuiScore (int), leadershipStyle (string), emotionalOpenness (string), opennessScore (int), conscientiousnessScore (int), extraversionScore (int), agreeablenessScore (int), stabilityScore (int), summary (string), energyLeaks (array of strings), makeovers (array of 3 objects with title, fengShuiRationale, strokeInstruction, targetSlantDeg, addUnderlineAnchor, liftFinaleTail)."
-                val parts = JSONArray().apply {
-                    put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", b64)))
-                    put(JSONObject().put("text", jsonPrompt))
-                }
-                val body = JSONObject().apply {
-                    put("contents", JSONArray().put(JSONObject().put("parts", parts)))
-                    put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
-                }
-                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                val code = conn.responseCode
-                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code == 429) throw RateLimitOrQuotaException("Your BYOK API key hit a 429 rate limit.")
-                if (code !in 200..299) throw IllegalStateException("BYOK vision failed (HTTP $code). Verify your Gemini API key.")
-                extractRestText(raw)
-            } finally {
-                conn.disconnect()
-            }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            throw IllegalStateException("Vision request timed out. Please try again.")
         }
     }
 
@@ -776,50 +803,55 @@ class AstralAiService(
         if (cleanedKey.isEmpty()) {
             throw IllegalStateException("A personal Gemini API key (BYOK) is required to generate AI talisman artwork.")
         }
-        withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
-            val url = URL("https://generativelanguage.googleapis.com/v1beta/models/${AiModelConfig.IMAGE_TALISMAN_MODEL}:generateContent")
-            val conn = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 20_000
-                readTimeout = 58_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("x-goog-api-key", cleanedKey)
-            }
-            try {
-                val body = JSONObject().apply {
-                    put(
-                        "contents",
-                        JSONArray().put(
-                            JSONObject().put(
-                                "parts",
-                                JSONArray().put(JSONObject().put("text", prompt))
+        try {
+            withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
+                val url = URL("https://generativelanguage.googleapis.com/v1beta/models/${AiModelConfig.IMAGE_TALISMAN_MODEL}:generateContent")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 20_000
+                    readTimeout = 58_000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json")
+                    setRequestProperty("x-goog-api-key", cleanedKey)
+                }
+                try {
+                    val body = JSONObject().apply {
+                        put(
+                            "contents",
+                            JSONArray().put(
+                                JSONObject().put(
+                                    "parts",
+                                    JSONArray().put(JSONObject().put("text", prompt))
+                                )
                             )
                         )
-                    )
-                    put(
-                        "generationConfig",
-                        JSONObject().put("responseModalities", JSONArray().put("IMAGE"))
-                    )
+                        put(
+                            "generationConfig",
+                            JSONObject().put("responseModalities", JSONArray().put("IMAGE"))
+                        )
+                    }
+                    conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                    val code = conn.responseCode
+                    val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                    val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    if (code == 429) {
+                        throw RateLimitOrQuotaException("Your Gemini API key hit a rate or billing quota limit (HTTP 429). Check your Google AI Studio quota.")
+                    }
+                    if (code !in 200..299) {
+                        val apiMsg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message").orEmpty() }.getOrDefault("")
+                        throw IllegalStateException(
+                            if (apiMsg.isNotBlank()) "Image generation failed (HTTP $code): $apiMsg"
+                            else "Image generation failed (HTTP $code). Verify your BYOK Gemini API key supports image generation."
+                        )
+                    }
+                    extractRestBitmap(raw)
+                } finally {
+                    conn.disconnect()
                 }
-                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-                val code = conn.responseCode
-                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code == 429) {
-                    throw RateLimitOrQuotaException("Your Gemini API key hit a rate or billing quota limit (HTTP 429). Check your Google AI Studio quota.")
-                }
-                if (code !in 200..299) {
-                    val apiMsg = runCatching { JSONObject(raw).optJSONObject("error")?.optString("message").orEmpty() }.getOrDefault("")
-                    throw IllegalStateException(
-                        if (apiMsg.isNotBlank()) "Image generation failed (HTTP $code): $apiMsg"
-                        else "Image generation failed (HTTP $code). Verify your BYOK Gemini API key supports image generation."
-                    )
-                }
-                extractRestBitmap(raw)
-            } finally {
-                conn.disconnect()
             }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            throw IllegalStateException("Image generation timed out. Please try again.")
         }
     }
 

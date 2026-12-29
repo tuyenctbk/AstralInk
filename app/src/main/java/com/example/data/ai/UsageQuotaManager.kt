@@ -10,10 +10,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 data class QuotaSnapshot(
     val dateIso: String,
@@ -51,8 +55,9 @@ data class QuotaSnapshot(
         get() = ecoLiteMode || (!byokActive && usageRatio >= AiModelConfig.SOFT_NUDGE_THRESHOLD)
 
     fun resetCountdownLabel(): String {
-        val now = Calendar.getInstance()
-        val midnight = Calendar.getInstance().apply {
+        val utc = TimeZone.getTimeZone("UTC")
+        val now = Calendar.getInstance(utc)
+        val midnight = Calendar.getInstance(utc).apply {
             add(Calendar.DAY_OF_YEAR, 1)
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
@@ -284,12 +289,14 @@ class UsageQuotaManager(
     )
 
     private val stateLock = Any()
+    private val remoteTxMutex = Mutex()
+    private val mutationSeq = AtomicLong(0L)
 
     private val _state = MutableStateFlow(loadLocalMirror())
     val state: StateFlow<QuotaSnapshot> = _state.asStateFlow()
 
     fun currentDateIso(): String {
-        val cal = Calendar.getInstance()
+        val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
         return String.format(
             Locale.US,
             "%04d-%02d-%02d",
@@ -539,32 +546,37 @@ class UsageQuotaManager(
         ecoLiteEnabled: Boolean = false,
         fallbackSnapshot: QuotaSnapshot
     ) {
+        val seq = mutationSeq.incrementAndGet()
         scope.launch {
-            val txResult = repository.runAtomicQuotaTransaction(
-                dateIso = dateIso,
-                mutation = mutation,
-                feature = feature,
-                cascadedToLite = cascadedToLite,
-                ecoLiteEnabled = ecoLiteEnabled
-            )
-            txResult.onSuccess { outcome ->
-                synchronized(stateLock) {
-                    val synced = QuotaLedgerEngine.applyRemoteSnapshot(
-                        local = _state.value,
-                        remote = outcome.record,
-                        todayIso = currentDateIso(),
-                        byokActive = byokKeyStore.hasCustomKey(),
-                        maskedByokKey = byokKeyStore.maskedKey(),
-                        preferServerExact = true
-                    )
-                    _state.value = synced
-                    saveLocalMirror(synced)
+            remoteTxMutex.withLock {
+                val txResult = repository.runAtomicQuotaTransaction(
+                    dateIso = dateIso,
+                    mutation = mutation,
+                    feature = feature,
+                    cascadedToLite = cascadedToLite,
+                    ecoLiteEnabled = ecoLiteEnabled
+                )
+                txResult.onSuccess { outcome ->
+                    synchronized(stateLock) {
+                        val isLatest = seq == mutationSeq.get()
+                        val synced = QuotaLedgerEngine.applyRemoteSnapshot(
+                            local = _state.value,
+                            remote = outcome.record,
+                            todayIso = currentDateIso(),
+                            byokActive = byokKeyStore.hasCustomKey(),
+                            maskedByokKey = byokKeyStore.maskedKey(),
+                            preferServerExact = isLatest
+                        )
+                        _state.value = synced
+                        saveLocalMirror(synced)
+                    }
+                }.onFailure { err ->
+                    // Offline or transient Firestore error: local mirror stays responsive and
+                    // queues a best-effort Firestore write using the latest local state snapshot.
+                    Log.w(TAG, "Atomic quota transaction deferred while offline (${mutation.name}): ${err.localizedMessage}")
+                    val latest = synchronized(stateLock) { _state.value }
+                    repository.saveUsageQuota(QuotaLedgerEngine.toRecord(userId, latest))
                 }
-            }.onFailure { err ->
-                // Offline or transient Firestore error: local mirror stays responsive and
-                // queues a best-effort Firestore write that Firestore offline cache flushes on reconnect.
-                Log.w(TAG, "Atomic quota transaction deferred while offline (${mutation.name}): ${err.localizedMessage}")
-                repository.saveUsageQuota(QuotaLedgerEngine.toRecord(userId, fallbackSnapshot))
             }
         }
     }

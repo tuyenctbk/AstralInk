@@ -76,9 +76,11 @@ class FirebaseFunctionsProxyClient(
     }
 
     suspend fun generate(request: ProxyGenerationRequest): ProxyGenerationResponse {
-        val appCheckToken = runCatching {
+        val appCheckToken = try {
             FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
-        }.getOrElse { err ->
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (err: Exception) {
             throw IllegalStateException(
                 "App Check attestation unavailable. Please ensure Google Play services are active.",
                 err
@@ -90,58 +92,66 @@ class FirebaseFunctionsProxyClient(
 
         val currentUser = Firebase.auth.currentUser
             ?: throw IllegalStateException("Please sign in with Google before calling the AI proxy.")
-        val idToken = runCatching {
+        val idToken = try {
             currentUser.getIdToken(false).await().token
-        }.getOrElse { err ->
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (err: Exception) {
             throw IllegalStateException("Unable to verify your Firebase Auth session.", err)
         }
         if (idToken.isNullOrBlank()) {
             throw IllegalStateException("Firebase Auth ID token is empty.")
         }
 
-        val payloadJson = buildRequestJson(request)
-
         return withContext(Dispatchers.IO) {
-            withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
-                val url = URL(endpointUrl)
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    connectTimeout = 15_000
-                    readTimeout = 55_000
-                    doOutput = true
-                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    setRequestProperty("X-Firebase-AppCheck", appCheckToken)
-                    setRequestProperty("Authorization", "Bearer $idToken")
-                }
-                try {
-                    conn.outputStream.use { out ->
-                        out.write(payloadJson.toString().toByteArray(Charsets.UTF_8))
+            val payloadJson = buildRequestJson(request)
+            try {
+                withTimeout(AiModelConfig.REQUEST_TIMEOUT_MS) {
+                    val url = URL(endpointUrl)
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 15_000
+                        readTimeout = 55_000
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        setRequestProperty("X-Firebase-AppCheck", appCheckToken)
+                        setRequestProperty("Authorization", "Bearer $idToken")
                     }
-                    val code = conn.responseCode
-                    val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                    val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                    try {
+                        conn.outputStream.use { out ->
+                            out.write(payloadJson.toString().toByteArray(Charsets.UTF_8))
+                        }
+                        val code = conn.responseCode
+                        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                        val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
 
-                    when (code) {
-                        in 200..299 -> parseSuccessResponse(raw, request.model)
-                        429 -> {
-                            val msg = extractErrorMessage(raw)
-                                ?: "Daily AI quota or rate limit reached. Try Grace Credits or Local Reflex."
-                            throw RateLimitOrQuotaException(msg)
+                        when (code) {
+                            in 200..299 -> parseSuccessResponse(raw, request.model)
+                            429 -> {
+                                val msg = extractErrorMessage(raw)
+                                    ?: "Daily AI quota or rate limit reached. Try Grace Credits or Local Reflex."
+                                throw RateLimitOrQuotaException(msg)
+                            }
+                            401, 403 -> {
+                                val msg = extractErrorMessage(raw)
+                                    ?: "App Check or session verification failed (HTTP $code)."
+                                throw SecurityException(msg)
+                            }
+                            else -> {
+                                val msg = extractErrorMessage(raw)
+                                    ?: "Secure AI proxy error (HTTP $code). Your credit was not consumed."
+                                throw IllegalStateException(msg)
+                            }
                         }
-                        401, 403 -> {
-                            val msg = extractErrorMessage(raw)
-                                ?: "App Check or session verification failed (HTTP $code)."
-                            throw SecurityException(msg)
-                        }
-                        else -> {
-                            val msg = extractErrorMessage(raw)
-                                ?: "Secure AI proxy error (HTTP $code). Your credit was not consumed."
-                            throw IllegalStateException(msg)
-                        }
+                    } finally {
+                        conn.disconnect()
                     }
-                } finally {
-                    conn.disconnect()
                 }
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                if (kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.isActive == false) {
+                    throw e
+                }
+                throw IllegalStateException("Cloud AI request timed out. Please try again.")
             }
         }
     }

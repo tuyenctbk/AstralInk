@@ -375,27 +375,24 @@ object QrCodeGenerator {
         // ECC Level M indicator is 0b00; format data = (0b00 shl 3) or mask = mask (bits 0..2)
         val formatBits = computeBchFormatBits(eccLevelBits = 0b00, mask = mask)
 
-        // Write 15 format bits around top-left finder
+        // Write 15 format bits around top-left finder (ISO/IEC 18004 Figure 25):
+        // bits 0..5 at (8, 0..5), bit 6 at (8, 7), bit 7 at (8, 8), bit 8 at (7, 8), bits 9..14 at (5..0, 8)
         for (i in 0..5) {
-            val bit = ((formatBits ushr i) and 1) == 1
-            grid[8 * size + i] = bit
+            grid[i * size + 8] = ((formatBits ushr i) and 1) == 1
         }
-        grid[8 * size + 7] = ((formatBits ushr 6) and 1) == 1
+        grid[7 * size + 8] = ((formatBits ushr 6) and 1) == 1
         grid[8 * size + 8] = ((formatBits ushr 7) and 1) == 1
-        grid[7 * size + 8] = ((formatBits ushr 8) and 1) == 1
+        grid[8 * size + 7] = ((formatBits ushr 8) and 1) == 1
         for (i in 9..14) {
-            val bit = ((formatBits ushr i) and 1) == 1
-            grid[(14 - i) * size + 8] = bit
+            grid[8 * size + (14 - i)] = ((formatBits ushr i) and 1) == 1
         }
 
-        // Write mirror copy near top-right & bottom-left finders
-        for (i in 0..6) {
-            val bit = ((formatBits ushr i) and 1) == 1
-            grid[(size - 1 - i) * size + 8] = bit
+        // Write mirror copy: bits 0..7 at (size-1..size-8, 8), bits 8..14 at (8, size-7..size-1)
+        for (i in 0..7) {
+            grid[8 * size + (size - 1 - i)] = ((formatBits ushr i) and 1) == 1
         }
-        for (i in 7..14) {
-            val bit = ((formatBits ushr i) and 1) == 1
-            grid[8 * size + (size - 15 + i)] = bit
+        for (i in 8..14) {
+            grid[(size - 15 + i) * size + 8] = ((formatBits ushr i) and 1) == 1
         }
     }
 

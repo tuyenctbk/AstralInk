@@ -4,6 +4,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -85,10 +86,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -285,6 +289,7 @@ private fun AstralMainShell(
     onShortcutHandled: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
@@ -346,12 +351,12 @@ private fun AstralMainShell(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.isRequestPinAppWidgetSupported) {
             val accepted = runCatching { manager.requestPinAppWidget(provider, null, null) }.getOrDefault(false)
             if (accepted) {
-                viewModel.showSnackbarMessage(context.getString(R.string.widget_pin_confirm))
+                viewModel.showSnackbarMessage(resources.getString(R.string.widget_pin_confirm))
             } else {
-                viewModel.showSnackbarMessage(context.getString(R.string.widget_pin_manual))
+                viewModel.showSnackbarMessage(resources.getString(R.string.widget_pin_manual))
             }
         } else {
-            viewModel.showSnackbarMessage(context.getString(R.string.widget_pin_manual))
+            viewModel.showSnackbarMessage(resources.getString(R.string.widget_pin_manual))
         }
     }
 
@@ -385,8 +390,8 @@ private fun AstralMainShell(
     val requestDeviceUnlock: () -> Unit = {
         val intent = AppLockManager.createUnlockIntent(
             context = context,
-            title = context.getString(R.string.app_lock_prompt_title),
-            description = context.getString(R.string.app_lock_prompt_desc)
+            title = resources.getString(R.string.app_lock_prompt_title),
+            description = resources.getString(R.string.app_lock_prompt_desc)
         )
         if (intent != null) {
             runCatching { unlockLauncher.launch(intent) }
@@ -398,10 +403,15 @@ private fun AstralMainShell(
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> isLifecycleResumed = true
+                Lifecycle.Event.ON_RESUME -> {
+                    isLifecycleResumed = true
+                    if (!AppLockManager.isLockEnabled(context) || !AppLockManager.isDeviceSecure(context)) {
+                        isAppUnlocked = true
+                    }
+                }
                 Lifecycle.Event.ON_PAUSE -> isLifecycleResumed = false
                 Lifecycle.Event.ON_STOP -> {
-                    val isConfigChange = (context as? Activity)?.isChangingConfigurations == true
+                    val isConfigChange = unwrapMainActivity(context)?.isChangingConfigurations == true
                     if (!isConfigChange && AppLockManager.isLockEnabled(context) && AppLockManager.isDeviceSecure(context)) {
                         isAppUnlocked = false
                         launchUnlockRequested = false
@@ -415,6 +425,10 @@ private fun AstralMainShell(
     }
 
     LaunchedEffect(isAppUnlocked, isSplashVisible, isLifecycleResumed) {
+        if (!AppLockManager.isLockEnabled(context) || !AppLockManager.isDeviceSecure(context)) {
+            isAppUnlocked = true
+            return@LaunchedEffect
+        }
         if (!isAppUnlocked && !isSplashVisible && isLifecycleResumed && !launchUnlockRequested) {
             launchUnlockRequested = true
             requestDeviceUnlock()
@@ -515,13 +529,17 @@ private fun AstralMainShell(
                                     Text(
                                         text = stringResource(R.string.app_name),
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     if (activeMainRoute != null) {
                                         Text(
                                             text = "· ${stringResource(activeMainRoute.labelRes)}",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = MutedStarlight
+                                            color = MutedStarlight,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
@@ -841,27 +859,35 @@ private fun AstralMainShell(
                                         onOpenDonationDialog = { openDonationSheet("settings") },
                                         onStatusMessage = viewModel::showSnackbarMessage,
                                         onExportData = {
-                                            val chooserTitle = context.getString(R.string.settings_export_chooser)
+                                            val chooserTitle = resources.getString(R.string.settings_export_chooser)
                                             val bonds = (compatibilityHistory as? DataUiState.Success)?.data.orEmpty()
                                             val oracles = (oracleHistory as? DataUiState.Success)?.data.orEmpty()
                                             val sigs = (signatureHistory as? DataUiState.Success)?.data.orEmpty()
                                             scope.launch {
-                                                val ok = withContext(Dispatchers.IO) {
+                                                val exportDate = com.example.domain.engine.MoodAlignmentEngine.todayIso()
+                                                val uri = withContext(Dispatchers.IO) {
                                                     val json = UserDataExporter.buildExportJson(
                                                         profile = bundle.profile,
                                                         moodCheckIns = moodCheckIns,
                                                         savedBonds = bonds,
                                                         oracleReadings = oracles,
-                                                        signatureReadings = sigs
+                                                        signatureReadings = sigs,
+                                                        exportedAtIso = exportDate
                                                     )
-                                                    UserDataExporter.exportAndShare(
+                                                    UserDataExporter.writeExportFile(
                                                         context = context,
                                                         jsonContent = json,
-                                                        chooserTitle = chooserTitle
+                                                        dateIso = exportDate
                                                     )
                                                 }
+                                                val ok = uri != null && UserDataExporter.launchShareChooser(
+                                                    context = context,
+                                                    uri = uri,
+                                                    chooserTitle = chooserTitle,
+                                                    dateIso = exportDate
+                                                )
                                                 viewModel.showSnackbarMessage(
-                                                    context.getString(
+                                                    resources.getString(
                                                         if (ok) R.string.settings_export_success else R.string.settings_export_error
                                                     )
                                                 )
@@ -1015,4 +1041,15 @@ private fun AstralMainShell(
     }
     }
     }
+}
+
+private fun unwrapMainActivity(context: Context): Activity? {
+    var current: Context? = context
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        val next = current.baseContext
+        if (next === current) return null
+        current = next
+    }
+    return null
 }

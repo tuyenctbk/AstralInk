@@ -282,6 +282,8 @@ object AutoSuggestionEngine {
 
         val freshDelightInWindow = stats.lastHighDelightAtMs > 0L &&
             (nowMs - stats.lastHighDelightAtMs) <= TimeUnit.MINUTES.toMillis(5)
+        // Score-gated events (SIGNATURE_ANALYZED, COMPATIBILITY_EVALUATED) rely on freshDelightInWindow
+        // populated by AppEventLogger when scoreOrMetric >= 72.
         val isHighDelightTrigger = ui.triggerEvent?.isHighDelight == true || freshDelightInWindow
         if (!isHighDelightTrigger) {
             return ChannelDecision(AutoSuggestionType.SHARE_APP, false, 0, "awaiting_moment_of_delight")

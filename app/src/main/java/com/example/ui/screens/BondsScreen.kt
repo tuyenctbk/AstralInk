@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +99,7 @@ fun BondsScreen(
     onDismissPostOpSupport: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var partnerName by rememberSaveable { mutableStateOf("") }
     val defaultCal = remember {
         java.util.Calendar.getInstance().apply { add(java.util.Calendar.YEAR, -30) }
@@ -118,10 +120,10 @@ fun BondsScreen(
         val m = monthStr.toIntOrNull()
         val d = dayStr.toIntOrNull()
         when {
-            partnerName.isBlank() -> validationError = context.getString(R.string.err_enter_name)
-            y == null || y !in 1900..2100 -> validationError = context.getString(R.string.err_invalid_year)
-            m == null || m !in 1..12 -> validationError = context.getString(R.string.err_invalid_month)
-            d == null || d !in 1..maxDaysInMonth(y, m) -> validationError = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
+            partnerName.isBlank() -> validationError = resources.getString(R.string.err_enter_name)
+            y == null || y !in 1900..2100 -> validationError = resources.getString(R.string.err_invalid_year)
+            m == null || m !in 1..12 -> validationError = resources.getString(R.string.err_invalid_month)
+            d == null || d !in 1..maxDaysInMonth(y, m) -> validationError = resources.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
             else -> {
                 validationError = null
                 onEvaluateBond(partnerName.trim(), y, m, d, selectedBond, requestAi)
@@ -339,7 +341,7 @@ fun BondsScreen(
                                 context = context,
                                 modeTitle = "${activeBond.bondType.label} Playbook",
                                 drawnSummary = "$userName × ${activeBond.partnerName} · ${activeBond.overallScore}% ${activeBond.resonanceTitle}",
-                                question = context.getString(R.string.bonds_playbook_title),
+                                question = resources.getString(R.string.bonds_playbook_title),
                                 excerpt = text
                             )
                             onCardShared()

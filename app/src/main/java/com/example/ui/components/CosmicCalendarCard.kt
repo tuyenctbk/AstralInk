@@ -86,15 +86,16 @@ fun CosmicCalendarCard(
         ?: monthData.days.firstOrNull { it.isToday }
         ?: monthData.days.first()
 
-    val monthLabel = remember(visibleYear, visibleMonth, Locale.getDefault()) {
-        val monthName = DateFormatSymbols(Locale.getDefault()).months
+    val currentLocale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    val monthLabel = remember(visibleYear, visibleMonth, currentLocale) {
+        val monthName = DateFormatSymbols(currentLocale).months
             .getOrNull(visibleMonth - 1)
-            ?.replaceFirstChar { it.uppercase() } ?: "$visibleMonth"
+            ?.replaceFirstChar { it.uppercase(currentLocale) } ?: "$visibleMonth"
         "$monthName $visibleYear"
     }
 
-    val weekdayLabels = remember(Locale.getDefault()) {
-        val syms = DateFormatSymbols(Locale.getDefault()).shortWeekdays
+    val weekdayLabels = remember(currentLocale) {
+        val syms = DateFormatSymbols(currentLocale).shortWeekdays
         // Order Monday..Sunday (Calendar.MONDAY=2 .. Calendar.SATURDAY=7, Calendar.SUNDAY=1)
         listOf(
             Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY,

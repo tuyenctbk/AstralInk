@@ -14,6 +14,8 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -21,6 +23,8 @@ import androidx.core.content.FileProvider
 import com.example.R
 import java.io.File
 import java.io.FileOutputStream
+import java.lang.ref.WeakReference
+import java.util.concurrent.Executors
 
 object ShareCardRenderer {
 
@@ -608,37 +612,50 @@ object ShareCardRenderer {
         return null
     }
 
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     private fun shareBitmap(context: Context, bitmap: Bitmap, fileName: String, chooserTitle: String) {
-        try {
-            val dir = File(context.cacheDir, "cards").apply { mkdirs() }
-            val file = File(dir, fileName)
-            FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 95, out)
-            }
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                clipData = ClipData.newRawUri(chooserTitle, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            val activity = unwrapActivity(context)
-            val chooser = Intent.createChooser(intent, chooserTitle).apply {
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                if (activity == null) {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val appContext = context.applicationContext
+        val activityRef = WeakReference(unwrapActivity(context))
+        ioExecutor.execute {
+            try {
+                val dir = File(appContext.cacheDir, "cards").apply { mkdirs() }
+                val file = File(dir, fileName)
+                FileOutputStream(file).use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 95, out)
                 }
-            }
-            if (activity != null) {
-                activity.startActivity(chooser)
-            } else {
-                context.startActivity(chooser)
-            }
-        } catch (_: Exception) {
-            // Storage failure or no share target installed
-        } finally {
-            if (!bitmap.isRecycled) {
-                bitmap.recycle()
+                val uri = FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", file)
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    clipData = ClipData.newRawUri(chooserTitle, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                mainHandler.post {
+                    try {
+                        val activity = activityRef.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+                        val chooser = Intent.createChooser(intent, chooserTitle).apply {
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            if (activity == null) {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                        }
+                        if (activity != null) {
+                            activity.startActivity(chooser)
+                        } else {
+                            appContext.startActivity(chooser)
+                        }
+                    } catch (_: Exception) {
+                        // No share target installed
+                    }
+                }
+            } catch (_: Exception) {
+                // Storage failure
+            } finally {
+                if (!bitmap.isRecycled) {
+                    bitmap.recycle()
+                }
             }
         }
     }

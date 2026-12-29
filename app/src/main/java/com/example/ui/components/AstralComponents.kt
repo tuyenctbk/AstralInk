@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -85,6 +87,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -858,25 +861,19 @@ fun AiResponseCard(
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 HorizontalDivider(color = BorderGoldSubtle.copy(alpha = 0.6f))
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.disclaimer_short),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MutedStarlight,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    val voiceNarrator = LocalVoiceNarrator.current
-                    val aiLanguage = LocalAiLanguage.current
-                    val voiceState = voiceNarrator?.state?.collectAsStateWithLifecycle()?.value
-                    val sourceId = "ai_${featureSource.lowercase()}_${title.hashCode()}"
-                    val isSpeakingThis = voiceState?.isSpeaking == true && voiceState.activeSourceId == sourceId
+                Spacer(modifier = Modifier.height(6.dp))
+                val voiceNarrator = LocalVoiceNarrator.current
+                val aiLanguage = LocalAiLanguage.current
+                val voiceState = voiceNarrator?.state?.collectAsStateWithLifecycle()?.value
+                val sourceId = "ai_${featureSource.lowercase()}_${title.hashCode()}"
+                val isSpeakingThis = voiceState?.isSpeaking == true && voiceState.activeSourceId == sourceId
 
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
                     if (voiceNarrator != null && !isStreaming && contentText.isNotBlank()) {
                         TextButton(
                             onClick = { voiceNarrator.toggleSpeak(sourceId, contentText, aiLanguage) },
@@ -933,6 +930,12 @@ fun AiResponseCard(
                         )
                     }
                 }
+                Text(
+                    text = stringResource(R.string.disclaimer_short),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MutedStarlight,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             if (showFlagDialog) {
@@ -1056,6 +1059,7 @@ fun BirthProfileDialog(
     var showDatePicker by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val resources = LocalResources.current
     val errName = stringResource(R.string.err_enter_name)
     val errYear = stringResource(R.string.err_invalid_year)
     val errMonth = stringResource(R.string.err_invalid_month)
@@ -1151,7 +1155,7 @@ fun BirthProfileDialog(
                         name.isBlank() -> errorMsg = errName
                         y == null || y !in 1900..2100 -> errorMsg = errYear
                         m == null || m !in 1..12 -> errorMsg = errMonth
-                        d == null || d !in 1..maxDaysInMonth(y, m) -> errorMsg = context.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
+                        d == null || d !in 1..maxDaysInMonth(y, m) -> errorMsg = resources.getString(R.string.err_invalid_day, maxDaysInMonth(y, m))
                         h == null || h !in 0..23 -> errorMsg = errHour
                         else -> onSave(name.trim(), y, m, d, h)
                     }

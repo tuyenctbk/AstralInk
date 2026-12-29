@@ -37,6 +37,8 @@ class VoiceReadingNarrator(context: Context) {
     @Volatile
     private var tts: TextToSpeech? = null
     @Volatile
+    private var isShutdown = false
+    @Volatile
     private var activeBatchId: String? = null
     @Volatile
     private var lastUtteranceId: String? = null
@@ -45,6 +47,10 @@ class VoiceReadingNarrator(context: Context) {
         runCatching {
             lateinit var engine: TextToSpeech
             engine = TextToSpeech(appContext) { status ->
+                if (isShutdown) {
+                    runCatching { engine.shutdown() }
+                    return@TextToSpeech
+                }
                 if (status == TextToSpeech.SUCCESS) {
                     val listener = object : UtteranceProgressListener() {
                         private fun isActiveUtterance(utteranceId: String?): Boolean {
@@ -106,6 +112,10 @@ class VoiceReadingNarrator(context: Context) {
                 }
             }
             tts = engine
+            if (isShutdown) {
+                tts = null
+                runCatching { engine.shutdown() }
+            }
         }.onFailure { err ->
             Log.w(TAG, "Unable to construct TextToSpeech", err)
             _state.update {
@@ -167,16 +177,18 @@ class VoiceReadingNarrator(context: Context) {
         }
 
         var enqueueFailed = false
-        chunks.forEachIndexed { idx, chunk ->
+        for ((idx, chunk) in chunks.withIndex()) {
             val queueMode = if (idx == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
             val res = runCatching {
                 engine.speak(chunk, queueMode, null, "${batchId}_$idx")
             }.getOrDefault(TextToSpeech.ERROR)
             if (res == TextToSpeech.ERROR) {
                 enqueueFailed = true
+                break
             }
         }
         if (enqueueFailed) {
+            runCatching { engine.stop() }
             activeBatchId = null
             lastUtteranceId = null
             _state.update {
@@ -197,6 +209,7 @@ class VoiceReadingNarrator(context: Context) {
     }
 
     fun shutdown() {
+        isShutdown = true
         activeBatchId = null
         lastUtteranceId = null
         runCatching {

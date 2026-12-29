@@ -136,8 +136,10 @@ object BaZiEngine {
         val dayPillar = BaZiPillar("Day", stems[dayStemIdx], branches[dayBranchIdx])
 
         // Hour Pillar (Two-hour branch, Five Rats Escaping / Ngũ Thử Độn)
+        // At 23:00 (Late Rat / 晚子時), advance day stem by 1 to maintain continuous 60-hour cycle
         val hourBranchIdx = ((safeHour + 1) / 2) % 12
-        val hourStemIdx = ((dayStemIdx % 5) * 2 + hourBranchIdx) % 10
+        val hourDayStemIdx = if (safeHour == 23) (dayStemIdx + 1) % 10 else dayStemIdx
+        val hourStemIdx = ((hourDayStemIdx % 5) * 2 + hourBranchIdx) % 10
         val hourPillar = BaZiPillar("Hour", stems[hourStemIdx], branches[hourBranchIdx])
 
         val pillars = listOf(yearPillar, monthPillar, dayPillar, hourPillar)

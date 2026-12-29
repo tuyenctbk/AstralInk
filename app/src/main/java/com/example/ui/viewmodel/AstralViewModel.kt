@@ -472,11 +472,13 @@ class AstralViewModel(
         val currentCode = BuildConfig.VERSION_CODE
         val currentName = BuildConfig.VERSION_NAME
         return if (BuildConfig.DEBUG && _simulateUpdateAvailable.value) {
+            val major = currentName.substringBefore('.').toIntOrNull() ?: 1
+            val minor = currentName.substringAfter('.', "0").toIntOrNull() ?: 0
             AppUpdateAvailability(
                 installedVersionCode = currentCode,
                 installedVersionName = currentName,
                 latestVersionCode = currentCode + 1,
-                latestVersionName = "1.1",
+                latestVersionName = "$major.${minor + 1}",
                 releaseNotes = appContextRef.getString(R.string.update_release_notes),
                 isRecommended = true
             )
@@ -1139,7 +1141,9 @@ class AstralViewModel(
                 _chatMessages.value = (historyWithUser + AstralChatMessage(assistantMsgId, false, fallback, AiTierUsed.LOCAL_REFLEX)).takeLast(12)
                 _snackbarMessage.value = appContextRef.getString(R.string.snack_chat_offline_reflex)
             } finally {
-                _chatLoading.value = false
+                if (chatJob === coroutineContext[Job]) {
+                    _chatLoading.value = false
+                }
             }
         }
     }
@@ -2209,7 +2213,6 @@ class AstralViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         voiceNarrator.shutdown()
     }
 

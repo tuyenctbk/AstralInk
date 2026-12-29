@@ -303,7 +303,7 @@ object LocalReflexEngine {
 
         val leaks = buildList {
             if (telemetry.baselineSlantDeg < 2.0) {
-                add("Flat or descending baseline (${String.format("%.1f", telemetry.baselineSlantDeg)}°)—lift the closing glide 5°–8° upward for career momentum.")
+                add("Flat or descending baseline (${String.format(java.util.Locale.US, "%.1f", telemetry.baselineSlantDeg)}°)—lift the closing glide 5°–8° upward for career momentum.")
             }
             if (telemetry.liftOffCount > 6) {
                 add("Frequent pen lift-offs (${telemetry.liftOffCount})—connecting 2–3 letters smoothly builds executive flow.")

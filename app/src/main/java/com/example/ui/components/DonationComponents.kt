@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -622,7 +623,10 @@ fun DonationDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
+    val availableMethods = remember { DonationConfig.availableMethods }
     var selectedTab by remember { mutableIntStateOf(0) }
+    val safeSelectedTab = selectedTab.coerceIn(0, (availableMethods.size - 1).coerceAtLeast(0))
     var selectedPreset by remember { mutableStateOf(PayPalPreset.FIVE) }
     var customAmountStr by remember { mutableStateOf("") }
     var localFeedback by remember { mutableStateOf<String?>(null) }
@@ -633,16 +637,25 @@ fun DonationDialog(
     }
     val kofiUrl = remember { DonationConfig.buildKofiUrl() }
 
-    val qrBitmap = remember(paypalUrl) {
-        runCatching {
-            QrCodeGenerator.renderQrBitmap(
-                content = paypalUrl,
-                targetPixels = 480,
-                quietZoneModules = 4,
-                darkColor = AndroidColor.parseColor("#0B1021"),
-                lightColor = AndroidColor.WHITE
-            ).asImageBitmap()
-        }.getOrNull()
+    val qrBitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null,
+        key1 = paypalUrl
+    ) {
+        value = if (paypalUrl.isBlank()) {
+            null
+        } else {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                runCatching {
+                    QrCodeGenerator.renderQrBitmap(
+                        content = paypalUrl,
+                        targetPixels = 480,
+                        quietZoneModules = 4,
+                        darkColor = AndroidColor.parseColor("#0B1021"),
+                        lightColor = AndroidColor.WHITE
+                    ).asImageBitmap()
+                }.getOrNull()
+            }
+        }
     }
 
     AlertDialog(
@@ -710,38 +723,40 @@ fun DonationDialog(
                     }
                 }
 
-                TabRow(
-                    selectedTabIndex = selectedTab,
-                    containerColor = ObsidianNight,
-                    contentColor = ChampagneGold
-                ) {
-                    DonationMethod.entries.forEachIndexed { idx, method ->
-                        Tab(
-                            selected = selectedTab == idx,
-                            onClick = {
-                                selectedTab = idx
-                                localFeedback = null
-                                onLogEvent(AppEventType.DONATION_METHOD_SELECTED, method.key)
-                            },
-                            modifier = Modifier.testTag("donation_tab_${method.key}"),
-                            text = {
-                                Text(
-                                    text = when (method) {
-                                        DonationMethod.PAYPAL -> stringResource(R.string.support_tab_paypal_qr)
-                                        DonationMethod.KOFI -> "Ko-fi"
-                                        DonationMethod.GOOGLE_PLAY -> stringResource(R.string.support_tab_play)
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selectedTab == idx) LuminousAmber else MutedStarlight,
-                                    maxLines = 1
-                                )
-                            }
-                        )
+                if (availableMethods.size > 1) {
+                    TabRow(
+                        selectedTabIndex = safeSelectedTab,
+                        containerColor = ObsidianNight,
+                        contentColor = ChampagneGold
+                    ) {
+                        availableMethods.forEachIndexed { idx, method ->
+                            Tab(
+                                selected = safeSelectedTab == idx,
+                                onClick = {
+                                    selectedTab = idx
+                                    localFeedback = null
+                                    onLogEvent(AppEventType.DONATION_METHOD_SELECTED, method.key)
+                                },
+                                modifier = Modifier.testTag("donation_tab_${method.key}"),
+                                text = {
+                                    Text(
+                                        text = when (method) {
+                                            DonationMethod.PAYPAL -> stringResource(R.string.support_tab_paypal_qr)
+                                            DonationMethod.KOFI -> "Ko-fi"
+                                            DonationMethod.GOOGLE_PLAY -> stringResource(R.string.support_tab_play)
+                                        },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (safeSelectedTab == idx) LuminousAmber else MutedStarlight,
+                                        maxLines = 1
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
 
                 AnimatedContent(
-                    targetState = selectedTab,
+                    targetState = safeSelectedTab,
                     transitionSpec = {
                         val dir = if (targetState > initialState) 1 else -1
                         (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
@@ -755,8 +770,8 @@ fun DonationDialog(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        when (activeTab) {
-                    0 -> {
+                        when (availableMethods.getOrElse(activeTab) { DonationMethod.GOOGLE_PLAY }) {
+                    DonationMethod.PAYPAL -> {
                         // PayPal & Live QR Code Channel
                         Text(
                             text = stringResource(R.string.support_paypal_preset_prompt),
@@ -826,14 +841,15 @@ fun DonationDialog(
                                     )
                                 }
 
-                                if (qrBitmap != null) {
+                                val activeQr = qrBitmap
+                                if (activeQr != null) {
                                     Surface(
                                         color = Color.White,
                                         shape = RoundedCornerShape(14.dp),
                                         border = BorderStroke(2.dp, ChampagneGold.copy(alpha = 0.8f))
                                     ) {
                                         Image(
-                                            bitmap = qrBitmap,
+                                            bitmap = activeQr,
                                             contentDescription = stringResource(R.string.cd_paypal_qr),
                                             filterQuality = FilterQuality.None,
                                             modifier = Modifier
@@ -868,7 +884,7 @@ fun DonationDialog(
                                         IconButton(
                                             onClick = {
                                                 val copied = DonationLauncher.copyToClipboard(context, "PayPal Link", paypalUrl)
-                                                localFeedback = context.getString(
+                                                localFeedback = resources.getString(
                                                     if (copied) R.string.support_msg_link_copied else R.string.support_msg_unable_copy
                                                 )
                                                 onLogEvent(AppEventType.DONATION_LINK_LAUNCHED, "paypal_copy")
@@ -923,7 +939,7 @@ fun DonationDialog(
                         }
                     }
 
-                    1 -> {
+                    DonationMethod.KOFI -> {
                         // Ko-fi Web Platform Channel
                         Surface(
                             color = ObsidianNight.copy(alpha = 0.72f),
@@ -966,7 +982,7 @@ fun DonationDialog(
                                         IconButton(
                                             onClick = {
                                                 val ok = DonationLauncher.copyToClipboard(context, "Ko-fi Link", kofiUrl)
-                                                localFeedback = context.getString(
+                                                localFeedback = resources.getString(
                                                     if (ok) R.string.support_msg_link_copied else R.string.support_msg_unable_copy
                                                 )
                                                 onLogEvent(AppEventType.DONATION_LINK_LAUNCHED, "kofi_copy")
@@ -1079,10 +1095,10 @@ fun DonationDialog(
                     }
                     OutlinedButton(
                         onClick = {
-                            val channelLabel = DonationMethod.entries.getOrNull(selectedTab)?.displayName
-                                ?: context.getString(R.string.support_channel_community)
+                            val channelLabel = availableMethods.getOrNull(safeSelectedTab)?.displayName
+                            ?: resources.getString(R.string.support_channel_community)
                             onSupporterActivated(channelLabel)
-                            localFeedback = context.getString(R.string.support_unlock_feedback)
+                            localFeedback = resources.getString(R.string.support_unlock_feedback)
                         },
                         border = BorderStroke(1.dp, JadeEmerald.copy(alpha = 0.65f)),
                         modifier = Modifier

@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -51,6 +52,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -199,6 +201,11 @@ fun InkStudioScreen(
 
                         Spacer(Modifier.height(8.dp))
 
+    val latestOnDrawingStateChanged by rememberUpdatedState(onDrawingStateChanged)
+    DisposableEffect(Unit) {
+        onDispose { latestOnDrawingStateChanged(false) }
+    }
+
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -222,29 +229,30 @@ fun InkStudioScreen(
                                             )
                                         )
                                         activeStroke = currentPoints
-
-                                        while (true) {
-                                            val event = awaitPointerEvent()
-                                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                            if (!change.pressed) {
+                                        try {
+                                            while (true) {
+                                                val event = awaitPointerEvent()
+                                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                                if (!change.pressed) {
+                                                    change.consume()
+                                                    break
+                                                }
                                                 change.consume()
-                                                break
+                                                val pos = change.position
+                                                currentPoints = currentPoints + TimedStrokePoint(
+                                                    pos.x.coerceIn(0f, canvasWidth),
+                                                    pos.y.coerceIn(0f, canvasHeight),
+                                                    System.currentTimeMillis()
+                                                )
+                                                activeStroke = currentPoints
                                             }
-                                            change.consume()
-                                            val pos = change.position
-                                            currentPoints = currentPoints + TimedStrokePoint(
-                                                pos.x.coerceIn(0f, canvasWidth),
-                                                pos.y.coerceIn(0f, canvasHeight),
-                                                System.currentTimeMillis()
-                                            )
-                                            activeStroke = currentPoints
+                                            if (currentPoints.size >= 2) {
+                                                strokes.add(currentPoints)
+                                            }
+                                        } finally {
+                                            activeStroke = emptyList()
+                                            isDrawing = false
                                         }
-
-                                        if (currentPoints.size >= 2) {
-                                            strokes.add(currentPoints)
-                                        }
-                                        activeStroke = emptyList()
-                                        isDrawing = false
                                     }
                                 }
                                 .testTag("signature_draw_canvas")

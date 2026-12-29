@@ -49,6 +49,16 @@ class QrCodeGeneratorTest {
 
             // Verify ISO dark module at (8, size - 8)
             assertTrue("Missing dark module", matrix.isDark(8, matrix.size - 8))
+
+            // Verify both ISO/IEC 18004 format-information copies match identically and encode valid ECC-M BCH word
+            val topLeftBits = readTopLeftFormatBits(matrix)
+            val mirrorBits = readMirrorFormatBits(matrix)
+            assertEquals("Top-left and mirror format bits must match", topLeftBits, mirrorBits)
+            val validEccMFormatWords = (0..7).map { mask -> computeExpectedFormatBits(0b00, mask) }.toSet()
+            assertTrue(
+                "Format bits ${topLeftBits.toString(2)} must be a valid ECC-M BCH word",
+                topLeftBits in validEccMFormatWords
+            )
             matrix
         }
 
@@ -56,6 +66,33 @@ class QrCodeGeneratorTest {
         assertNotEquals(matrices[0], matrices[1])
         assertNotEquals(matrices[1], matrices[2])
         assertNotEquals(matrices[2], matrices[3])
+    }
+
+    private fun readTopLeftFormatBits(matrix: QrCodeGenerator.QrMatrix): Int {
+        var bits = 0
+        for (i in 0..5) if (matrix.isDark(8, i)) bits = bits or (1 shl i)
+        if (matrix.isDark(8, 7)) bits = bits or (1 shl 6)
+        if (matrix.isDark(8, 8)) bits = bits or (1 shl 7)
+        if (matrix.isDark(7, 8)) bits = bits or (1 shl 8)
+        for (i in 9..14) if (matrix.isDark(14 - i, 8)) bits = bits or (1 shl i)
+        return bits
+    }
+
+    private fun readMirrorFormatBits(matrix: QrCodeGenerator.QrMatrix): Int {
+        val size = matrix.size
+        var bits = 0
+        for (i in 0..7) if (matrix.isDark(size - 1 - i, 8)) bits = bits or (1 shl i)
+        for (i in 8..14) if (matrix.isDark(8, size - 15 + i)) bits = bits or (1 shl i)
+        return bits
+    }
+
+    private fun computeExpectedFormatBits(eccLevelBits: Int, mask: Int): Int {
+        val data = (eccLevelBits shl 3) or mask
+        var rem = data
+        repeat(10) {
+            rem = (rem shl 1) xor ((rem ushr 9) * 0x537)
+        }
+        return (((data shl 10) or rem) xor 0x5412) and 0x7FFF
     }
 
     private fun assertFinderPattern(matrix: QrCodeGenerator.QrMatrix, topX: Int, topY: Int) {

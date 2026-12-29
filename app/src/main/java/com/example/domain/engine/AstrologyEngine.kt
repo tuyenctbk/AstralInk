@@ -3,6 +3,7 @@ package com.example.domain.engine
 import java.util.Calendar
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
@@ -125,33 +126,43 @@ object AstrologyEngine {
         return normalizeDegrees(lon)
     }
 
-    private fun approximatePlanetLongitude(jd: Double, l0: Double, rate: Double, eccDeg: Double, m0: Double, mRate: Double): Double {
+    private fun geocentricPlanetLongitude(
+        jd: Double,
+        semiMajorAu: Double,
+        eccentricity: Double,
+        l0Deg: Double,
+        dailyMotionDeg: Double,
+        m0Deg: Double,
+        mRateDeg: Double
+    ): Double {
         val d = jd - 2451545.0
-        val mean = normalizeDegrees(l0 + rate * d)
-        val anom = normalizeDegrees(m0 + mRate * d) * DEG_TO_RAD
-        return normalizeDegrees(mean + eccDeg * sin(anom))
+        val mRad = normalizeDegrees(m0Deg + mRateDeg * d) * DEG_TO_RAD
+        // Equation of center (2-term elliptic approximation)
+        val e1 = 2.0 * eccentricity * sin(mRad) + 1.25 * eccentricity * eccentricity * sin(2.0 * mRad)
+        val lHelioRad = normalizeDegrees(l0Deg + dailyMotionDeg * d + e1 / DEG_TO_RAD) * DEG_TO_RAD
+        val rHelio = semiMajorAu * (1.0 - eccentricity * cos(mRad))
+
+        // Earth heliocentric longitude is Sun geocentric longitude + 180°
+        val lEarthRad = normalizeDegrees(sunLongitude(jd) + 180.0) * DEG_TO_RAD
+        val dx = rHelio * cos(lHelioRad) - cos(lEarthRad)
+        val dy = rHelio * sin(lHelioRad) - sin(lEarthRad)
+        return normalizeDegrees(atan2(dy, dx) / DEG_TO_RAD)
     }
 
-    private fun mercuryLongitude(jd: Double, sunLon: Double): Double {
-        val d = jd - 2451545.0
-        val phase = normalizeDegrees(174.7948 + 4.09233445 * d) * DEG_TO_RAD
-        return normalizeDegrees(sunLon + 22.5 * sin(phase))
-    }
+    private fun mercuryLongitude(jd: Double, @Suppress("UNUSED_PARAMETER") sunLon: Double): Double =
+        geocentricPlanetLongitude(jd, 0.387098, 0.205630, 252.251, 4.09233445, 174.7948, 4.09233445)
 
-    private fun venusLongitude(jd: Double, sunLon: Double): Double {
-        val d = jd - 2451545.0
-        val phase = normalizeDegrees(50.4161 + 1.60213034 * d) * DEG_TO_RAD
-        return normalizeDegrees(sunLon + 45.2 * sin(phase))
-    }
+    private fun venusLongitude(jd: Double, @Suppress("UNUSED_PARAMETER") sunLon: Double): Double =
+        geocentricPlanetLongitude(jd, 0.723332, 0.006772, 181.979, 1.60213034, 50.4161, 1.60213034)
 
     private fun marsLongitude(jd: Double): Double =
-        approximatePlanetLongitude(jd, 355.433, 0.52403295, 10.691, 19.373, 0.52402068)
+        geocentricPlanetLongitude(jd, 1.523679, 0.093405, 355.433, 0.52403295, 19.373, 0.52402068)
 
     private fun jupiterLongitude(jd: Double): Double =
-        approximatePlanetLongitude(jd, 34.351, 0.08309121, 5.555, 20.020, 0.08308529)
+        geocentricPlanetLongitude(jd, 5.2044, 0.0489, 34.351, 0.08309121, 20.020, 0.08308529)
 
     private fun saturnLongitude(jd: Double): Double =
-        approximatePlanetLongitude(jd, 50.077, 0.03345965, 6.406, 317.020, 0.03344414)
+        geocentricPlanetLongitude(jd, 9.5826, 0.0565, 50.077, 0.03345965, 317.020, 0.03344414)
 
     fun longitudeToPlacement(body: String, glyph: String, lon: Double): PlanetaryPlacement {
         val normalized = normalizeDegrees(lon)

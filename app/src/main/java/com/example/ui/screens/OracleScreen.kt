@@ -84,6 +84,9 @@ import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -93,6 +96,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -105,6 +109,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -175,6 +180,7 @@ fun OracleScreen(
     onDismissPostOpSupport: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val haptic = LocalHapticFeedback.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var dilemma by rememberSaveable { mutableStateOf("") }
@@ -198,7 +204,7 @@ fun OracleScreen(
         speechRecognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 isListeningDream = true
-                voiceStatusNote = context.getString(R.string.oracle_voice_listening)
+                voiceStatusNote = resources.getString(R.string.oracle_voice_listening)
             }
             override fun onBeginningOfSpeech() = Unit
             override fun onRmsChanged(rmsdB: Float) = Unit
@@ -206,14 +212,14 @@ fun OracleScreen(
             override fun onEndOfSpeech() { isListeningDream = false }
             override fun onError(error: Int) {
                 isListeningDream = false
-                voiceStatusNote = context.getString(R.string.oracle_voice_paused)
+                voiceStatusNote = resources.getString(R.string.oracle_voice_paused)
             }
             override fun onResults(results: Bundle?) {
                 isListeningDream = false
                 val spoken = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
                 if (spoken.isNotEmpty()) {
                     dreamText = if (dreamText.isBlank()) spoken else "$dreamText $spoken".take(1000)
-                    voiceStatusNote = context.getString(R.string.oracle_voice_transcribed)
+                    voiceStatusNote = resources.getString(R.string.oracle_voice_transcribed)
                 }
             }
             override fun onPartialResults(partialResults: Bundle?) = Unit
@@ -226,17 +232,17 @@ fun OracleScreen(
 
     val startVoiceCapture: () -> Unit = {
         if (speechRecognizer == null) {
-            voiceStatusNote = context.getString(R.string.oracle_voice_unavailable)
+            voiceStatusNote = resources.getString(R.string.oracle_voice_unavailable)
         } else {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                putExtra(RecognizerIntent.EXTRA_PROMPT, context.getString(R.string.oracle_voice_prompt))
+                putExtra(RecognizerIntent.EXTRA_PROMPT, resources.getString(R.string.oracle_voice_prompt))
             }
             runCatching { speechRecognizer.startListening(intent) }
                 .onFailure {
                     isListeningDream = false
-                    voiceStatusNote = context.getString(R.string.oracle_voice_mic_error)
+                    voiceStatusNote = resources.getString(R.string.oracle_voice_mic_error)
                 }
         }
     }
@@ -247,7 +253,7 @@ fun OracleScreen(
         if (granted) {
             startVoiceCapture()
         } else {
-            voiceStatusNote = context.getString(R.string.oracle_voice_permission_denied)
+            voiceStatusNote = resources.getString(R.string.oracle_voice_permission_denied)
         }
     }
 
@@ -257,8 +263,29 @@ fun OracleScreen(
         "Best timing for my next big move?"
     )
 
-    // Real Android Accelerometer Shake Detector active during I Ching mode
-    DisposableEffect(selectedTab, context) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val latestOnCastIChingLine by rememberUpdatedState(onCastIChingLine)
+
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != 2 && isListeningDream) {
+            runCatching { speechRecognizer?.cancel() }
+            isListeningDream = false
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, speechRecognizer) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) {
+                runCatching { speechRecognizer?.cancel() }
+                isListeningDream = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Real Android Accelerometer Shake Detector active during I Ching mode (RESUMED only)
+    DisposableEffect(selectedTab, context, lifecycleOwner) {
         if (selectedTab != 1) {
             onDispose { }
         } else {
@@ -274,16 +301,29 @@ fun OracleScreen(
                     if (gForce > 2.15 && now - lastShakeMs > 750L) {
                         lastShakeMs = now
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onCastIChingLine()
+                        latestOnCastIChingLine()
                     }
                 }
 
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
             }
-            if (accel != null) {
+            if (accel != null && lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 sensorManager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
             }
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> {
+                        if (accel != null) {
+                            sensorManager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
+                        }
+                    }
+                    Lifecycle.Event.ON_PAUSE -> sensorManager?.unregisterListener(listener)
+                    else -> Unit
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
             onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
                 sensorManager?.unregisterListener(listener)
             }
         }
@@ -1213,15 +1253,24 @@ fun OracleScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(
+                                                modifier = Modifier.weight(1f),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Text(entry.mode, style = MaterialTheme.typography.labelMedium, color = ChampagneGold)
+                                                Text(
+                                                    entry.mode,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = ChampagneGold,
+                                                    maxLines = 1,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                )
                                                 if (entry.favorite) {
                                                     Text(
                                                         text = stringResource(R.string.oracle_journal_pinned_badge),
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = LuminousAmber
+                                                        color = LuminousAmber,
+                                                        maxLines = 1,
+                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                     )
                                                 }
                                             }
@@ -1270,23 +1319,6 @@ fun OracleScreen(
                                                         modifier = Modifier.size(20.dp)
                                                     )
                                                 }
-                                                IconButton(
-                                                    onClick = {
-                                                        ShareCardRenderer.shareOracleCard(
-                                                            context = context,
-                                                            modeTitle = entry.mode,
-                                                            drawnSummary = entry.drawnSummary,
-                                                            question = entry.question,
-                                                            excerpt = entry.interpretation
-                                                        )
-                                                        onCardShared()
-                                                    },
-                                                    modifier = Modifier
-                                                        .size(48.dp)
-                                                        .testTag("journal_share_card_${entry.id}")
-                                                ) {
-                                                    Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.cd_share_journal_card), tint = ChampagneGold, modifier = Modifier.size(19.dp))
-                                                }
                                                 Icon(
                                                     imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                                                     contentDescription = stringResource(
@@ -1313,93 +1345,87 @@ fun OracleScreen(
                                             maxLines = if (isExpanded) Int.MAX_VALUE else 4
                                         )
                                         Spacer(Modifier.height(8.dp))
-                                        Row(
+                                        if (!isExpanded && entry.interpretation.length > 180) {
+                                            Text(
+                                                text = stringResource(R.string.oracle_tap_expand),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = ChampagneGold
+                                            )
+                                            Spacer(Modifier.height(6.dp))
+                                        }
+                                        val shareTextTitle = stringResource(R.string.oracle_journal_share_text)
+                                        val shareCardTitle = stringResource(R.string.oracle_journal_share_card)
+                                        val appName = stringResource(R.string.app_name)
+                                        FlowRow(
                                             modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            if (!isExpanded && entry.interpretation.length > 180) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    ShareCardRenderer.shareOracleCard(
+                                                        context = context,
+                                                        modeTitle = entry.mode,
+                                                        drawnSummary = entry.drawnSummary,
+                                                        question = entry.question,
+                                                        excerpt = entry.interpretation
+                                                    )
+                                                    onCardShared()
+                                                },
+                                                border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                modifier = Modifier.testTag("journal_share_card_btn_${entry.id}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Image,
+                                                    contentDescription = null,
+                                                    tint = ChampagneGold,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Spacer(Modifier.width(5.dp))
                                                 Text(
-                                                    text = stringResource(R.string.oracle_tap_expand),
+                                                    text = shareCardTitle,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = ChampagneGold
                                                 )
-                                            } else {
-                                                Spacer(Modifier.width(1.dp))
                                             }
-                                            val shareTextTitle = stringResource(R.string.oracle_journal_share_text)
-                                            val shareCardTitle = stringResource(R.string.oracle_journal_share_card)
-                                            val appName = stringResource(R.string.app_name)
-                                            Row(
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                            OutlinedButton(
+                                                onClick = {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    val body = buildString {
+                                                        appendLine("$appName · ${entry.mode}")
+                                                        if (entry.question.isNotBlank()) appendLine(entry.question)
+                                                        if (entry.drawnSummary.isNotBlank()) appendLine(entry.drawnSummary)
+                                                        appendLine()
+                                                        append(entry.interpretation)
+                                                    }
+                                                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                        type = "text/plain"
+                                                        putExtra(Intent.EXTRA_SUBJECT, "$appName · ${entry.mode}")
+                                                        putExtra(Intent.EXTRA_TEXT, body)
+                                                    }
+                                                    runCatching {
+                                                        context.startActivity(Intent.createChooser(sendIntent, shareTextTitle))
+                                                    }
+                                                    onCardShared()
+                                                },
+                                                border = BorderStroke(1.dp, BorderGoldSubtle),
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                                modifier = Modifier.testTag("journal_share_text_${entry.id}")
                                             ) {
-                                                OutlinedButton(
-                                                    onClick = {
-                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                        ShareCardRenderer.shareOracleCard(
-                                                            context = context,
-                                                            modeTitle = entry.mode,
-                                                            drawnSummary = entry.drawnSummary,
-                                                            question = entry.question,
-                                                            excerpt = entry.interpretation
-                                                        )
-                                                        onCardShared()
-                                                    },
-                                                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.55f)),
-                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                                    modifier = Modifier.testTag("journal_share_card_btn_${entry.id}")
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Image,
-                                                        contentDescription = null,
-                                                        tint = ChampagneGold,
-                                                        modifier = Modifier.size(15.dp)
-                                                    )
-                                                    Spacer(Modifier.width(5.dp))
-                                                    Text(
-                                                        text = shareCardTitle,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = ChampagneGold
-                                                    )
-                                                }
-                                                OutlinedButton(
-                                                    onClick = {
-                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                        val body = buildString {
-                                                            appendLine("$appName · ${entry.mode}")
-                                                            if (entry.question.isNotBlank()) appendLine(entry.question)
-                                                            if (entry.drawnSummary.isNotBlank()) appendLine(entry.drawnSummary)
-                                                            appendLine()
-                                                            append(entry.interpretation)
-                                                        }
-                                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                                            type = "text/plain"
-                                                            putExtra(Intent.EXTRA_SUBJECT, "$appName · ${entry.mode}")
-                                                            putExtra(Intent.EXTRA_TEXT, body)
-                                                        }
-                                                        runCatching {
-                                                            context.startActivity(Intent.createChooser(sendIntent, shareTextTitle))
-                                                        }
-                                                        onCardShared()
-                                                    },
-                                                    border = BorderStroke(1.dp, BorderGoldSubtle),
-                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                                    modifier = Modifier.testTag("journal_share_text_${entry.id}")
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Share,
-                                                        contentDescription = null,
-                                                        tint = LuminousAmber,
-                                                        modifier = Modifier.size(15.dp)
-                                                    )
-                                                    Spacer(Modifier.width(5.dp))
-                                                    Text(
-                                                        text = shareTextTitle,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = LuminousAmber
-                                                    )
-                                                }
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Share,
+                                                    contentDescription = null,
+                                                    tint = LuminousAmber,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Spacer(Modifier.width(5.dp))
+                                                Text(
+                                                    text = shareTextTitle,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = LuminousAmber
+                                                )
                                             }
                                         }
                                     }

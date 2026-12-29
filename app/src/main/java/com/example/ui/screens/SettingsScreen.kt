@@ -72,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -136,6 +137,7 @@ fun SettingsScreen(
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var selectedLocaleTag by remember {
         mutableStateOf(AppLocaleManager.getSelectedLocaleTag(context))
@@ -184,7 +186,7 @@ fun SettingsScreen(
                 }.getOrNull()
             }
             if (raw.isNullOrBlank()) {
-                onStatusMessage(context.getString(R.string.settings_import_error))
+                onStatusMessage(resources.getString(R.string.settings_import_error))
                 return@launch
             }
             val parsed = withContext(Dispatchers.Default) {
@@ -192,7 +194,7 @@ fun SettingsScreen(
             }
             parsed
                 .onSuccess { bundle -> pendingRestoreBundle = bundle }
-                .onFailure { onStatusMessage(context.getString(R.string.settings_import_error)) }
+                .onFailure { onStatusMessage(resources.getString(R.string.settings_import_error)) }
         }
     }
 
@@ -210,11 +212,11 @@ fun SettingsScreen(
                 minute = reminderConfig.minute
             )
             onStatusMessage(
-                context.getString(R.string.reminder_enabled_toast, reminderConfig.formattedTime())
+                resources.getString(R.string.reminder_enabled_toast, reminderConfig.formattedTime())
             )
         } else {
             reminderConfig = DailyBriefingReminderManager.disableReminder(context)
-            onStatusMessage(context.getString(R.string.reminder_permission_denied))
+            onStatusMessage(resources.getString(R.string.reminder_permission_denied))
         }
     }
 
@@ -224,7 +226,7 @@ fun SettingsScreen(
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             AppLockManager.setLockEnabled(context, true)
             appLockEnabled = true
-            onStatusMessage(context.getString(R.string.app_lock_enabled_toast))
+            onStatusMessage(resources.getString(R.string.app_lock_enabled_toast))
         } else {
             AppLockManager.setLockEnabled(context, false)
             appLockEnabled = false
@@ -237,7 +239,7 @@ fun SettingsScreen(
         if (result.resultCode == android.app.Activity.RESULT_OK) {
             AppLockManager.setLockEnabled(context, false)
             appLockEnabled = false
-            onStatusMessage(context.getString(R.string.app_lock_disabled_toast))
+            onStatusMessage(resources.getString(R.string.app_lock_disabled_toast))
         }
     }
 
@@ -537,7 +539,7 @@ fun SettingsScreen(
                                             minute = reminderConfig.minute
                                         )
                                         onStatusMessage(
-                                            context.getString(R.string.reminder_enabled_toast, reminderConfig.formattedTime())
+                                            resources.getString(R.string.reminder_enabled_toast, reminderConfig.formattedTime())
                                         )
                                     }
                                 } else {
@@ -569,7 +571,7 @@ fun SettingsScreen(
                                             minute = preset.minute
                                         )
                                         onStatusMessage(
-                                            context.getString(R.string.reminder_enabled_toast, preset.label)
+                                            resources.getString(R.string.reminder_enabled_toast, preset.label)
                                         )
                                     },
                                     label = { Text(preset.label, style = MaterialTheme.typography.labelMedium) },
@@ -628,26 +630,26 @@ fun SettingsScreen(
                                 if (wantLock) {
                                     val intent = AppLockManager.createUnlockIntent(
                                         context = context,
-                                        title = context.getString(R.string.app_lock_prompt_title),
-                                        description = context.getString(R.string.app_lock_prompt_desc)
+                                        title = resources.getString(R.string.app_lock_prompt_title),
+                                        description = resources.getString(R.string.app_lock_prompt_desc)
                                     )
                                     if (intent != null) {
-                                        confirmLockEnableLauncher.launch(intent)
+                                        runCatching { confirmLockEnableLauncher.launch(intent) }
                                     } else {
-                                        onStatusMessage(context.getString(R.string.app_lock_no_credential_hint))
+                                        onStatusMessage(resources.getString(R.string.app_lock_no_credential_hint))
                                     }
                                 } else {
                                     val intent = AppLockManager.createUnlockIntent(
                                         context = context,
-                                        title = context.getString(R.string.app_lock_prompt_title),
-                                        description = context.getString(R.string.app_lock_prompt_desc)
+                                        title = resources.getString(R.string.app_lock_prompt_title),
+                                        description = resources.getString(R.string.app_lock_prompt_desc)
                                     )
                                     if (intent != null) {
-                                        confirmLockDisableLauncher.launch(intent)
+                                        runCatching { confirmLockDisableLauncher.launch(intent) }
                                     } else {
                                         AppLockManager.setLockEnabled(context, false)
                                         appLockEnabled = false
-                                        onStatusMessage(context.getString(R.string.app_lock_disabled_toast))
+                                        onStatusMessage(resources.getString(R.string.app_lock_disabled_toast))
                                     }
                                 }
                             },

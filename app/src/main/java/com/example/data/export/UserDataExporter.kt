@@ -3,7 +3,9 @@ package com.example.data.export
 import android.app.Activity
 import android.content.ClipData
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import com.example.data.model.CompatibilityRecord
 import com.example.data.model.MoodCheckIn
@@ -123,23 +125,34 @@ object UserDataExporter {
         append('"')
     }
 
-    fun exportAndShare(
+    fun writeExportFile(
         context: Context,
         jsonContent: String,
-        chooserTitle: String,
         dateIso: String = MoodAlignmentEngine.todayIso()
-    ): Boolean {
+    ): Uri? {
         return runCatching {
             val safeDate = dateIso.trim().takeIf { it.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$")) } ?: "backup"
             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
             val file = File(dir, "astral_ink_export_$safeDate.json")
             require(file.canonicalFile.parentFile == dir.canonicalFile) { "Invalid export path" }
             file.writeText(jsonContent, Charsets.UTF_8)
-            val uri = FileProvider.getUriForFile(
+            FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",
                 file
             )
+        }.getOrNull()
+    }
+
+    fun launchShareChooser(
+        context: Context,
+        uri: Uri,
+        chooserTitle: String,
+        dateIso: String = MoodAlignmentEngine.todayIso()
+    ): Boolean {
+        val safeDate = dateIso.trim().takeIf { it.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$")) } ?: "backup"
+        val activity = unwrapActivity(context)
+        return runCatching {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)
@@ -149,12 +162,33 @@ object UserDataExporter {
             }
             val chooser = Intent.createChooser(intent, chooserTitle).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                if (context !is Activity) {
+                if (activity == null) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             }
-            context.startActivity(chooser)
+            if (activity != null) activity.startActivity(chooser) else context.startActivity(chooser)
             true
         }.getOrDefault(false)
+    }
+
+    fun exportAndShare(
+        context: Context,
+        jsonContent: String,
+        chooserTitle: String,
+        dateIso: String = MoodAlignmentEngine.todayIso()
+    ): Boolean {
+        val uri = writeExportFile(context, jsonContent, dateIso) ?: return false
+        return launchShareChooser(context, uri, chooserTitle, dateIso)
+    }
+
+    private fun unwrapActivity(context: Context): Activity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is Activity) return current
+            val next = current.baseContext
+            if (next === current) return null
+            current = next
+        }
+        return null
     }
 }

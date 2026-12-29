@@ -43,6 +43,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -106,7 +109,8 @@ fun FengShuiCompassSection(
     var sensorAccuracy by remember { mutableIntStateOf(SensorManager.SENSOR_STATUS_ACCURACY_HIGH) }
     var lastLockedSector by remember { mutableStateOf<CompassDirection?>(null) }
 
-    DisposableEffect(context) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(context, lifecycleOwner) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val rotationVector = sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         val accel = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -177,14 +181,29 @@ fun FengShuiCompassSection(
                 }
             }
 
-            if (rotationVector != null) {
-                sensorManager.registerListener(listener, rotationVector, SensorManager.SENSOR_DELAY_UI)
-            } else {
-                sensorManager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
-                sensorManager.registerListener(listener, magnet, SensorManager.SENSOR_DELAY_UI)
+            fun register() {
+                if (rotationVector != null) {
+                    sensorManager.registerListener(listener, rotationVector, SensorManager.SENSOR_DELAY_UI)
+                } else {
+                    sensorManager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
+                    sensorManager.registerListener(listener, magnet, SensorManager.SENSOR_DELAY_UI)
+                }
             }
 
+            if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                register()
+            }
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> register()
+                    Lifecycle.Event.ON_PAUSE -> sensorManager.unregisterListener(listener)
+                    else -> Unit
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+
             onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
                 sensorManager.unregisterListener(listener)
             }
         }

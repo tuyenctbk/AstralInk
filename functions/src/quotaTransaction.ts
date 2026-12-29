@@ -160,7 +160,12 @@ export async function refundQuotaAtomically(
 
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(docRef);
-    const current = normalizeQuotaDoc(userId, dateIso, snap.exists ? snap.data() : undefined);
+    const data = snap.exists ? snap.data() : undefined;
+    // Never roll a newer UTC day backwards or create a blank doc on a stale midnight refund
+    if (!data || data.dateIso !== dateIso) {
+      return normalizeQuotaDoc(userId, dateIso, data);
+    }
+    const current = normalizeQuotaDoc(userId, dateIso, data);
     const refunded = applyFeatureDelta(current, feature, -1);
     tx.set(docRef, {
       ...refunded,

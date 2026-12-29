@@ -1,6 +1,7 @@
 package com.example.data.firebase
 
 import android.util.Log
+import com.example.BuildConfig
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -26,32 +27,28 @@ fun handleFirestoreError(
         ?: causes.firstOrNull { it !is CancellationException }
         ?: exception
 
-    val currentUser = try {
-        FirebaseAuth.getInstance().currentUser
-    } catch (_: Exception) {
-        null
-    }
-
-    val providerInfoList = currentUser?.providerData?.map { provider ->
-        JSONObject().apply {
-            put("providerId", provider.providerId)
-            put("email", provider.email)
-        }
-    } ?: emptyList()
-
-    val authInfoJson = JSONObject().apply {
-        put("userId", currentUser?.uid)
-        put("email", currentUser?.email)
-        put("emailVerified", currentUser?.isEmailVerified)
-        put("tenantId", currentUser?.tenantId)
-        put("providerInfo", JSONArray(providerInfoList))
-    }
-
     val errorInfoJson = JSONObject().apply {
         put("error", rootError.message ?: rootError.toString())
         put("operationType", operationType.value)
         put("path", path)
-        put("authInfo", authInfoJson)
+        if (BuildConfig.DEBUG) {
+            val currentUser = try {
+                FirebaseAuth.getInstance().currentUser
+            } catch (_: Exception) {
+                null
+            }
+            val providerInfoList = currentUser?.providerData?.map { provider ->
+                JSONObject().apply { put("providerId", provider.providerId) }
+            } ?: emptyList()
+            put(
+                "authInfo",
+                JSONObject().apply {
+                    put("userId", currentUser?.uid)
+                    put("emailVerified", currentUser?.isEmailVerified)
+                    put("providerInfo", JSONArray(providerInfoList))
+                }
+            )
+        }
     }
 
     val jsonString = errorInfoJson.toString()

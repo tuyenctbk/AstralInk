@@ -141,7 +141,8 @@ async function executeVerifiedProxyFlow(
     throw new HttpsError("invalid-argument", validated.message);
   }
   const req = validated.value;
-  const dateIso = req.dateIso ?? todayUtcIso();
+  // Always derive dateIso strictly on the server so clients cannot reset quota by alternating dates
+  const dateIso = todayUtcIso();
 
   // Step 1: Atomic Firestore deduction BEFORE calling Gemini
   const reservation = await reserveQuotaAtomically(db, uid, req.feature, req.model, dateIso);
@@ -190,7 +191,7 @@ export const geminiProxyCallable = onCall(
     enforceAppCheck: true,
     consumeAppCheckToken: false,
     secrets: [geminiApiKeySecret],
-    timeoutSeconds: 60,
+    timeoutSeconds: 120,
     memory: "256MiB"
   },
   async (request) => {
@@ -214,7 +215,7 @@ export const geminiProxyHttp = onRequest(
   {
     region: "us-central1",
     secrets: [geminiApiKeySecret],
-    timeoutSeconds: 60,
+    timeoutSeconds: 120,
     memory: "256MiB",
     cors: false
   },

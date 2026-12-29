@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -132,6 +133,7 @@ fun TodayScreen(
     onDismissMilestone: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     var focusQuestion by rememberSaveable { mutableStateOf("") }
     var chatInput by rememberSaveable { mutableStateOf("") }
     val presetPrompts = listOf(
@@ -504,7 +506,7 @@ fun TodayScreen(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable {
-                                    val spokenBriefing = context.getString(
+                                    val spokenBriefing = resources.getString(
                                         R.string.today_voice_briefing_template,
                                         bundle.profile.displayName,
                                         bundle.dailyEnergy.overallScore,
