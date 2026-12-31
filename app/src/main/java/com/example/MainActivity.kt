@@ -1,5 +1,8 @@
 package com.example
 
+import com.example.update.InAppUpdateController
+import com.example.update.InAppUpdateHost
+
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -175,6 +178,14 @@ private enum class AstralRoute(
 }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
     private val pendingShortcutRoute = mutableStateOf<String?>(null)
 
     override fun attachBaseContext(newBase: Context) {
@@ -184,6 +195,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         // STEP 1: Configure Firebase App Check with launch intent before any UI, ViewModels, or Firebase calls
         configureAppCheck(this, intent)
         if (savedInstanceState == null) {
@@ -198,6 +213,8 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             val selectedAccent by ThemePreferenceManager.accentFlow.collectAsStateWithLifecycle()
             AstralInkTheme(accent = selectedAccent) {
                 var showSplash by rememberSaveable { mutableStateOf(true) }
@@ -232,6 +249,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        
+            }
         }
     }
 
@@ -242,6 +261,26 @@ class MainActivity : ComponentActivity() {
             pendingShortcutRoute.value = route
             intent.removeExtra("shortcut_route")
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
 
