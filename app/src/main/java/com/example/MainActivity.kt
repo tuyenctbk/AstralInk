@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.review.InAppReviewAndShareManager
+
 import com.example.update.InAppUpdateController
 import com.example.update.InAppUpdateHost
 
@@ -178,6 +180,8 @@ private enum class AstralRoute(
 }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppReviewAndShareManager: InAppReviewAndShareManager
+
     private lateinit var inAppUpdateController: InAppUpdateController
 
     private val inAppUpdateLauncher = registerForActivityResult(
@@ -195,6 +199,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        inAppReviewAndShareManager = InAppReviewAndShareManager(this).also {
+            it.recordAppLaunch()
+        }
         inAppUpdateController = InAppUpdateController(this).also {
             it.attach(inAppUpdateLauncher)
         }
